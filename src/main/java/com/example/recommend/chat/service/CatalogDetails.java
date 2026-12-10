@@ -17,6 +17,7 @@ import java.util.regex.Pattern;
 @RequiredArgsConstructor
 public class CatalogDetails {
     private final EntityManager em;
+    static final String CATALOG_LIMITS = "출연진·감독·결말 해설·시청 가능 서비스는 이 카탈로그 정보만으로 확인할 수 없어요.";
 
     @Transactional(readOnly = true)
     public ChatResponse reply(ChatIntent intent, String question, TurnBudget budget) {
@@ -63,7 +64,7 @@ public class CatalogDetails {
                 + "\n장르: " + field(work.getGenres())
                 + "\n" + duration(work)
                 + "\n카탈로그 줄거리: " + field(work.getOverview())
-                + "\n\n출연진·감독·결말 해설·시청 가능 서비스는 이 카탈로그 정보만으로 확인할 수 없어요.", true, List.of(work.getId()));
+                + "\n\n" + CATALOG_LIMITS, true, List.of(work.getId()));
     }
 
     private static String label(Content work) {

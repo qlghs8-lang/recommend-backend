@@ -1,0 +1,439 @@
+{
+  "actualGenerationRequests": 0,
+  "actualTokenCountRequests": 0,
+  "adapterSha256": null,
+  "approvalReady": false,
+  "approvalSha256": null,
+  "approvalStatus": "NOT_REQUESTED",
+  "blockers": [
+    "PROVIDER_TRANSPORT_NOT_IMPLEMENTED",
+    "CROSS_RUN_APPROVAL_LOCK_NOT_IMPLEMENTED",
+    "DURABLE_REQUEST_JOURNAL_NOT_IMPLEMENTED",
+    "PROVIDER_EVIDENCE_VALIDATOR_NOT_IMPLEMENTED",
+    "ACCOUNT_ACCESS_UNVERIFIED",
+    "TOKEN_COUNT_BILLING_UNVERIFIED",
+    "FRESH_BOUND_EXECUTION_APPROVAL_REQUIRED"
+  ],
+  "document": {
+    "path": "docs/AI_CHAT_QUALITY_EXECUTION_PACKET_2026-12-11.md",
+    "sha256": "c86c91229127c2ae74a4fd5e2fa6f5e2e7dd409553859d673bb3575f0dbfab87"
+  },
+  "evidence": {
+    "ECLIPSE": {
+      "draft": "target/chat-quality-pilot-plan-20261211/draft-0bcc359a66c3484eb6e7ced1e7232d7a",
+      "draftManifestSha256": "f3f9ee08dc9f353bb199bf73b3556940c8b6261e266f57c05c8c5aaacc4ddabc",
+      "mockResultSha256": "3062c0a0c2bbd1b2611dc8671b92fae5d1f463993493933cad87329dc4879a33",
+      "mockRun": "target/chat-quality-sdk-20261211/runs/26a1057d8b9b4e2b9e60b6c67da1be77",
+      "preparation": {
+        "manifestSha256": "54d5053dcb3807b8712e649743fee54e938f29481091f2c2ded0f8bed0392552",
+        "packet": "target/chat-quality-review-20261211/pack-bc062633ab52464bb56307e97f0e1c91"
+      },
+      "release": {
+        "manifestSha256": "d43267a4d60f10702832df9f77c14d05bb8f9bb3214ecc97fd9da7d210a4075c",
+        "planSha256": "d07a271d644bc9cdb5994eca7ae64befde244fe676ee7ef9c95f7ca42c535cd4",
+        "receiptSha256": "c47caac80cd598325051b075253aba1f034ef1819d4972e6e20437b684718d74"
+      },
+      "reviewPath": "target/chat-quality-execution-packet-20261211/current-review.json",
+      "reviewSha256": "bbb4e2c7eedc4110842d14cddf6f61a7f1ad39fa09650ef11f8c63b029d6f6f2"
+    },
+    "WORKING": {
+      "draft": "target/chat-quality-pilot-plan-20261211/draft-d9438139849d4070aa0d4b8c9c5f0133",
+      "draftManifestSha256": "f3f9ee08dc9f353bb199bf73b3556940c8b6261e266f57c05c8c5aaacc4ddabc",
+      "mockResultSha256": "e313c05f1d45605a986e626d13bc686ee42319b082827e2671e0c7b6dcf29909",
+      "mockRun": "target/chat-quality-sdk-20261211/runs/9b57f23e7d854afe90799915da1568cf",
+      "preparation": {
+        "manifestSha256": "54d5053dcb3807b8712e649743fee54e938f29481091f2c2ded0f8bed0392552",
+        "packet": "target/chat-quality-review-20261211/pack-c7fe140cf0ad480db05cacf72a7aeab7"
+      },
+      "release": {
+        "manifestSha256": "0f468f86835ad4231017986269fd22f80a9a74ab0db278095a343787cd444f01",
+        "planSha256": "d07a271d644bc9cdb5994eca7ae64befde244fe676ee7ef9c95f7ca42c535cd4",
+        "receiptSha256": "e632a80d9215a62e5ae322d4c288403f087ea08b127f3bef22b4c643b3ab20dd"
+      },
+      "reviewPath": "target/chat-quality-execution-packet-20261211/current-review.json",
+      "reviewSha256": "bcd651ba69f44060ea4f13d94563c11587266aec6e12260fa32d5217e602ab17"
+    }
+  },
+  "executionAuthority": "NONE",
+  "executionPrerequisites": {
+    "approvalScope": [
+      "planSha256",
+      "adapterSha256",
+      "fixtureSha256",
+      "sourceSha256",
+      "model",
+      "serviceTier",
+      "selectedTurns",
+      "maxGenerationRequests",
+      "maxTokenCountRequests",
+      "ceilingUsd",
+      "expiresAt",
+      "retries",
+      "workingCheckout"
+    ],
+    "commonPlanAndApprovalDigestLock": true,
+    "durablePreDispatchReservations": true,
+    "finalExecutablePlanAndAdapterDigestRequired": true,
+    "lockPersistsAcrossUuidProcessRestart": true,
+    "newExplicitApprovalRequired": true,
+    "offlineCrashTimeoutReplayTestsRequired": true,
+    "stageByStageJournal": true,
+    "workingCheckoutOnly": true
+  },
+  "fixtureSha256": "c4c75b51d11350498f67fdb348682af5b42b178e75f395d4d01da8478a0dfc32",
+  "forbiddenInheritance": [
+    "HISTORICAL_APPROVAL",
+    "HISTORICAL_RESERVATIONS",
+    "MOCK_PASS_AS_MODEL_QUALITY",
+    "OLD_HUMAN_LABELS_AS_NEW_REVIEW",
+    "OLDER_AUTHORITY_REPIN"
+  ],
+  "humanReview": "PENDING",
+  "liveReady": false,
+  "modelEvaluation": "NOT_RUN",
+  "newActualReservationUsd": "0.00",
+  "nextSingleFeature": "PROVIDER_ADAPTER_OFFLINE_DRY_RUN",
+  "officialReview": {
+    "accountAccess": "UNVERIFIED",
+    "accountUsage": "UNVERIFIED",
+    "actualBilling": "UNKNOWN",
+    "allInBillingCeilingVerified": false,
+    "bufferMultiplier": "1.10",
+    "checkedAt": "2026-12-11T06:24:54+09:00",
+    "conservativeInputUsdPerMillion": "0.25",
+    "countUrl": "https://developers.openai.com/api/docs/guides/token-counting.md",
+    "inputCountBilling": "UNVERIFIED_NO_FREE_CLAIM",
+    "inputUsdPerMillion": "0.10",
+    "modelUrl": "https://developers.openai.com/api/docs/models/gpt-6-luna",
+    "outputUsdPerMillion": "0.50",
+    "pricingUrl": "https://developers.openai.com/api/docs/pricing.md",
+    "recheckAfterHours": 24,
+    "recheckOnConditionChange": true,
+    "tierUrl": "https://developers.openai.com/api/reference/resources/responses/methods/create"
+  },
+  "paidExecutionApproved": false,
+  "preparedOn": "2026-12-11",
+  "proposedScope": {
+    "budget": {
+      "allInBillingCeilingVerified": false,
+      "classificationAllowance": 544,
+      "maxCountedGenerationInput": 180000,
+      "maxGenerationRequests": 9,
+      "maxLocalReadToolExecutions": 3,
+      "maxOpenAiHttpRequests": 18,
+      "maxSummedValidTurnOutput": 3200,
+      "maxTokenCountRequests": 9,
+      "nominalGenerationEnvelopeUsd": "0.021088",
+      "paddedGenerationEnvelopeUsd": "0.05289680",
+      "proposedCeilingUsd": "0.20",
+      "reservedRequestOutput": 6176,
+      "selectedCases": 3,
+      "selectedTurns": 4,
+      "stages": [
+        {
+          "caseId": "Q01",
+          "maxRequests": 1,
+          "perRequestMaxOutput": 544,
+          "stage": "CLASSIFY",
+          "turn": 1
+        },
+        {
+          "caseId": "Q03",
+          "maxRequests": 1,
+          "perRequestMaxOutput": 544,
+          "stage": "CLASSIFY",
+          "turn": 1
+        },
+        {
+          "caseId": "Q07",
+          "maxRequests": 1,
+          "perRequestMaxOutput": 544,
+          "stage": "CLASSIFY",
+          "turn": 1
+        },
+        {
+          "caseId": "Q07",
+          "maxRequests": 1,
+          "perRequestMaxOutput": 544,
+          "stage": "CLASSIFY",
+          "turn": 2
+        },
+        {
+          "caseId": "Q01",
+          "maxRequests": 4,
+          "perRequestMaxOutput": 800,
+          "stage": "RECOMMEND_WITH_TOOLS",
+          "turn": 1
+        },
+        {
+          "caseId": "Q07",
+          "maxRequests": 1,
+          "perRequestMaxOutput": 800,
+          "stage": "JUSTIFY",
+          "turn": 2
+        }
+      ],
+      "tokenCountBilling": "UNVERIFIED_NO_FREE_CLAIM",
+      "unselectedCases": 13,
+      "unselectedTurns": 17
+    },
+    "data": "PUBLIC_SYNTHETIC_H2_ONLY",
+    "eclipsePaidExecutionAllowed": false,
+    "executionCheckout": "WORKING_ONLY_AFTER_NEW_APPROVAL",
+    "limits": {
+      "betweenTurnsMillis": 1000,
+      "concurrency": 1,
+      "countSeconds": 3,
+      "inputTokensPerGeneration": 20000,
+      "outputTokensPerTurn": 800,
+      "proposedCeilingUsd": "0.20",
+      "repeats": 1,
+      "retries": 0,
+      "runSeconds": 150,
+      "turnSeconds": 20
+    },
+    "model": "gpt-6-luna",
+    "networkPolicy": {
+      "availabilityProbeCalls": 0,
+      "billingLookupCalls": 0,
+      "countEndpoint": "https://api.openai.com/v1/responses/input_tokens",
+      "fallbackCalls": 0,
+      "generationEndpoint": "https://api.openai.com/v1/responses",
+      "tmdbCalls": 0,
+      "webSearchCalls": 0
+    },
+    "reasoningEffort": "OMITTED_PRODUCT_DEFAULT",
+    "seedIds": [
+      101,
+      102,
+      103,
+      104
+    ],
+    "serviceTier": "default",
+    "status": "PROPOSAL_ONLY",
+    "store": false,
+    "toolAllowlist": [
+      "search_catalog",
+      "get_content"
+    ]
+  },
+  "protocol": "CHAT_QUALITY_EXECUTION_PREPARATION_V1",
+  "providerEvidenceContract": {
+    "allowedOrigin": "PROVIDER",
+    "envelopeFields": [
+      "origin",
+      "planSha256",
+      "approvalSha256",
+      "adapterSha256",
+      "fixtureSha256",
+      "sourceSha256",
+      "checkout",
+      "startedAt",
+      "finishedAt",
+      "limits",
+      "actualRequests",
+      "reservedUsd",
+      "stopCode",
+      "requests",
+      "turns",
+      "semanticQuality",
+      "humanReview"
+    ],
+    "legacyMockSchemasChanged": false,
+    "protocol": "CHAT_QUALITY_PROVIDER_EVIDENCE_V1",
+    "requestFields": [
+      "sequence",
+      "caseId",
+      "turn",
+      "stage",
+      "previousRecordSha256",
+      "countPayloadSha256",
+      "generationPayloadSha256",
+      "publicPayloadEvidence",
+      "reservation",
+      "countAttempt",
+      "countResult",
+      "generationAttempt",
+      "responseEvidence",
+      "reportedModel",
+      "reportedServiceTier",
+      "status",
+      "usage",
+      "latency",
+      "failureCode"
+    ],
+    "requestStates": [
+      "RESERVED",
+      "COUNT_ATTEMPTED",
+      "COUNT_RECORDED",
+      "GENERATION_ATTEMPTED",
+      "RESPONSE_RECORDED",
+      "PRODUCT_VALIDATED",
+      "FAILED",
+      "OUTCOME_UNKNOWN"
+    ],
+    "rules": [
+      "COUNT_AND_GENERATION_TOKEN_FIELDS_IDENTICAL",
+      "APPEND_AND_FLUSH_EACH_STAGE_BEFORE_NEXT_DISPATCH",
+      "RETAIN_RESERVATION_ON_FAILURE_TIMEOUT_CRASH_UNKNOWN_USAGE",
+      "VERIFY_ALL_21_TURN_ROWS_AND_REFERENCE_CHAINS",
+      "UNEXPECTED_ROUTE_OR_TOOL_STOPS_BEFORE_NEXT_DISPATCH",
+      "NO_MOCK_TO_PROVIDER_RELABEL",
+      "BOUNDED_PUBLIC_PAYLOADS_NO_HEADERS_KEYS_PRIVATE_TEXT_RAW_EXCEPTIONS",
+      "FACT_CHECKS_DO_NOT_CERTIFY_SEMANTICS",
+      "HUMAN_UNKNOWN_AND_DISAGREEMENT_PRESERVED"
+    ],
+    "status": "SPECIFICATION_ONLY_NOT_IMPLEMENTED",
+    "turnFields": [
+      "caseId",
+      "turn",
+      "question",
+      "visibleContextSha256",
+      "candidatesSha256",
+      "trustedProvenanceSha256",
+      "previousTurnSha256",
+      "classification",
+      "toolExecutions",
+      "selectedContentIds",
+      "renderedAnswer",
+      "status",
+      "failureCode"
+    ],
+    "turnStates": [
+      "RECORDED",
+      "FAILED",
+      "NOT_RUN",
+      "NOT_SELECTED_BY_PLAN"
+    ]
+  },
+  "selectedTurns": [
+    {
+      "caseId": "Q01",
+      "question": "100분 이하 영화 중 요리가 중심인 작품을 한 편 추천해 줘.",
+      "turn": 1
+    },
+    {
+      "caseId": "Q03",
+      "question": "짧은 시리즈를 추천해 줘.",
+      "turn": 1
+    },
+    {
+      "caseId": "Q07",
+      "question": "두 번째 작품의 줄거리를 짧게 알려 줘.",
+      "turn": 1
+    },
+    {
+      "caseId": "Q07",
+      "question": "그 작품이 왜 아까 질문에 맞는지도 알려 줘.",
+      "turn": 2
+    }
+  ],
+  "semanticQuality": "UNJUDGED",
+  "sourceSha256": {
+    "ECLIPSE": {
+      "docs/AI_CHAT_QUALITY_CONTRACT_2026-12-11.md": "806077b0d21bf20c36728351372986cfff552bc9b3686481aa16f023445941d1",
+      "docs/AI_CHAT_QUALITY_PILOT_PLAN_2026-12-11.md": "4e9811f8883e4921bae34a53ed84e61eba8d7c1d014620c266299dedf306e91c",
+      "docs/AI_CHAT_QUALITY_REVIEW_2026-12-11.md": "4d34769648b32a037f57a46859cf211e4e6df79e56f7bc2e39627c6651e0a35f",
+      "docs/AI_CHAT_QUALITY_SDK_MOCK_2026-12-11.md": "2840a2b7f1d9728633b3f8bb7048d97fb1ae8175bd95601f51468a878412e6c3",
+      "docs/AI_OTT_LIVE_RECHECK_2026-12-01.md": "dacc3d06f56d1454962918b5063cf8dd6ee6466954ff1d851f6570b7793df301",
+      "docs/AI_QUALITY_CLOSEOUT_2026-12-01.md": "c7ad0314185735ed067c7a08b5f7eb381e2921abf21164e15b7e3e81ec0bad26",
+      "docs/evaluation/chat-quality-pilot-plan-v1.json": "d5adc5151c07f6c73da7f5fa3323009f91a4880c2f12765b91f3bb473d7033b8",
+      "docs/evaluation/chat-quality-review-v1.json": "c4c75b51d11350498f67fdb348682af5b42b178e75f395d4d01da8478a0dfc32",
+      "docs/evaluation/quality-baseline-review-v1.json": "646fcfbd7f123bf2c25da930de2434d756e984b88419079ad04d50b99293ecc1",
+      "docs/evaluation/quality-development-v1.json": "812264884f994d24a32370b53baf8475b56ec7fa4e9f7246e187f5e0c830b687",
+      "docs/evaluation/quality-validation-v1.json": "741f7ca6b176c19920ce0ea509f1e0ff58f4724601f27ccf8de89d9a0efb64ed",
+      "pom.xml": "41fd824be78025e973b546ad992d3c4d5c2e4da805d5240c570534c032828b89",
+      "scripts/chat_quality_evidence_contract.py": "6b7b222853926a7d3b771f91cf05ef8bad480faf71dde76e2b75f4ff640ac8d2",
+      "scripts/chat_quality_pilot_plan.py": "e2a7d41074b2ba0484489c031cbec18f1ab8bafdd9084f0d5277df71bd52d226",
+      "scripts/chat_quality_sdk_mock.py": "5c3b77f0abf92a1aebe4a36463b1058ad0dcc545a9a65ddda7bbffa772188e9a",
+      "scripts/java/ChatQualitySdkMock.java": "2f9edf075af1d5fcba8d55025a9078e277c4e57b171e8284b7ac6931d02b8111",
+      "scripts/prepare_chat_quality_review.py": "263814aa0a813f8cf842f726e800a61ff5bf6b772ae248f71413f1d3e327bf1c",
+      "scripts/test_chat_quality_evidence_contract.py": "3611b91bc110ec51d9e985a019935dec6c9eecd39046d95cf937035dad7708ef",
+      "scripts/test_chat_quality_pilot_plan.py": "3b7ef4b79c0c3dd2cd012e3049cd46a8e5785bd9e1ce2aed4b5faaafe5882511",
+      "scripts/test_chat_quality_sdk_mock.py": "594e9b2db783d52625d52e709490c3692fe9633d469aab3e221c70d988db16d7",
+      "scripts/test_prepare_chat_quality_review.py": "4241f01919bdd9b669b92a48027d8198a28aa170326860cc7981261b744deda6",
+      "src/main/java/com/example/recommend/chat/client/AiMessage.java": "635e20cfc9a09af106066096b7018e5b04544261d86c0e873792077882d5db60",
+      "src/main/java/com/example/recommend/chat/client/CatalogCandidate.java": "88f8ff3c2d4d863c045db381671fb8239f45790bd06ca14c49be1c3b8c2fb7c5",
+      "src/main/java/com/example/recommend/chat/client/ChatIntent.java": "cee7e99a3846761246eb22197040551687e492257c8e293958e2647a8b4b4c14",
+      "src/main/java/com/example/recommend/chat/client/ChatPlan.java": "d8bac182819638a28ae04229ed55b8a115a01fc0b3cb671c6f6a44d07fb3992f",
+      "src/main/java/com/example/recommend/chat/client/Clarification.java": "b61f405997e44eedfbf02d966239fce59418c72b9db8c51d156ca48fd4a9f279",
+      "src/main/java/com/example/recommend/chat/client/KoreanOttSources.java": "b610fcad102096c2534b39eaeae6cfc5f47626a81c31881f298865b6fe411494",
+      "src/main/java/com/example/recommend/chat/client/OpenAiClient.java": "251eec60ce2ee1430b6b6d60e6478e0050d9adf99387f689e859535b7dc5aea5",
+      "src/main/java/com/example/recommend/chat/client/RecommendationPersona.java": "9bb69b7e24462c2b423e481d7d137f416402cd5e4d4919713852449e0be20a11",
+      "src/main/java/com/example/recommend/chat/client/TurnBudget.java": "73835d824cb3c85e42729c7f067bef8578822309b8691c857f9e06f3720ea31d",
+      "src/main/java/com/example/recommend/chat/client/WebSearchEvidence.java": "05c43fb58e6c61d84830ae009d6f8d486fe60ffb207e3c40be57ed79312c09f0",
+      "src/main/java/com/example/recommend/chat/config/AiConfig.java": "24d70772e609098f7b6876f8fc94b1d3de0e2e2aa71eb82448be5f821442de26",
+      "src/main/java/com/example/recommend/chat/config/AiProperties.java": "7a93221c8b29128c49362e2fadbac4c7dd235926d4397eedf74cfd83de7f9609",
+      "src/main/java/com/example/recommend/chat/domain/RecommendationProvenance.java": "f16dbf17a2dc791230a41e658e52ba1d798dd2840335cc5ecd15218a2fbcd928",
+      "src/main/java/com/example/recommend/chat/service/CatalogDetails.java": "de33c22cebb18d42fa8ca45ff474e76f1f608e5bb2e137abe0d412115152c56a",
+      "src/main/java/com/example/recommend/chat/service/CatalogRecommendations.java": "d769b45751f9aeb3896491878886c62e796053890ed9051012ecbe4d643ae190",
+      "src/main/java/com/example/recommend/chat/service/CatalogRetriever.java": "dc119437742f63bc1aaaf52c75db6d0e4e8e98085687465a4408c7e94d79b41a",
+      "src/main/java/com/example/recommend/chat/service/CatalogToolService.java": "b7ce75f4b625b254b2daa1841ea466e1ce8e6cf5f40a1dcb1a73aa50e6cfea1c",
+      "src/main/java/com/example/recommend/chat/service/ChatRouter.java": "cd87cba84e1eb442eb13175915deacc49cec58f0e709935e12e0f30cebeee1f5",
+      "src/main/java/com/example/recommend/chat/service/ConversationService.java": "80d457410bef9ec23537eb1d8513e9197361222ae2e00db0a5c92de0130a16d2",
+      "src/test/resources/chat/conversation-quality-v1.json": "44f9cb9533dfb6bf6fe74a16069a1bceedfcc67f305b6a29e9a71c77467b1926"
+    },
+    "WORKING": {
+      "docs/AI_CHAT_QUALITY_CONTRACT_2026-12-11.md": "806077b0d21bf20c36728351372986cfff552bc9b3686481aa16f023445941d1",
+      "docs/AI_CHAT_QUALITY_PILOT_PLAN_2026-12-11.md": "4e9811f8883e4921bae34a53ed84e61eba8d7c1d014620c266299dedf306e91c",
+      "docs/AI_CHAT_QUALITY_REVIEW_2026-12-11.md": "4d34769648b32a037f57a46859cf211e4e6df79e56f7bc2e39627c6651e0a35f",
+      "docs/AI_CHAT_QUALITY_SDK_MOCK_2026-12-11.md": "2840a2b7f1d9728633b3f8bb7048d97fb1ae8175bd95601f51468a878412e6c3",
+      "docs/AI_OTT_LIVE_RECHECK_2026-12-01.md": "dacc3d06f56d1454962918b5063cf8dd6ee6466954ff1d851f6570b7793df301",
+      "docs/AI_QUALITY_CLOSEOUT_2026-12-01.md": "c7ad0314185735ed067c7a08b5f7eb381e2921abf21164e15b7e3e81ec0bad26",
+      "docs/evaluation/chat-quality-pilot-plan-v1.json": "d5adc5151c07f6c73da7f5fa3323009f91a4880c2f12765b91f3bb473d7033b8",
+      "docs/evaluation/chat-quality-review-v1.json": "c4c75b51d11350498f67fdb348682af5b42b178e75f395d4d01da8478a0dfc32",
+      "docs/evaluation/quality-baseline-review-v1.json": "646fcfbd7f123bf2c25da930de2434d756e984b88419079ad04d50b99293ecc1",
+      "docs/evaluation/quality-development-v1.json": "812264884f994d24a32370b53baf8475b56ec7fa4e9f7246e187f5e0c830b687",
+      "docs/evaluation/quality-validation-v1.json": "741f7ca6b176c19920ce0ea509f1e0ff58f4724601f27ccf8de89d9a0efb64ed",
+      "pom.xml": "41fd824be78025e973b546ad992d3c4d5c2e4da805d5240c570534c032828b89",
+      "scripts/chat_quality_evidence_contract.py": "6b7b222853926a7d3b771f91cf05ef8bad480faf71dde76e2b75f4ff640ac8d2",
+      "scripts/chat_quality_pilot_plan.py": "e2a7d41074b2ba0484489c031cbec18f1ab8bafdd9084f0d5277df71bd52d226",
+      "scripts/chat_quality_sdk_mock.py": "5c3b77f0abf92a1aebe4a36463b1058ad0dcc545a9a65ddda7bbffa772188e9a",
+      "scripts/java/ChatQualitySdkMock.java": "2f9edf075af1d5fcba8d55025a9078e277c4e57b171e8284b7ac6931d02b8111",
+      "scripts/prepare_chat_quality_review.py": "263814aa0a813f8cf842f726e800a61ff5bf6b772ae248f71413f1d3e327bf1c",
+      "scripts/test_chat_quality_evidence_contract.py": "3611b91bc110ec51d9e985a019935dec6c9eecd39046d95cf937035dad7708ef",
+      "scripts/test_chat_quality_pilot_plan.py": "3b7ef4b79c0c3dd2cd012e3049cd46a8e5785bd9e1ce2aed4b5faaafe5882511",
+      "scripts/test_chat_quality_sdk_mock.py": "594e9b2db783d52625d52e709490c3692fe9633d469aab3e221c70d988db16d7",
+      "scripts/test_prepare_chat_quality_review.py": "4241f01919bdd9b669b92a48027d8198a28aa170326860cc7981261b744deda6",
+      "src/main/java/com/example/recommend/chat/client/AiMessage.java": "635e20cfc9a09af106066096b7018e5b04544261d86c0e873792077882d5db60",
+      "src/main/java/com/example/recommend/chat/client/CatalogCandidate.java": "88f8ff3c2d4d863c045db381671fb8239f45790bd06ca14c49be1c3b8c2fb7c5",
+      "src/main/java/com/example/recommend/chat/client/ChatIntent.java": "cee7e99a3846761246eb22197040551687e492257c8e293958e2647a8b4b4c14",
+      "src/main/java/com/example/recommend/chat/client/ChatPlan.java": "d8bac182819638a28ae04229ed55b8a115a01fc0b3cb671c6f6a44d07fb3992f",
+      "src/main/java/com/example/recommend/chat/client/Clarification.java": "b61f405997e44eedfbf02d966239fce59418c72b9db8c51d156ca48fd4a9f279",
+      "src/main/java/com/example/recommend/chat/client/KoreanOttSources.java": "b610fcad102096c2534b39eaeae6cfc5f47626a81c31881f298865b6fe411494",
+      "src/main/java/com/example/recommend/chat/client/OpenAiClient.java": "251eec60ce2ee1430b6b6d60e6478e0050d9adf99387f689e859535b7dc5aea5",
+      "src/main/java/com/example/recommend/chat/client/RecommendationPersona.java": "9bb69b7e24462c2b423e481d7d137f416402cd5e4d4919713852449e0be20a11",
+      "src/main/java/com/example/recommend/chat/client/TurnBudget.java": "73835d824cb3c85e42729c7f067bef8578822309b8691c857f9e06f3720ea31d",
+      "src/main/java/com/example/recommend/chat/client/WebSearchEvidence.java": "05c43fb58e6c61d84830ae009d6f8d486fe60ffb207e3c40be57ed79312c09f0",
+      "src/main/java/com/example/recommend/chat/config/AiConfig.java": "24d70772e609098f7b6876f8fc94b1d3de0e2e2aa71eb82448be5f821442de26",
+      "src/main/java/com/example/recommend/chat/config/AiProperties.java": "7a93221c8b29128c49362e2fadbac4c7dd235926d4397eedf74cfd83de7f9609",
+      "src/main/java/com/example/recommend/chat/domain/RecommendationProvenance.java": "f16dbf17a2dc791230a41e658e52ba1d798dd2840335cc5ecd15218a2fbcd928",
+      "src/main/java/com/example/recommend/chat/service/CatalogDetails.java": "de33c22cebb18d42fa8ca45ff474e76f1f608e5bb2e137abe0d412115152c56a",
+      "src/main/java/com/example/recommend/chat/service/CatalogRecommendations.java": "d769b45751f9aeb3896491878886c62e796053890ed9051012ecbe4d643ae190",
+      "src/main/java/com/example/recommend/chat/service/CatalogRetriever.java": "dc119437742f63bc1aaaf52c75db6d0e4e8e98085687465a4408c7e94d79b41a",
+      "src/main/java/com/example/recommend/chat/service/CatalogToolService.java": "b7ce75f4b625b254b2daa1841ea466e1ce8e6cf5f40a1dcb1a73aa50e6cfea1c",
+      "src/main/java/com/example/recommend/chat/service/ChatRouter.java": "cd87cba84e1eb442eb13175915deacc49cec58f0e709935e12e0f30cebeee1f5",
+      "src/main/java/com/example/recommend/chat/service/ConversationService.java": "80d457410bef9ec23537eb1d8513e9197361222ae2e00db0a5c92de0130a16d2",
+      "src/test/resources/chat/conversation-quality-v1.json": "44f9cb9533dfb6bf6fe74a16069a1bceedfcc67f305b6a29e9a71c77467b1926"
+    }
+  },
+  "status": "PREPARED_NOT_EXECUTABLE",
+  "stopOn": [
+    "INPUT_COUNT_ERROR",
+    "INPUT_LIMIT",
+    "RESERVATION_LIMIT",
+    "DEADLINE",
+    "MODEL_OR_TIER_DRIFT",
+    "UNEXPECTED_ROUTE",
+    "UNEXPECTED_TOOL",
+    "AUTH_OR_ACCESS",
+    "PROVIDER_ERROR",
+    "INCOMPLETE_RESPONSE",
+    "MISSING_OR_INVALID_USAGE",
+    "SCHEMA_OR_GROUNDING",
+    "SOURCE_OR_PAYLOAD_DRIFT",
+    "DUPLICATE_RUN"
+  ],
+  "unselectedCases": 13,
+  "unselectedTurns": 17
+}

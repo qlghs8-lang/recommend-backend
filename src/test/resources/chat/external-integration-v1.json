@@ -1,0 +1,19 @@
+{
+  "protocol": "EXTERNAL_INTEGRATION_OFFLINE_V1",
+  "model": "gpt-6-luna",
+  "liveDispatchImplemented": false,
+  "limits": {"classification": 11, "web": 5, "openAiHttp": 16, "tmdbGet": 39, "officialPageGet": 4, "sourceUrls": 15, "outputTokensPerTurn": 800, "timeoutSeconds": 20, "classificationRequestBytes": 50000, "reservationCapUsd": "1.50", "classificationReservationUsd": "0.02", "webReservationUsd": "0.23"},
+  "scenarios": [
+    {"id":"A1","room":"A","question":"amazing digital circus라는 애니메이션 알아?","purpose":null},
+    {"id":"A2","room":"A","question":"첫 번째 작품은 한국에서 어디서 볼 수 있어?","purpose":"OTT_KR"},
+    {"id":"A3","room":"A","question":"그 작품 관람평 키워드 알려줘","purpose":"REVIEW_KEYWORDS_KR"},
+    {"id":"A4","room":"A","question":"그 작품 넷플릭스 한국 인기 순위 알려줘","purpose":"TREND_KR"},
+    {"id":"B1","room":"B","question":"2024년 영화 ‘대도시의 사랑법’ 알아?","purpose":null},
+    {"id":"B2","room":"B","question":"그 작품은 한국에서 어디서 볼 수 있어?","purpose":"OTT_KR"},
+    {"id":"B3","room":"B","question":"그 작품 최근 한국 극장 흥행 관객수 알려줘","purpose":"TREND_KR"},
+    {"id":"B4","room":"B","question":"그 작품 출연진 알려줘","purpose":null},
+    {"id":"B5","room":"B","question":"그 작품 어디서 볼 수 있어? 흥행과 관람평도 알려줘","purpose":null},
+    {"id":"C1","room":"C","question":"두 번째 작품 자세히 알려줘","purpose":null},
+    {"id":"D1","room":"D","question":"2024년 ‘대도시의 사랑법’이라는 작품 알아?","purpose":null}
+  ]
+}

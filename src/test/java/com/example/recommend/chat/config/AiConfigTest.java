@@ -49,6 +49,8 @@ class AiConfigTest {
 
     private AnnotationConfigApplicationContext context(Map<String, Object> values) {
         var context = new AnnotationConfigApplicationContext();
+        context.getEnvironment().getPropertySources().remove("systemEnvironment");
+        context.getEnvironment().getPropertySources().remove("systemProperties");
         context.getEnvironment().getPropertySources().addFirst(new MapPropertySource("test", values));
         context.register(AiConfig.class, ChatService.class, ChatRequestLimiter.class);
         return context;

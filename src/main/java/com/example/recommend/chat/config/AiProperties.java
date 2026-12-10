@@ -18,8 +18,15 @@ public class AiProperties {
     private int maxConcurrent = 4;
     private int requestsPerMinute = 6;
     private int globalRequestsPerMinute = 60;
+    // Opt-in, server-curated official domains. No implicit model or budget increase.
+    private boolean webSearchEnabled;
+    private java.util.List<String> webSearchAllowedDomains = java.util.List.of();
 
     public void validate() {
+        if (webSearchEnabled) {
+            if (!enabled) throw new IllegalArgumentException("Web search requires enabled AI");
+            com.example.recommend.chat.client.WebSearchEvidence.allowedDomains(webSearchAllowedDomains);
+        }
         if (maxInputChars < 1 || maxInputChars > 8000
                 || maxOutputTokens < 16 || maxOutputTokens > 4096
                 || timeoutSeconds < 1 || timeoutSeconds > 60

@@ -3,6 +3,12 @@ package com.example.recommend.chat.client;
 import com.example.recommend.chat.dto.ChatResponse;
 
 public interface AiClient extends AutoCloseable {
+    default WebSearchEvidence searchWebEvidence(WebSearchRequest research, TurnBudget budget) {
+        throw com.example.recommend.chat.service.ChatException.unavailable();
+    }
+    default WebSearchEvidence searchWebEvidence(WebSearchRequest research, TurnBudget budget, java.time.Duration completionReserve) {
+        return searchWebEvidence(research, budget);
+    }
     default CatalogSelection recommendWithTools(java.util.List<AiMessage> messages, CatalogTools tools, TurnBudget budget) {
         throw com.example.recommend.chat.service.ChatException.unavailable();
     }

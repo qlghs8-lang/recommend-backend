@@ -1,0 +1,19 @@
+package com.example.recommend.chat.tmdb;
+
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.List;
+
+/** Bounded, untrusted provider facts. No internal Content ID, user data or credentials. */
+public record TmdbMetadata(Media media, long tmdbId, String title, String originalTitle,
+        String overview, boolean overviewTruncated, LocalDate releaseDate, List<String> genres,
+        Integer runtimeMinutes, List<Integer> episodeRuntimeMinutes, String posterPath,
+        List<Person> cast, List<Person> directors, List<Person> creators, boolean creditsAvailable,
+        String directorScope, String sourceUrl, String requestedLanguage, Instant fetchedAt) {
+    public enum Media { MOVIE, TV }
+    public record Person(long id, String name) { }
+    public TmdbMetadata {
+        genres = List.copyOf(genres); episodeRuntimeMinutes = List.copyOf(episodeRuntimeMinutes);
+        cast = List.copyOf(cast); directors = List.copyOf(directors); creators = List.copyOf(creators);
+    }
+}

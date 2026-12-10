@@ -26,6 +26,8 @@ public class ChatMessage {
     private String contentReferences;
     @Lob @Column(name = "recommendation_provenance", length = org.hibernate.Length.LONG32)
     private String recommendationProvenance;
+    @Column(name="external_references",length=2000)
+    private String externalReferences;
     @Column(nullable = false)
     private Instant createdAt = Instant.now().truncatedTo(java.time.temporal.ChronoUnit.MICROS);
 
@@ -42,11 +44,22 @@ public class ChatMessage {
     }
 
     public ChatMessage(ChatRoom room, String text, java.util.List<Long> ids, RecommendationProvenance provenance) {
+        this(room,text,ids,provenance,java.util.List.of());
+    }
+    public ChatMessage(ChatRoom room,String text,java.util.List<Long> ids,RecommendationProvenance provenance,java.util.List<ExternalWorkReference> external) {
         this(room, text, ids);
         if (provenance != null) {
             if (!provenance.ids().equals(ids)) throw com.example.recommend.chat.service.ChatException.invalidResponse();
             recommendationProvenance = provenance.encode();
         }
+        if(!external.isEmpty()&&(!ids.isEmpty()||provenance!=null))throw com.example.recommend.chat.service.ChatException.invalidResponse();
+        externalReferences=ExternalWorkReference.encode(external);
+    }
+
+    public java.util.List<ExternalWorkReference> externalWorks(){
+        var result=ExternalWorkReference.decode(externalReferences);
+        if(!result.isEmpty()&&(role!=Role.ASSISTANT||!referencedIds().isEmpty()||recommendationProvenance!=null))throw com.example.recommend.chat.service.ChatException.invalidResponse();
+        return result;
     }
 
     public RecommendationProvenance provenance() {

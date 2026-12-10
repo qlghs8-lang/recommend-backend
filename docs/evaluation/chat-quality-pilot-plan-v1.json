@@ -1,0 +1,49 @@
+{
+  "protocol": "CHAT_QUALITY_PILOT_DRAFT_V1",
+  "model": "gpt-6-luna",
+  "serviceTier": "default",
+  "caseIds": ["Q01", "Q03", "Q07"],
+  "limits": {
+    "inputTokensPerGeneration": 20000,
+    "outputTokensPerTurn": 800,
+    "turnSeconds": 20,
+    "countSeconds": 3,
+    "runSeconds": 150,
+    "betweenTurnsMillis": 1000,
+    "concurrency": 1,
+    "repeats": 1,
+    "retries": 0,
+    "proposedCeilingUsd": "0.20"
+  },
+  "pricing": {
+    "checkedOn": "2026-12-11",
+    "inputUsdPerMillion": "0.10",
+    "outputUsdPerMillion": "0.50",
+    "conservativeInputUsdPerMillion": "0.25",
+    "bufferMultiplier": "1.10",
+    "tokenCountBilling": "UNVERIFIED_NO_FREE_CLAIM",
+    "modelSource": "https://developers.openai.com/api/docs/models/gpt-6-luna",
+    "pricingSource": "https://developers.openai.com/api/docs/pricing.md",
+    "countSource": "https://developers.openai.com/api/docs/guides/token-counting",
+    "tierSource": "https://developers.openai.com/api/reference/resources/responses/methods/create"
+  },
+  "networkPolicy": {
+    "generationEndpoint": "https://api.openai.com/v1/responses",
+    "countEndpoint": "https://api.openai.com/v1/responses/input_tokens",
+    "webSearchCalls": 0,
+    "tmdbCalls": 0,
+    "fallbackCalls": 0,
+    "availabilityProbeCalls": 0,
+    "billingLookupCalls": 0
+  },
+  "adapterPolicy": {
+    "status": "NOT_IMPLEMENTED",
+    "transport": "TEST_ONLY_GUARD_AROUND_PRODUCT_SDK",
+    "tokenCounting": "EXACT_FINAL_PAYLOAD_BEFORE_EACH_GENERATION",
+    "reasoningEffort": "OMITTED_PRODUCT_DEFAULT",
+    "data": "PUBLIC_SYNTHETIC_H2_ONLY",
+    "toolAllowlist": ["search_catalog", "get_content"],
+    "seedIds": [101, 102, 103, 104],
+    "providerEvidence": "NEW_VERSION_REQUIRED_KEEP_MOCK_CONTRACT_UNCHANGED"
+  }
+}

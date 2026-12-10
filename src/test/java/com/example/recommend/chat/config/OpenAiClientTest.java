@@ -556,6 +556,11 @@ class OpenAiClientTest {
         assertEquals("Thriller", result.reasons().get(42L).evidence().get(0).quote());
         assertEquals(1, calls.get());
         var json = JsonMapper.builder().build().readTree(request.get());
+        String instructions = json.get("instructions").asString();
+        assertTrue(instructions.contains("evidence-led movie and TV curator"));
+        assertTrue(instructions.contains("do not pad a list with weak matches"));
+        assertTrue(instructions.contains("Task-specific output format"));
+        assertTrue(instructions.contains("Quote an EXACT contiguous"));
         var format = json.get("text").get("format");
         assertTrue(format.get("strict").asBoolean());
         var item = format.get("schema").get("properties").get("recommendations").get("items").get("anyOf").get(0);

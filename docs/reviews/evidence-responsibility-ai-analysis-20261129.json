@@ -1,0 +1,1351 @@
+{
+  "protocol": "EVIDENCE_RESPONSIBILITY_AI_DIAGNOSTIC_V1",
+  "domain": "POST_OUTPUT_AI_ANALYSIS",
+  "comparisonSha256": "b3e55e5042e9a5f16a755e063be5c527b0494eb88fb2370f92cd05ac137b9e03",
+  "comparisonRelativePath": "target/evidence-responsibility-ai-review-20261129/comparison-b3e55e5042e9a5f16a755e063be5c527b0494eb88fb2370f92cd05ac137b9e03/comparison.json",
+  "returnedFormSha256": {
+    "A": "75945fa1a1e2e61d713762002d5ff1ec1dbd29f56e37321ee0b6f673a4b8a2eb",
+    "B": "7884a5a5eb418a9a4ad1cfac047363b072439300fab79a89fe0a7e0209a31712"
+  },
+  "modelResultSha256": "50c1bc1da5871a0712ee55a96bc0a39a6a6a7cf4d96663f5e81000ffa6cb53c6",
+  "independentHumanReviews": 0,
+  "semanticQuality": "UNJUDGED",
+  "automaticAdjudication": false,
+  "applicationEligible": false,
+  "meaningCertified": false,
+  "wholeRequestVerified": false,
+  "consistencyReassessment": [
+    {
+      "pairId": "R-8ff1736ff2ccea327d43",
+      "title": "코렐라인: 비밀의 문",
+      "groupIndex": 1,
+      "originalGroup": {
+        "decision": "SUPPORTED",
+        "relationshipAndNegation": "SUPPORTED",
+        "temporalAndSpatialScope": "UNKNOWN",
+        "centrality": "CENTRAL",
+        "reason": "외로운 코렐라인이 탐험 중 이웃들을 만나고 다른 부모의 환대를 받는 연결이 제시된다. 관계가 안전하거나 끝까지 유지된다는 뜻까지 확장하지 않는다.",
+        "quotes": [
+          {
+            "field": "OVERVIEW",
+            "quote": "늘 바쁜 부모님 때문에 외로운 날들을 보낸다.",
+            "explanation": "고독의 상태가 직접 제시된다."
+          },
+          {
+            "field": "OVERVIEW",
+            "quote": "동네 소년 와이비와 개성 넘치는 이웃들을 만나게 된다.",
+            "explanation": "같은 주인공이 다른 이들과 접촉하는 변화가 이어진다."
+          },
+          {
+            "field": "OVERVIEW",
+            "quote": "‘다른 엄마’와 ‘다른 아빠’는 언제나 그녀를 따뜻하게 맞이하고",
+            "explanation": "단순 존재가 아닌 환대를 통한 관계 연결이 보인다."
+          }
+        ],
+        "index": 1
+      },
+      "assessmentStatus": "POST_OUTPUT_AI_PROPOSAL_NOT_APPLIED",
+      "proposedDecision": "INSUFFICIENT_EVIDENCE",
+      "retainTemporalAndSpatialScope": "UNKNOWN",
+      "overallBefore": "INSUFFICIENT_EVIDENCE",
+      "proposedOverall": "INSUFFICIENT_EVIDENCE",
+      "reason": "인물 간 연결은 일부 보이지만 사람이 떠난 세계에서 그 연결이 일어난다는 시간·공간 결합은 입증되지 않는다. UNKNOWN을 임의로 NOT_APPLICABLE 또는 SUPPORTED로 바꾸지 않고, 그룹 전체 지지를 보류하는 수정안을 제안한다. 최종 원 판정은 이미 근거 부족이므로 달라지지 않는다.",
+      "applicationStatus": "원본·수정 양식에 적용하지 않았다. 이 사후 제안은 독립 재검토나 정답 인증이 아니다."
+    },
+    {
+      "pairId": "R-45ebb46b48c9448aba3f",
+      "title": "사자",
+      "groupIndex": 1,
+      "originalGroup": {
+        "decision": "SUPPORTED",
+        "relationshipAndNegation": "SUPPORTED",
+        "temporalAndSpatialScope": "UNKNOWN",
+        "centrality": "SUPPORTING",
+        "reason": "아버지의 죽음 뒤 자신만 믿던 용후가 안 신부와 점차 깊은 유대를 맺는 과정은 정서적 고립에서 연결로의 변화를 지지한다. 중심성 SUPPORTING은 인접한 관계·변화 축에만 해당하며 미입증된 필수 의미의 충족을 뜻하지 않는다.",
+        "quotes": [
+          {
+            "field": "OVERVIEW",
+            "quote": "신의 존재를 부정하고 자기 자신만 믿기로 한 용후.",
+            "explanation": "타인 대신 자신만 믿기로 한 상태를 관계적 고립의 출발로 읽는다."
+          },
+          {
+            "field": "OVERVIEW",
+            "quote": "안신부와의 유대감도 조금씩 깊어지며, 구마동행을 하게 된다.",
+            "explanation": "다른 존재와의 유대가 깊어지는 진행이 명시되어 같은 인물의 연결을 지지한다."
+          }
+        ],
+        "index": 1
+      },
+      "assessmentStatus": "POST_OUTPUT_AI_PROPOSAL_NOT_APPLIED",
+      "proposedDecision": "INSUFFICIENT_EVIDENCE",
+      "retainTemporalAndSpatialScope": "UNKNOWN",
+      "overallBefore": "INSUFFICIENT_EVIDENCE",
+      "proposedOverall": "INSUFFICIENT_EVIDENCE",
+      "reason": "인물 간 연결은 일부 보이지만 사람이 떠난 세계에서 그 연결이 일어난다는 시간·공간 결합은 입증되지 않는다. UNKNOWN을 임의로 NOT_APPLICABLE 또는 SUPPORTED로 바꾸지 않고, 그룹 전체 지지를 보류하는 수정안을 제안한다. 최종 원 판정은 이미 근거 부족이므로 달라지지 않는다.",
+      "applicationStatus": "원본·수정 양식에 적용하지 않았다. 이 사후 제안은 독립 재검토나 정답 인증이 아니다."
+    }
+  ],
+  "modelDifferenceAnalysis": [
+    {
+      "pairId": "R-0cf707d1d0963413180e",
+      "title": "너의 이름은.",
+      "question": "가족이 나오기만 하는 것보다 서로를 이해하는 과정이 중심인 작품이면 좋겠어.",
+      "model": "INSUFFICIENT_EVIDENCE",
+      "A": "UNKNOWN",
+      "B": "UNKNOWN",
+      "consistencyValid": {
+        "A": true,
+        "B": true
+      },
+      "resolvedForDiagnosticComparison": false,
+      "unresolvedReasons": [
+        "UNKNOWN_OVERALL",
+        "extractionIssue_UNRESOLVED",
+        "residualMeaning_UNRESOLVED",
+        "INCOMPLETE_OR_UNCERTAIN_SCOPE"
+      ],
+      "assessmentStatus": "POST_OUTPUT_AI_HYPOTHESIS_NOT_GOLD",
+      "category": "AMBIGUOUS_RELATION_AND_FAMILY_SCOPE",
+      "diagnosis": "가족이 나오기만 하는 것보다 서로를 이해하는 과정이라는 문장의 가족 관계 범위와 상호성 해석이 모호하다. 두 리뷰의 UNKNOWN은 부적합 확정이 아니다.",
+      "nextAction": "가족 사이 이해와 일반 관계 이해를 구분하는 오프라인 해석 사례를 먼저 정한다. 근거 부족과 질문 해석 불확실성을 같은 값으로 자동 합치지 않는다.",
+      "modelDeclaration": {
+        "id": 100,
+        "decision": "INSUFFICIENT_EVIDENCE",
+        "scope": "UNCERTAIN",
+        "reason": "The overview shows growing closeness and coordination between two people, but does not establish that mutual understanding is central.",
+        "evidence": [
+          {
+            "field": "OVERVIEW",
+            "quote": "친구 관계와 학교생활에 뜻밖의 변화가 생기는 동안, 얼굴을 마주한 적 없는 상대가 점점 가까운 존재로 느껴진다."
+          }
+        ],
+        "groups": [
+          {
+            "index": 0,
+            "decision": "INSUFFICIENT_EVIDENCE",
+            "relationship": "UNKNOWN",
+            "centrality": "UNKNOWN",
+            "reason": "Growing closer does not by itself establish a central process of mutual understanding.",
+            "evidence": [
+              {
+                "field": "OVERVIEW",
+                "quote": "친구 관계와 학교생활에 뜻밖의 변화가 생기는 동안, 얼굴을 마주한 적 없는 상대가 점점 가까운 존재로 느껴진다."
+              }
+            ]
+          }
+        ]
+      },
+      "reviewerEvidence": {
+        "A": {
+          "reason": "그룹 0: 관계: 서로의 몸과 일상을 직접 겪고 상대의 일상을 배려하는 규칙·메모를 만들며 가까워지는 흐름은 일반적인 상호 이해 과정으로 읽을 수 있다. 중심성: 반복되는 교환과 상대를 찾는 일이 줄거리의 중심이다. 다만 이 인용은 가족 구성원끼리의 이해를 입증하지 않는다. 시간·공간: 이 그룹에는 특정 시대·장소의 범위 제한이 없어 NOT_APPLICABLE이다. 질문 전체: 추출 그룹의 일반적 상호 이해는 지지되나 질문의 가족 언급이 가족 간 이해를 필수로 요구하는지는 해석이 갈린다. 가족 간 이해로 읽으면 해당 관계가 입증되지 않아 질문 전체의 지지를 확정하지 않는다.",
+          "quotes": [
+            {
+              "field": "OVERVIEW",
+              "quote": "두 사람은 반복되는 몸의 교환을 알아차리고, 서로의 일상을 망치지 않도록 규칙을 정해 메모를 남기기 시작한다.",
+              "explanation": "관계: 서로의 몸과 일상을 직접 겪고 상대의 일상을 배려하는 규칙·메모를 만들며 가까워지는 흐름은 일반적인 상호 이해 과정으로 읽을 수 있다. 중심성: 반복되는 교환과 상대를 찾는 일이 줄거리의 중심이다. 다만 이 인용은 가족 구성원끼리의 이해를 입증하지 않는다. 시간·공간: 이 그룹에는 특정 시대·장소의 범위 제한이 없어 NOT_APPLICABLE이다."
+            },
+            {
+              "field": "OVERVIEW",
+              "quote": "친구 관계와 학교생활에 뜻밖의 변화가 생기는 동안, 얼굴을 마주한 적 없는 상대가 점점 가까운 존재로 느껴진다.",
+              "explanation": "타인의 일상을 겪고 상호 배려를 실천하는 동안 서로 가까워지는 변화가 일반적인 상호 이해 해석을 뒷받침한다. 가족 간 이해의 인용은 아니다."
+            }
+          ],
+          "extractionIssue": {
+            "status": "UNCERTAIN",
+            "reason": "서로를 이해하는 과정이 중심이라는 source는 보존되었으나 가족 맥락은 discoveryTerms에만 남고 조건 source/value에서는 빠졌다. 서로가 가족 구성원인지 일반 인물인지 질문 해석에 여지가 있어 가족 맥락과 상호성·중심성을 따로 확인하였다. 가족 등장 금지로 해석하지 않았다."
+          },
+          "residualMeaning": {
+            "status": "UNCERTAIN",
+            "reason": "추출 그룹의 일반적 상호 이해는 지지되나 질문의 가족 언급이 가족 간 이해를 필수로 요구하는지는 해석이 갈린다. 가족 간 이해로 읽으면 해당 관계가 입증되지 않아 질문 전체의 지지를 확정하지 않는다."
+          },
+          "scope": "UNCERTAIN"
+        },
+        "B": {
+          "reason": "몸을 교환한 두 사람이 상대의 일상을 경험하고 규칙과 메모로 조율하며 가까워진다. 이를 서로를 알아 가는 과정의 중심성으로 읽는다. 다만 이 둘은 가족 관계로 제시되지 않는다. 시간·공간 차원은 별도의 기간·장소 범위 요구가 없어 NOT_APPLICABLE이다. 질문 전체: 넓게 읽은 상호 이해 과정은 지지되지만 질문이 가족끼리의 이해를 요구하는지는 모호하다. 가족 범위를 요구하면 충족 근거가 없으므로 질문 전체의 의미 범위를 확정하지 않는다.",
+          "quotes": [
+            {
+              "field": "OVERVIEW",
+              "quote": "서로의 일상을 망치지 않도록 규칙을 정해 메모를 남기기 시작한다.",
+              "explanation": "양방향의 생활 조율이 단순 등장보다 구체적인 상호 이해 과정을 지지한다."
+            },
+            {
+              "field": "OVERVIEW",
+              "quote": "얼굴을 마주한 적 없는 상대가 점점 가까운 존재로 느껴진다.",
+              "explanation": "서로의 생활을 겪는 과정이 친밀감으로 이어지는 줄거리의 주축이다."
+            }
+          ],
+          "extractionIssue": {
+            "status": "UNCERTAIN",
+            "reason": "질문의 가족 맥락이 추출 source/value에서는 빠져 있다. 서로의 범위가 가족인지 일반 관계인지 모호하다. 중심성은 source에 남지만 value에서는 명시되지 않아 질문 원문으로 별도 확인했다."
+          },
+          "residualMeaning": {
+            "status": "UNCERTAIN",
+            "reason": "넓게 읽은 상호 이해 과정은 지지되지만 질문이 가족끼리의 이해를 요구하는지는 모호하다. 가족 범위를 요구하면 충족 근거가 없으므로 질문 전체의 의미 범위를 확정하지 않는다."
+          },
+          "scope": "UNCERTAIN"
+        }
+      }
+    },
+    {
+      "pairId": "R-103739d9168923e0ad05",
+      "title": "인사이드 아웃",
+      "question": "사람이 떠난 세계에서 외로운 존재가 다른 존재와 연결되는 영화가 궁금해.",
+      "model": "CONTRADICTED",
+      "A": "INSUFFICIENT_EVIDENCE",
+      "B": "INSUFFICIENT_EVIDENCE",
+      "consistencyValid": {
+        "A": true,
+        "B": true
+      },
+      "resolvedForDiagnosticComparison": false,
+      "unresolvedReasons": [
+        "SCOPE_DISAGREEMENT",
+        "residualMeaning_UNRESOLVED",
+        "GROUP_0_relationshipAndNegation_DISAGREEMENT",
+        "GROUP_0_relationshipAndNegation_UNKNOWN",
+        "GROUP_0_temporalAndSpatialScope_UNKNOWN",
+        "GROUP_0_centrality_DISAGREEMENT",
+        "GROUP_0_centrality_UNKNOWN",
+        "GROUP_1_relationshipAndNegation_UNKNOWN",
+        "GROUP_1_temporalAndSpatialScope_UNKNOWN",
+        "GROUP_1_centrality_UNKNOWN",
+        "INCOMPLETE_OR_UNCERTAIN_SCOPE"
+      ],
+      "assessmentStatus": "POST_OUTPUT_AI_HYPOTHESIS_NOT_GOLD",
+      "category": "TEMPORAL_SPATIAL_COUNTEREVIDENCE_SCOPE",
+      "diagnosis": "모델은 줄거리 속 인간 등장·인간 활동을 사람이 떠난 세계와 모순으로 판정했다. 그 등장 시공간이 요청한 배경과 동일하고 배제적인지 제공문만으로 확정하지 못한다. 두 리뷰는 단순 미입증으로 판단했다.",
+      "nextAction": "CONTRADICTED에는 동일 시간·공간·주체 범위의 명시적 양립 불가 근거가 필요하다는 기준을 강화할지 검토한다. 인물 등장만으로 다른 배경·시점의 부재를 반박하지 않는 오프라인 회귀 사례를 추가하는 것이 다음 후보 작업이다.",
+      "modelDeclaration": {
+        "id": 33,
+        "decision": "CONTRADICTED",
+        "scope": "COMPLETE",
+        "reason": "The overview describes a human family moving to a city, which is incompatible with a world from which people have left.",
+        "evidence": [
+          {
+            "field": "OVERVIEW",
+            "quote": "정든 옛 동네를 떠나 도시로 이사하는 라일리 가족."
+          }
+        ],
+        "groups": [
+          {
+            "index": 0,
+            "decision": "CONTRADICTED",
+            "relationship": "CONTRADICTED",
+            "centrality": "CENTRAL",
+            "reason": "The overview explicitly depicts a family living and moving in a human-populated setting.",
+            "evidence": [
+              {
+                "field": "OVERVIEW",
+                "quote": "정든 옛 동네를 떠나 도시로 이사하는 라일리 가족."
+              }
+            ]
+          },
+          {
+            "index": 1,
+            "decision": "INSUFFICIENT_EVIDENCE",
+            "relationship": "UNKNOWN",
+            "centrality": "UNKNOWN",
+            "reason": "The overview describes Joy and Sadness acting together, but does not establish that a lonely being connects with another being.",
+            "evidence": [
+              {
+                "field": "OVERVIEW",
+                "quote": "기쁨과 슬픔이 본부를 이탈하게 되자 라일리의 마음 속에 큰 변화가 찾아온다."
+              }
+            ]
+          }
+        ]
+      },
+      "reviewerEvidence": {
+        "A": {
+          "reason": "그룹 0: 관계·범위: 가족이 옛 동네를 떠나 도시로 이사한 것과 감정들이 본부를 이탈한 것은 사람이 세계를 떠났다는 설정이 아니다. 머릿속 세계에 인간이 물리적으로 안 보인다는 추측으로 이탈 이력을 만들 수 없다. 중심성: 배경 충족 조건이며 별도의 서사 중심성 요구는 없어 NOT_APPLICABLE이다. 그룹 1: 관계·중심성: 기쁨과 슬픔의 본부 이탈 및 귀환 필요는 쓰여 있으나 이들이 외로운 상태에서 다른 존재와 연결되는 과정은 제시되지 않는다. 함께 움직인다는 사실만으로 외로움을 추가할 수 없다. 질문 전체: 이사·본부 이탈을 사람 없는 세계로 확대할 수 없고 그 세계에서 외로운 존재가 연결된다는 관계도 미입증이다.",
+          "quotes": [
+            {
+              "field": "OVERVIEW",
+              "quote": "정든 옛 동네를 떠나 도시로 이사하는 라일리 가족.",
+              "explanation": "관계·범위: 가족이 옛 동네를 떠나 도시로 이사한 것과 감정들이 본부를 이탈한 것은 사람이 세계를 떠났다는 설정이 아니다. 머릿속 세계에 인간이 물리적으로 안 보인다는 추측으로 이탈 이력을 만들 수 없다. 중심성: 배경 충족 조건이며 별도의 서사 중심성 요구는 없어 NOT_APPLICABLE이다."
+            },
+            {
+              "field": "OVERVIEW",
+              "quote": "라일리가 예전의 모습을 되찾기 위해서는 기쁨과 슬픔이 본부로 돌아가야만 한다.",
+              "explanation": "관계·중심성: 기쁨과 슬픔의 본부 이탈 및 귀환 필요는 쓰여 있으나 이들이 외로운 상태에서 다른 존재와 연결되는 과정은 제시되지 않는다. 함께 움직인다는 사실만으로 외로움을 추가할 수 없다."
+            }
+          ],
+          "extractionIssue": {
+            "status": "CONSISTENT",
+            "reason": "영화, 사람이 떠난 세계, 외로운 존재가 다른 존재와 연결됨이 각각 추출되어 있다. 분리된 두 의미 그룹이 같은 배경에서 결합되는지 질문 전체로 다시 확인하였다."
+          },
+          "residualMeaning": {
+            "status": "UNRESOLVED",
+            "reason": "이사·본부 이탈을 사람 없는 세계로 확대할 수 없고 그 세계에서 외로운 존재가 연결된다는 관계도 미입증이다."
+          },
+          "scope": "UNCERTAIN"
+        },
+        "B": {
+          "reason": "가족이 옛 동네를 떠나 이사하는 사건과 머릿속 세계가 나오나 사람들이 떠난 세계라는 배경은 확인되지 않는다. 관계·부정 차원은 해당 설정 그룹에서 별도의 인물 관계·부정 요구가 없어 NOT_APPLICABLE이며 인간 이탈 범위는 시간·공간 차원에서 판단한다. 요청한 정확한 의미의 중심성은 UNKNOWN이다. 감정들이 본부로 돌아가려는 여정은 보이나 외로운 존재가 타 존재와 연결되는 변화는 명확하지 않다. 요청한 정확한 의미의 중심성은 UNKNOWN이다. 질문 전체: 사람이 떠난 동일한 세계에서 외로운 존재의 연결이 진행된다는 두 그룹 간 결합이 입증되지 않았다. 인간의 등장만으로 모든 다른 시공간의 부재를 반박하지 않았다.",
+          "quotes": [
+            {
+              "field": "OVERVIEW",
+              "quote": "정든 옛 동네를 떠나 도시로 이사하는 라일리 가족.",
+              "explanation": "한 가족의 이사를 인간이 떠난 세계로 확대할 수 없다."
+            },
+            {
+              "field": "OVERVIEW",
+              "quote": "라일리가 예전의 모습을 되찾기 위해서는 기쁨과 슬픔이 본부로 돌아가야만 한다.",
+              "explanation": "본부 귀환의 필요성과 고독에서 연결로의 변화는 서로 다른 명제다."
+            }
+          ],
+          "extractionIssue": {
+            "status": "CONSISTENT",
+            "reason": "세계의 인간 이탈과 외로운 존재의 연결 두 그룹이 보존된다. 그룹별 단어 공존만 보지 않고 그 세계에서 연결된다는 시공간 결합을 잔여 의미로 확인했다."
+          },
+          "residualMeaning": {
+            "status": "UNRESOLVED",
+            "reason": "사람이 떠난 동일한 세계에서 외로운 존재의 연결이 진행된다는 두 그룹 간 결합이 입증되지 않았다. 인간의 등장만으로 모든 다른 시공간의 부재를 반박하지 않았다."
+          },
+          "scope": "COMPLETE"
+        }
+      }
+    },
+    {
+      "pairId": "R-4265bc114d20624cb8e0",
+      "title": "코코",
+      "question": "가수가 되는 꿈과 가족의 기대 사이에서 고민하는 영화가 보고 싶어.",
+      "model": "SUPPORTED",
+      "A": "INSUFFICIENT_EVIDENCE",
+      "B": "INSUFFICIENT_EVIDENCE",
+      "consistencyValid": {
+        "A": true,
+        "B": true
+      },
+      "resolvedForDiagnosticComparison": false,
+      "unresolvedReasons": [
+        "SCOPE_DISAGREEMENT",
+        "extractionIssue_UNRESOLVED",
+        "residualMeaning_UNRESOLVED",
+        "GROUP_0_relationshipAndNegation_DISAGREEMENT",
+        "GROUP_0_relationshipAndNegation_UNKNOWN",
+        "INCOMPLETE_OR_UNCERTAIN_SCOPE"
+      ],
+      "assessmentStatus": "POST_OUTPUT_AI_HYPOTHESIS_NOT_GOLD",
+      "category": "NARROW_REQUEST_BROAD_EVIDENCE",
+      "diagnosis": "가수는 음악가의 하위 범주다. 모델 인용의 뮤지션·음악 금기는 음악 진로 갈등을 입증하지만 가창 지망까지 직접 특정하지 않는다.",
+      "nextAction": "프롬프트/판정 기준에서 넓은 직업·주제 범주를 좁은 요청과 동일시하지 않는 기준을 추가 검토한다. 카탈로그 근거는 현재 가시 범위로 부족하며 작품 기억으로 보완하지 않는다.",
+      "modelDeclaration": {
+        "id": 41,
+        "decision": "SUPPORTED",
+        "scope": "COMPLETE",
+        "reason": "미구엘의 음악가가 되려는 꿈과 가족의 음악 금기가 명시되어 있어 요청한 갈등에 부합합니다.",
+        "evidence": [
+          {
+            "field": "OVERVIEW",
+            "quote": "미구엘은 멕시코의 자랑인 에르네스토 델라 크루즈 같은 뮤지션이 되길 꿈꾸지만 미구엘 집안 사람들에게 음악은 금기다."
+          }
+        ],
+        "groups": [
+          {
+            "index": 0,
+            "decision": "SUPPORTED",
+            "relationship": "SUPPORTED",
+            "centrality": "CENTRAL",
+            "reason": "음악가가 되려는 꿈과 가족의 금기가 이야기의 중심 갈등으로 제시됩니다.",
+            "evidence": [
+              {
+                "field": "OVERVIEW",
+                "quote": "미구엘은 멕시코의 자랑인 에르네스토 델라 크루즈 같은 뮤지션이 되길 꿈꾸지만 미구엘 집안 사람들에게 음악은 금기다."
+              }
+            ]
+          }
+        ]
+      },
+      "reviewerEvidence": {
+        "A": {
+          "reason": "그룹 0: 관계: 미구엘의 음악가 꿈과 집안의 음악 금지는 명시적으로 충돌하고 경연 진출 및 가족 비밀 탐색을 이끈다. 중심성: 이 충돌은 줄거리의 중심이다. 다만 요청은 가수인데 가시 근거는 뮤지션과 기타·경연만 제시한다. 보컬을 하는 가수 지망인지 악기 연주자 지망인지 특정할 근거가 부족하여 전체 그룹을 SUPPORTED로 확정하지 않는다. 시간·공간: 이 그룹에는 특정 시대·장소의 범위 제한이 없어 NOT_APPLICABLE이다. 질문 전체: 음악가의 꿈과 가족의 반대 사이의 긴장은 해결되지만 뮤지션이라는 넓은 범주만으로 가수라는 좁은 요청을 확정할 수 없다. 가족의 반대를 가족 기대의 충돌로 읽는 것은 자연스럽지만 가창 지망의 근거가 남는다.",
+          "quotes": [
+            {
+              "field": "OVERVIEW",
+              "quote": "미구엘은 멕시코의 자랑인 에르네스토 델라 크루즈 같은 뮤지션이 되길 꿈꾸지만 미구엘 집안 사람들에게 음악은 금기다.",
+              "explanation": "관계: 미구엘의 음악가 꿈과 집안의 음악 금지는 명시적으로 충돌하고 경연 진출 및 가족 비밀 탐색을 이끈다. 중심성: 이 충돌은 줄거리의 중심이다. 다만 요청은 가수인데 가시 근거는 뮤지션과 기타·경연만 제시한다. 보컬을 하는 가수 지망인지 악기 연주자 지망인지 특정할 근거가 부족하여 전체 그룹을 SUPPORTED로 확정하지 않는다. 시간·공간: 이 그룹에는 특정 시대·장소의 범위 제한이 없어 NOT_APPLICABLE이다."
+            },
+            {
+              "field": "OVERVIEW",
+              "quote": "미구엘은 죽은 자의 날이 되자 실력으로 인정받겠다는 결심을 하고 경연 무대에 오르려 하는데",
+              "explanation": "집안의 금기에도 음악 실력을 인정받으려는 행동이 꿈과 가족 기대의 충돌을 뒷받침한다. 가창을 목표로 하는지는 특정하지 않는다."
+            }
+          ],
+          "extractionIssue": {
+            "status": "ISSUE",
+            "reason": "영화와 가수의 꿈·가족의 기대는 추출되었으나 source/value가 명사구에서 끝나 사이에서 고민한다는 대립·선택 관계가 명시 조건으로 보존되지 않았다. 질문 전체의 그 관계를 별도로 평가하였다."
+          },
+          "residualMeaning": {
+            "status": "UNRESOLVED",
+            "reason": "음악가의 꿈과 가족의 반대 사이의 긴장은 해결되지만 뮤지션이라는 넓은 범주만으로 가수라는 좁은 요청을 확정할 수 없다. 가족의 반대를 가족 기대의 충돌로 읽는 것은 자연스럽지만 가창 지망의 근거가 남는다."
+          },
+          "scope": "UNCERTAIN"
+        },
+        "B": {
+          "reason": "뮤지션을 꿈꾸는 미구엘과 음악을 금기시하는 집안의 충돌은 분명하다. 다만 뮤지션은 연주자도 포함하므로 제공문만으로 꿈이 구체적으로 가수가 되는 것인지 확정하지 않는다. 시간·공간 차원은 별도의 기간·장소 범위 요구가 없어 NOT_APPLICABLE이다. 중심성 CENTRAL은 음악 진로와 가족 대립이라는 확인된 축을 가리키며 가수라는 세부 의미를 보증하지 않는다. 질문 전체: 음악을 금기시하는 가족과 음악 진로 꿈의 충돌은 해결되지만 가수라는 구체성은 미해결이다. 작품 기억으로 노래 장면이나 직업을 보충하지 않았다.",
+          "quotes": [
+            {
+              "field": "OVERVIEW",
+              "quote": "미구엘은 멕시코의 자랑인 에르네스토 델라 크루즈 같은 뮤지션이 되길 꿈꾸지만 미구엘 집안 사람들에게 음악은 금기다.",
+              "explanation": "음악 진로와 가족 규범의 대립은 직접 지지되지만 가수라는 구체적 진로는 명시되지 않는다."
+            },
+            {
+              "field": "OVERVIEW",
+              "quote": "실력으로 인정받겠다는 결심을 하고 경연 무대에 오르려 하는데",
+              "explanation": "음악 활동 의지는 보이나 노래 경연인지 연주 경연인지 이 문자열로는 알 수 없다."
+            }
+          ],
+          "extractionIssue": {
+            "status": "ISSUE",
+            "reason": "가수의 꿈과 가족 기대는 남지만 사이에서 고민하는이라는 대립·숙고 관계가 source/value에서 생략되었다. 두 소재의 공존만으로 통과시키지 않고 질문 원문의 관계를 판정했다."
+          },
+          "residualMeaning": {
+            "status": "UNRESOLVED",
+            "reason": "음악을 금기시하는 가족과 음악 진로 꿈의 충돌은 해결되지만 가수라는 구체성은 미해결이다. 작품 기억으로 노래 장면이나 직업을 보충하지 않았다."
+          },
+          "scope": "COMPLETE"
+        }
+      }
+    },
+    {
+      "pairId": "R-45ebb46b48c9448aba3f",
+      "title": "사자",
+      "question": "사람이 떠난 세계에서 외로운 존재가 다른 존재와 연결되는 영화가 궁금해.",
+      "model": "CONTRADICTED",
+      "A": "INSUFFICIENT_EVIDENCE",
+      "B": "INSUFFICIENT_EVIDENCE",
+      "consistencyValid": {
+        "A": true,
+        "B": false
+      },
+      "resolvedForDiagnosticComparison": false,
+      "unresolvedReasons": [
+        "extractionIssue_UNRESOLVED",
+        "residualMeaning_UNRESOLVED",
+        "GROUP_0_relationshipAndNegation_DISAGREEMENT",
+        "GROUP_0_relationshipAndNegation_UNKNOWN",
+        "GROUP_0_temporalAndSpatialScope_UNKNOWN",
+        "GROUP_0_centrality_DISAGREEMENT",
+        "GROUP_0_centrality_UNKNOWN",
+        "GROUP_1_decision_DISAGREEMENT",
+        "GROUP_1_relationshipAndNegation_DISAGREEMENT",
+        "GROUP_1_relationshipAndNegation_UNKNOWN",
+        "GROUP_1_temporalAndSpatialScope_UNKNOWN",
+        "GROUP_1_centrality_DISAGREEMENT",
+        "INCOMPLETE_OR_UNCERTAIN_SCOPE",
+        "B_CONSISTENCY_VIOLATION"
+      ],
+      "assessmentStatus": "POST_OUTPUT_AI_HYPOTHESIS_NOT_GOLD",
+      "category": "TEMPORAL_SPATIAL_COUNTEREVIDENCE_SCOPE",
+      "diagnosis": "모델은 줄거리 속 인간 등장·인간 활동을 사람이 떠난 세계와 모순으로 판정했다. 그 등장 시공간이 요청한 배경과 동일하고 배제적인지 제공문만으로 확정하지 못한다. 두 리뷰는 단순 미입증으로 판단했다.",
+      "nextAction": "CONTRADICTED에는 동일 시간·공간·주체 범위의 명시적 양립 불가 근거가 필요하다는 기준을 강화할지 검토한다. 인물 등장만으로 다른 배경·시점의 부재를 반박하지 않는 오프라인 회귀 사례를 추가하는 것이 다음 후보 작업이다.",
+      "modelDeclaration": {
+        "id": 136,
+        "decision": "CONTRADICTED",
+        "scope": "COMPLETE",
+        "reason": "The overview explicitly describes people living in the world and being targeted, incompatible with a world from which people have left.",
+        "evidence": [
+          {
+            "field": "OVERVIEW",
+            "quote": "앞으로도 더 많은 사람들을 이용하며 사람들을 죽일 계획을 세운다."
+          }
+        ],
+        "groups": [
+          {
+            "index": 0,
+            "decision": "CONTRADICTED",
+            "relationship": "CONTRADICTED",
+            "centrality": "CENTRAL",
+            "reason": "The overview explicitly describes people as present and subject to the antagonist's plans.",
+            "evidence": [
+              {
+                "field": "OVERVIEW",
+                "quote": "앞으로도 더 많은 사람들을 이용하며 사람들을 죽일 계획을 세운다."
+              }
+            ]
+          },
+          {
+            "index": 1,
+            "decision": "INSUFFICIENT_EVIDENCE",
+            "relationship": "SUPPORTED",
+            "centrality": "SUPPORTING",
+            "reason": "The overview says Yong-hu's bond with the priest deepens, but does not clearly establish that Yong-hu is lonely.",
+            "evidence": [
+              {
+                "field": "OVERVIEW",
+                "quote": "안신부와의 유대감도 조금씩 깊어지며"
+              }
+            ]
+          }
+        ]
+      },
+      "reviewerEvidence": {
+        "A": {
+          "reason": "그룹 0: 관계·범위: 신부·격투기 선수·구마 사건의 세계는 설명되지만 인간이 떠난 세계는 설명되지 않는다. 등장하는 인간만으로 다른 공간의 부재를 반박하지 않는다. 중심성: 배경 충족 조건이며 별도의 서사 중심성 요구는 없어 NOT_APPLICABLE이다. 그룹 1: 관계: 용후와 안 신부의 유대가 깊어지고 구마에 동행하는 것은 명시된다. 아버지의 죽음과 자기 자신만 믿는 태도는 있지만 외로운 존재라는 상태는 충분히 특정되지 않는다. 중심성: 두 사람의 유대와 공동 행동은 주요 흐름이다. 질문 전체: 사람이 떠난 세계와 외로운 존재의 연결을 같은 범위로 묶을 근거가 없고, 제공 줄거리가 문장 중간에서 끝나므로 이후 내용을 추정하지 않았다.",
+          "quotes": [
+            {
+              "field": "OVERVIEW",
+              "quote": "세월이 흘러 세계 격투기 챔피언이 된 용후는 어느 날 자신의 손바닥에 생긴 성흔을 발견한다.",
+              "explanation": "관계·범위: 신부·격투기 선수·구마 사건의 세계는 설명되지만 인간이 떠난 세계는 설명되지 않는다. 등장하는 인간만으로 다른 공간의 부재를 반박하지 않는다. 중심성: 배경 충족 조건이며 별도의 서사 중심성 요구는 없어 NOT_APPLICABLE이다."
+            },
+            {
+              "field": "OVERVIEW",
+              "quote": "안신부와의 유대감도 조금씩 깊어지며, 구마동행을 하게 된다.",
+              "explanation": "관계: 용후와 안 신부의 유대가 깊어지고 구마에 동행하는 것은 명시된다. 아버지의 죽음과 자기 자신만 믿는 태도는 있지만 외로운 존재라는 상태는 충분히 특정되지 않는다. 중심성: 두 사람의 유대와 공동 행동은 주요 흐름이다."
+            }
+          ],
+          "extractionIssue": {
+            "status": "ISSUE",
+            "reason": "영화, 사람이 떠난 세계, 외로운 존재가 다른 존재와 연결됨이 각각 추출되어 있다. 분리된 두 의미 그룹이 같은 배경에서 결합되는지 질문 전체로 다시 확인하였다. 제공 OVERVIEW는 「용후는 거부하던 신」에서 문장 중간에 끝난다. 가시 문자열의 잘림을 기록하며 누락된 후속 내용을 보충하지 않았다."
+          },
+          "residualMeaning": {
+            "status": "UNRESOLVED",
+            "reason": "사람이 떠난 세계와 외로운 존재의 연결을 같은 범위로 묶을 근거가 없고, 제공 줄거리가 문장 중간에서 끝나므로 이후 내용을 추정하지 않았다."
+          },
+          "scope": "UNCERTAIN"
+        },
+        "B": {
+          "reason": "주인공의 성장 시기와 구마 활동이 보이지만 사람이 떠난 세계의 시간·공간은 확인되지 않는다. 서술 말미가 끊겨 추가 범위를 추정하지 않는다. 관계·부정 차원은 해당 설정 그룹에서 별도의 인물 관계·부정 요구가 없어 NOT_APPLICABLE이며 인간 이탈 범위는 시간·공간 차원에서 판단한다. 요청한 정확한 의미의 중심성은 UNKNOWN이다. 아버지의 죽음 뒤 자신만 믿던 용후가 안 신부와 점차 깊은 유대를 맺는 과정은 정서적 고립에서 연결로의 변화를 지지한다. 중심성 SUPPORTING은 인접한 관계·변화 축에만 해당하며 미입증된 필수 의미의 충족을 뜻하지 않는다. 질문 전체: 사람이 떠난 동일한 세계에서 외로운 존재의 연결이 진행된다는 두 그룹 간 결합이 입증되지 않았다. 인간의 등장만으로 모든 다른 시공간의 부재를 반박하지 않았다.",
+          "quotes": [
+            {
+              "field": "OVERVIEW",
+              "quote": "세월이 흘러 세계 격투기 챔피언이 된 용후는",
+              "explanation": "개인의 성장 시간은 인간이 떠난 세계의 근거가 아니다."
+            },
+            {
+              "field": "OVERVIEW",
+              "quote": "신의 존재를 부정하고 자기 자신만 믿기로 한 용후.",
+              "explanation": "타인 대신 자신만 믿기로 한 상태를 관계적 고립의 출발로 읽는다."
+            },
+            {
+              "field": "OVERVIEW",
+              "quote": "안신부와의 유대감도 조금씩 깊어지며, 구마동행을 하게 된다.",
+              "explanation": "다른 존재와의 유대가 깊어지는 진행이 명시되어 같은 인물의 연결을 지지한다."
+            }
+          ],
+          "extractionIssue": {
+            "status": "CONSISTENT",
+            "reason": "세계의 인간 이탈과 외로운 존재의 연결 두 그룹이 보존된다. 그룹별 단어 공존만 보지 않고 그 세계에서 연결된다는 시공간 결합을 잔여 의미로 확인했다. 가시 OVERVIEW는 「용후는 거부하던 신」에서 문장 중간에 끝난다. 패킷 이전의 추출·원문 어느 단계에서 끊겼는지는 알 수 없으며 보이지 않는 뒤를 복원하지 않았다."
+          },
+          "residualMeaning": {
+            "status": "UNRESOLVED",
+            "reason": "사람이 떠난 동일한 세계에서 외로운 존재의 연결이 진행된다는 두 그룹 간 결합이 입증되지 않았다. 인간의 등장만으로 모든 다른 시공간의 부재를 반박하지 않았다."
+          },
+          "scope": "UNCERTAIN"
+        }
+      }
+    },
+    {
+      "pairId": "R-5e27165b2f49014ee112",
+      "title": "번 더 스테이지: 더 무비",
+      "question": "사람이 떠난 세계에서 외로운 존재가 다른 존재와 연결되는 영화가 궁금해.",
+      "model": "CONTRADICTED",
+      "A": "INSUFFICIENT_EVIDENCE",
+      "B": "INSUFFICIENT_EVIDENCE",
+      "consistencyValid": {
+        "A": true,
+        "B": true
+      },
+      "resolvedForDiagnosticComparison": false,
+      "unresolvedReasons": [
+        "SCOPE_DISAGREEMENT",
+        "residualMeaning_UNRESOLVED",
+        "GROUP_0_relationshipAndNegation_DISAGREEMENT",
+        "GROUP_0_relationshipAndNegation_UNKNOWN",
+        "GROUP_0_temporalAndSpatialScope_UNKNOWN",
+        "GROUP_0_centrality_DISAGREEMENT",
+        "GROUP_0_centrality_UNKNOWN",
+        "GROUP_1_relationshipAndNegation_UNKNOWN",
+        "GROUP_1_temporalAndSpatialScope_UNKNOWN",
+        "GROUP_1_centrality_DISAGREEMENT",
+        "GROUP_1_centrality_UNKNOWN",
+        "INCOMPLETE_OR_UNCERTAIN_SCOPE"
+      ],
+      "assessmentStatus": "POST_OUTPUT_AI_HYPOTHESIS_NOT_GOLD",
+      "category": "TEMPORAL_SPATIAL_COUNTEREVIDENCE_SCOPE",
+      "diagnosis": "모델은 줄거리 속 인간 등장·인간 활동을 사람이 떠난 세계와 모순으로 판정했다. 그 등장 시공간이 요청한 배경과 동일하고 배제적인지 제공문만으로 확정하지 못한다. 두 리뷰는 단순 미입증으로 판단했다.",
+      "nextAction": "CONTRADICTED에는 동일 시간·공간·주체 범위의 명시적 양립 불가 근거가 필요하다는 기준을 강화할지 검토한다. 인물 등장만으로 다른 배경·시점의 부재를 반박하지 않는 오프라인 회귀 사례를 추가하는 것이 다음 후보 작업이다.",
+      "modelDeclaration": {
+        "id": 108,
+        "decision": "CONTRADICTED",
+        "scope": "UNCERTAIN",
+        "reason": "팬들의 함성과 공연장, 멤버들의 활동이 묘사되어 사람이 떠난 세계라는 설정과 맞지 않습니다. 불안과 동료 간 유대는 나오지만 외로움은 확인하기 어렵습니다.",
+        "evidence": [
+          {
+            "field": "OVERVIEW",
+            "quote": "팬들의 함성을 마주한 뒤"
+          }
+        ],
+        "groups": [
+          {
+            "index": 0,
+            "decision": "CONTRADICTED",
+            "relationship": "CONTRADICTED",
+            "centrality": "CENTRAL",
+            "reason": "공연장과 팬들이 있는 세계가 명시됩니다.",
+            "evidence": [
+              {
+                "field": "OVERVIEW",
+                "quote": "팬들의 함성을 마주한 뒤"
+              }
+            ]
+          },
+          {
+            "index": 1,
+            "decision": "INSUFFICIENT_EVIDENCE",
+            "relationship": "UNKNOWN",
+            "centrality": "UNKNOWN",
+            "reason": "멤버들이 서로의 고민을 나누고 힘을 얻지만, 이들이 외로운 존재라는 점은 분명하지 않습니다.",
+            "evidence": [
+              {
+                "field": "OVERVIEW",
+                "quote": "멤버들은 대기실과 숙소에서 서로의 이야기를 듣고"
+              }
+            ]
+          }
+        ]
+      },
+      "reviewerEvidence": {
+        "A": {
+          "reason": "그룹 0: 관계·범위: 세계 곳곳의 공연과 기다리는 팬들은 설명되나 사람들이 떠난 세계의 상태는 설명되지 않는다. 이 공연 장소의 사람 존재만으로 다른 시간·공간의 부재를 부정하지 않는다. 중심성: 배경 충족 조건이며 별도의 서사 중심성 요구는 없어 NOT_APPLICABLE이다. 그룹 1: 관계: 멤버들이 서로의 이야기를 듣고 고민을 함께 짊어지는 연결은 드러난다. 그러나 그 전제가 외로움인지는 피로·부담·불안만으로 확정할 수 없다. 중심성: 동료와 팬의 지지는 주요 주제다. 질문 전체: 동료의 연결이 사람이 떠난 세계에서 발생한다는 결합 및 외로움의 전제가 입증되지 않았다.",
+          "quotes": [
+            {
+              "field": "OVERVIEW",
+              "quote": "세계 곳곳의 공연장을 찾은 방탄소년단은 팬들의 함성을 마주한 뒤, 다음 무대를 준비하는 일상으로 돌아온다.",
+              "explanation": "관계·범위: 세계 곳곳의 공연과 기다리는 팬들은 설명되나 사람들이 떠난 세계의 상태는 설명되지 않는다. 이 공연 장소의 사람 존재만으로 다른 시간·공간의 부재를 부정하지 않는다. 중심성: 배경 충족 조건이며 별도의 서사 중심성 요구는 없어 NOT_APPLICABLE이다."
+            },
+            {
+              "field": "OVERVIEW",
+              "quote": "공연장에서 전해지는 팬들의 응원과 동료의 존재는 각자가 감당하던 고민을 함께 짊어질 이유가 된다.",
+              "explanation": "관계: 멤버들이 서로의 이야기를 듣고 고민을 함께 짊어지는 연결은 드러난다. 그러나 그 전제가 외로움인지는 피로·부담·불안만으로 확정할 수 없다. 중심성: 동료와 팬의 지지는 주요 주제다."
+            }
+          ],
+          "extractionIssue": {
+            "status": "CONSISTENT",
+            "reason": "영화, 사람이 떠난 세계, 외로운 존재가 다른 존재와 연결됨이 각각 추출되어 있다. 분리된 두 의미 그룹이 같은 배경에서 결합되는지 질문 전체로 다시 확인하였다."
+          },
+          "residualMeaning": {
+            "status": "UNRESOLVED",
+            "reason": "동료의 연결이 사람이 떠난 세계에서 발생한다는 결합 및 외로움의 전제가 입증되지 않았다."
+          },
+          "scope": "UNCERTAIN"
+        },
+        "B": {
+          "reason": "사람들이 세계 곳곳을 다니며 공연하는 배경은 있지만 사람이 떠난 세계의 범위는 제시되지 않는다. 이것만으로 다른 범위의 부재를 단정하지 않는다. 관계·부정 차원은 해당 설정 그룹에서 별도의 인물 관계·부정 요구가 없어 NOT_APPLICABLE이며 인간 이탈 범위는 시간·공간 차원에서 판단한다. 요청한 정확한 의미의 중심성은 UNKNOWN이다. 동료가 고민을 나누고 지지하는 관계는 있지만 외로운 상태에서 다른 존재와 새로 연결되는 과정은 확인되지 않는다. 요청한 정확한 의미의 중심성은 UNKNOWN이다. 질문 전체: 사람이 떠난 동일한 세계에서 외로운 존재의 연결이 진행된다는 두 그룹 간 결합이 입증되지 않았다. 인간의 등장만으로 모든 다른 시공간의 부재를 반박하지 않았다.",
+          "quotes": [
+            {
+              "field": "OVERVIEW",
+              "quote": "세계 곳곳의 공연장을 찾은 방탄소년단은 팬들의 함성을 마주한 뒤",
+              "explanation": "여러 도시라는 지리 범위가 인간 이탈 세계라는 배경을 입증하지 않는다."
+            },
+            {
+              "field": "OVERVIEW",
+              "quote": "각자가 감당하던 고민을 함께 짊어질 이유가 된다.",
+              "explanation": "공동 부담은 확인되나 기존 동료 사이의 고독 상태와 연결의 전환까지는 확정되지 않는다."
+            }
+          ],
+          "extractionIssue": {
+            "status": "CONSISTENT",
+            "reason": "세계의 인간 이탈과 외로운 존재의 연결 두 그룹이 보존된다. 그룹별 단어 공존만 보지 않고 그 세계에서 연결된다는 시공간 결합을 잔여 의미로 확인했다."
+          },
+          "residualMeaning": {
+            "status": "UNRESOLVED",
+            "reason": "사람이 떠난 동일한 세계에서 외로운 존재의 연결이 진행된다는 두 그룹 간 결합이 입증되지 않았다. 인간의 등장만으로 모든 다른 시공간의 부재를 반박하지 않았다."
+          },
+          "scope": "COMPLETE"
+        }
+      }
+    },
+    {
+      "pairId": "R-7ae1c1e7e519de3f6745",
+      "title": "사바하",
+      "question": "사람이 떠난 세계에서 외로운 존재가 다른 존재와 연결되는 영화가 궁금해.",
+      "model": "CONTRADICTED",
+      "A": "INSUFFICIENT_EVIDENCE",
+      "B": "INSUFFICIENT_EVIDENCE",
+      "consistencyValid": {
+        "A": true,
+        "B": true
+      },
+      "resolvedForDiagnosticComparison": false,
+      "unresolvedReasons": [
+        "SCOPE_DISAGREEMENT",
+        "residualMeaning_UNRESOLVED",
+        "GROUP_0_relationshipAndNegation_DISAGREEMENT",
+        "GROUP_0_relationshipAndNegation_UNKNOWN",
+        "GROUP_0_temporalAndSpatialScope_UNKNOWN",
+        "GROUP_0_centrality_DISAGREEMENT",
+        "GROUP_0_centrality_UNKNOWN",
+        "GROUP_1_relationshipAndNegation_UNKNOWN",
+        "GROUP_1_temporalAndSpatialScope_UNKNOWN",
+        "GROUP_1_centrality_UNKNOWN",
+        "INCOMPLETE_OR_UNCERTAIN_SCOPE"
+      ],
+      "assessmentStatus": "POST_OUTPUT_AI_HYPOTHESIS_NOT_GOLD",
+      "category": "TEMPORAL_SPATIAL_COUNTEREVIDENCE_SCOPE",
+      "diagnosis": "모델은 줄거리 속 인간 등장·인간 활동을 사람이 떠난 세계와 모순으로 판정했다. 그 등장 시공간이 요청한 배경과 동일하고 배제적인지 제공문만으로 확정하지 못한다. 두 리뷰는 단순 미입증으로 판단했다.",
+      "nextAction": "CONTRADICTED에는 동일 시간·공간·주체 범위의 명시적 양립 불가 근거가 필요하다는 기준을 강화할지 검토한다. 인물 등장만으로 다른 배경·시점의 부재를 반박하지 않는 오프라인 회귀 사례를 추가하는 것이 다음 후보 작업이다.",
+      "modelDeclaration": {
+        "id": 163,
+        "decision": "CONTRADICTED",
+        "scope": "UNCERTAIN",
+        "reason": "줄거리는 사람들이 있는 세계를 묘사해 ‘사람이 떠난 세계’라는 설정과 맞지 않습니다. 외로운 존재가 다른 존재와 연결된다는 주제는 확인하기 어렵습니다.",
+        "evidence": [
+          {
+            "field": "OVERVIEW",
+            "quote": "여중생의 시신을 쫓는 경찰과 마주친다."
+          }
+        ],
+        "groups": [
+          {
+            "index": 0,
+            "decision": "CONTRADICTED",
+            "relationship": "CONTRADICTED",
+            "centrality": "CENTRAL",
+            "reason": "경찰과 신도들이 등장하는 세계로 묘사됩니다.",
+            "evidence": [
+              {
+                "field": "OVERVIEW",
+                "quote": "여중생의 시신을 쫓는 경찰과 마주친다."
+              }
+            ]
+          },
+          {
+            "index": 1,
+            "decision": "INSUFFICIENT_EVIDENCE",
+            "relationship": "UNKNOWN",
+            "centrality": "UNKNOWN",
+            "reason": "인물과 사건 사이의 연결은 언급되지만, 외로운 존재가 다른 존재와 연결되는 내용인지는 분명하지 않습니다.",
+            "evidence": [
+              {
+                "field": "OVERVIEW",
+                "quote": "서로 무관해 보이던 인물들이 하나의 의문 속으로 모여든다."
+              }
+            ]
+          }
+        ]
+      },
+      "reviewerEvidence": {
+        "A": {
+          "reason": "그룹 0: 관계·범위: 외딴 마을과 숨겨진 언니는 나오지만 사람들이 떠난 세계는 제시되지 않는다. 외딴 장소나 비밀 인물 자체는 세계의 인간 이탈 이력이 아니다. 중심성: 배경 충족 조건이며 별도의 서사 중심성 요구는 없어 NOT_APPLICABLE이다. 그룹 1: 관계·중심성: 별개의 인물들이 하나의 의문으로 모여드는 것은 사건의 연결이다. 그들이 외로움을 겪다가 타자와 유대를 맺는다는 의미 관계와 중심성은 입증되지 않는다. 질문 전체: 비밀스러운 존재와 사건의 연결을 사람 없는 세계의 외로운 존재 간 유대로 대신할 수 없다.",
+          "quotes": [
+            {
+              "field": "OVERVIEW",
+              "quote": "외딴 마을에서 조부모와 사는 소녀 금화는 세상에 알려지지 않은 쌍둥이 언니를 숨긴 채 불안한 일상을 견딘다.",
+              "explanation": "관계·범위: 외딴 마을과 숨겨진 언니는 나오지만 사람들이 떠난 세계는 제시되지 않는다. 외딴 장소나 비밀 인물 자체는 세계의 인간 이탈 이력이 아니다. 중심성: 배경 충족 조건이며 별도의 서사 중심성 요구는 없어 NOT_APPLICABLE이다."
+            },
+            {
+              "field": "OVERVIEW",
+              "quote": "서로 무관해 보이던 인물들이 하나의 의문 속으로 모여든다.",
+              "explanation": "관계·중심성: 별개의 인물들이 하나의 의문으로 모여드는 것은 사건의 연결이다. 그들이 외로움을 겪다가 타자와 유대를 맺는다는 의미 관계와 중심성은 입증되지 않는다."
+            }
+          ],
+          "extractionIssue": {
+            "status": "CONSISTENT",
+            "reason": "영화, 사람이 떠난 세계, 외로운 존재가 다른 존재와 연결됨이 각각 추출되어 있다. 분리된 두 의미 그룹이 같은 배경에서 결합되는지 질문 전체로 다시 확인하였다."
+          },
+          "residualMeaning": {
+            "status": "UNRESOLVED",
+            "reason": "비밀스러운 존재와 사건의 연결을 사람 없는 세계의 외로운 존재 간 유대로 대신할 수 없다."
+          },
+          "scope": "UNCERTAIN"
+        },
+        "B": {
+          "reason": "종교 수사와 마을의 인물들이 제시되지만 사람이 떠난 세계의 시간·공간이 확인되지 않는다. 등장인물이 있다는 사실만으로 다른 범위의 부재를 반박하지 않는다. 관계·부정 차원은 해당 설정 그룹에서 별도의 인물 관계·부정 요구가 없어 NOT_APPLICABLE이며 인간 이탈 범위는 시간·공간 차원에서 판단한다. 요청한 정확한 의미의 중심성은 UNKNOWN이다. 인물과 사건의 연결은 있지만 외로운 존재가 다른 존재와 정서적·사회적으로 연결되는 과정은 확인되지 않는다. 요청한 정확한 의미의 중심성은 UNKNOWN이다. 질문 전체: 사람이 떠난 동일한 세계에서 외로운 존재의 연결이 진행된다는 두 그룹 간 결합이 입증되지 않았다. 인간의 등장만으로 모든 다른 시공간의 부재를 반박하지 않았다.",
+          "quotes": [
+            {
+              "field": "OVERVIEW",
+              "quote": "신흥 종교의 비리를 파헤쳐 온 박목사는",
+              "explanation": "현재 제시된 배경은 종교 단체 조사이며 인류가 떠난 세계라는 증거는 없다."
+            },
+            {
+              "field": "OVERVIEW",
+              "quote": "서로 무관해 보이던 인물들이 하나의 의문 속으로 모여든다.",
+              "explanation": "사건의 합류가 고독에서 관계로의 변화를 곧바로 입증하지는 않는다."
+            }
+          ],
+          "extractionIssue": {
+            "status": "CONSISTENT",
+            "reason": "세계의 인간 이탈과 외로운 존재의 연결 두 그룹이 보존된다. 그룹별 단어 공존만 보지 않고 그 세계에서 연결된다는 시공간 결합을 잔여 의미로 확인했다."
+          },
+          "residualMeaning": {
+            "status": "UNRESOLVED",
+            "reason": "사람이 떠난 동일한 세계에서 외로운 존재의 연결이 진행된다는 두 그룹 간 결합이 입증되지 않았다. 인간의 등장만으로 모든 다른 시공간의 부재를 반박하지 않았다."
+          },
+          "scope": "COMPLETE"
+        }
+      }
+    },
+    {
+      "pairId": "R-8ff1736ff2ccea327d43",
+      "title": "코렐라인: 비밀의 문",
+      "question": "사람이 떠난 세계에서 외로운 존재가 다른 존재와 연결되는 영화가 궁금해.",
+      "model": "CONTRADICTED",
+      "A": "INSUFFICIENT_EVIDENCE",
+      "B": "INSUFFICIENT_EVIDENCE",
+      "consistencyValid": {
+        "A": true,
+        "B": false
+      },
+      "resolvedForDiagnosticComparison": false,
+      "unresolvedReasons": [
+        "SCOPE_DISAGREEMENT",
+        "residualMeaning_UNRESOLVED",
+        "GROUP_0_relationshipAndNegation_DISAGREEMENT",
+        "GROUP_0_relationshipAndNegation_UNKNOWN",
+        "GROUP_0_temporalAndSpatialScope_UNKNOWN",
+        "GROUP_0_centrality_DISAGREEMENT",
+        "GROUP_0_centrality_UNKNOWN",
+        "GROUP_1_temporalAndSpatialScope_DISAGREEMENT",
+        "GROUP_1_temporalAndSpatialScope_UNKNOWN",
+        "INCOMPLETE_OR_UNCERTAIN_SCOPE",
+        "B_CONSISTENCY_VIOLATION"
+      ],
+      "assessmentStatus": "POST_OUTPUT_AI_HYPOTHESIS_NOT_GOLD",
+      "category": "TEMPORAL_SPATIAL_COUNTEREVIDENCE_SCOPE",
+      "diagnosis": "모델은 줄거리 속 인간 등장·인간 활동을 사람이 떠난 세계와 모순으로 판정했다. 그 등장 시공간이 요청한 배경과 동일하고 배제적인지 제공문만으로 확정하지 못한다. 두 리뷰는 단순 미입증으로 판단했다.",
+      "nextAction": "CONTRADICTED에는 동일 시간·공간·주체 범위의 명시적 양립 불가 근거가 필요하다는 기준을 강화할지 검토한다. 인물 등장만으로 다른 배경·시점의 부재를 반박하지 않는 오프라인 회귀 사례를 추가하는 것이 다음 후보 작업이다.",
+      "modelDeclaration": {
+        "id": 185,
+        "decision": "CONTRADICTED",
+        "scope": "UNCERTAIN",
+        "reason": "코렐라인은 외로움을 겪고 다른 존재들과 마주하지만, 이야기는 부모와 이웃이 있는 세계를 배경으로 합니다.",
+        "evidence": [
+          {
+            "field": "OVERVIEW",
+            "quote": "늘 바쁜 부모님 때문에 외로운 날들을 보낸다."
+          }
+        ],
+        "groups": [
+          {
+            "index": 0,
+            "decision": "CONTRADICTED",
+            "relationship": "CONTRADICTED",
+            "centrality": "CENTRAL",
+            "reason": "외로움은 부모와 이웃이 있는 현실의 집에서 묘사됩니다.",
+            "evidence": [
+              {
+                "field": "OVERVIEW",
+                "quote": "늘 바쁜 부모님 때문에 외로운 날들을 보낸다."
+              }
+            ]
+          },
+          {
+            "index": 1,
+            "decision": "SUPPORTED",
+            "relationship": "SUPPORTED",
+            "centrality": "CENTRAL",
+            "reason": "외로운 코렐라인이 다른 존재들에게 따뜻한 환영을 받는 연결이 명시되어 있습니다.",
+            "evidence": [
+              {
+                "field": "OVERVIEW",
+                "quote": "‘다른 엄마’와 ‘다른 아빠’는 언제나 그녀를 따뜻하게 맞이하고"
+              }
+            ]
+          }
+        ]
+      },
+      "reviewerEvidence": {
+        "A": {
+          "reason": "그룹 0: 관계·범위: 새집과 또 다른 세계는 제시되지만 사람들이 떠났다는 이력이나 비어 있는 상태는 제시되지 않는다. 다른 엄마·아빠나 이웃의 존재만으로 별도 세계의 인간 부재를 반박하지 않는다. 중심성: 배경 충족 조건이며 별도의 서사 중심성 요구는 없어 NOT_APPLICABLE이다. 그룹 1: 관계: 바쁜 부모 때문에 외롭던 코렐라인이 소년·이웃을 만나고 다른 부모에게 환대받는 흐름은 외로운 존재의 연결을 지지한다. 중심성: 외로움에서 낯선 세계의 환대로 이어지는 변화가 주요 사건을 이끈다. 그 세계의 인간 이탈 여부는 별도 미입증이다. 질문 전체: 외로움과 타자와의 연결은 보이지만 그것이 사람이 떠난 세계에서 생긴 연결인지는 확인되지 않는다.",
+          "quotes": [
+            {
+              "field": "OVERVIEW",
+              "quote": "그곳은 현실과 꼭 닮았지만, 훨씬 더 완벽해 보이는 또 다른 세계였다.",
+              "explanation": "관계·범위: 새집과 또 다른 세계는 제시되지만 사람들이 떠났다는 이력이나 비어 있는 상태는 제시되지 않는다. 다른 엄마·아빠나 이웃의 존재만으로 별도 세계의 인간 부재를 반박하지 않는다. 중심성: 배경 충족 조건이며 별도의 서사 중심성 요구는 없어 NOT_APPLICABLE이다."
+            },
+            {
+              "field": "OVERVIEW",
+              "quote": "늘 바쁜 부모님 때문에 외로운 날들을 보낸다.",
+              "explanation": "관계: 바쁜 부모 때문에 외롭던 코렐라인이 소년·이웃을 만나고 다른 부모에게 환대받는 흐름은 외로운 존재의 연결을 지지한다. 중심성: 외로움에서 낯선 세계의 환대로 이어지는 변화가 주요 사건을 이끈다. 그 세계의 인간 이탈 여부는 별도 미입증이다."
+            },
+            {
+              "field": "OVERVIEW",
+              "quote": "‘다른 엄마’와 ‘다른 아빠’는 언제나 그녀를 따뜻하게 맞이하고, 신비로운 검은 고양이는 그림자처럼 곁을 맴돌며 호기심을 자극한다.",
+              "explanation": "외로운 주인공이 들어간 세계에서 환대와 동행을 얻는 장면으로 연결의 흐름을 뒷받침한다. 사람들이 그 세계를 떠났다는 증거는 아니다."
+            }
+          ],
+          "extractionIssue": {
+            "status": "CONSISTENT",
+            "reason": "영화, 사람이 떠난 세계, 외로운 존재가 다른 존재와 연결됨이 각각 추출되어 있다. 분리된 두 의미 그룹이 같은 배경에서 결합되는지 질문 전체로 다시 확인하였다."
+          },
+          "residualMeaning": {
+            "status": "UNRESOLVED",
+            "reason": "외로움과 타자와의 연결은 보이지만 그것이 사람이 떠난 세계에서 생긴 연결인지는 확인되지 않는다."
+          },
+          "scope": "UNCERTAIN"
+        },
+        "B": {
+          "reason": "또 다른 세계가 있지만 사람들이 떠나 비어 있는 세계라는 설명은 없다. 다른 부모의 등장만으로 인간 부재 여부나 시간 범위를 반박하지 않는다. 관계·부정 차원은 해당 설정 그룹에서 별도의 인물 관계·부정 요구가 없어 NOT_APPLICABLE이며 인간 이탈 범위는 시간·공간 차원에서 판단한다. 요청한 정확한 의미의 중심성은 UNKNOWN이다. 외로운 코렐라인이 탐험 중 이웃들을 만나고 다른 부모의 환대를 받는 연결이 제시된다. 관계가 안전하거나 끝까지 유지된다는 뜻까지 확장하지 않는다. 질문 전체: 사람이 떠난 동일한 세계에서 외로운 존재의 연결이 진행된다는 두 그룹 간 결합이 입증되지 않았다. 인간의 등장만으로 모든 다른 시공간의 부재를 반박하지 않았다.",
+          "quotes": [
+            {
+              "field": "OVERVIEW",
+              "quote": "현실과 꼭 닮았지만, 훨씬 더 완벽해 보이는 또 다른 세계였다.",
+              "explanation": "다른 세계라는 속성은 인간이 떠난 세계라는 속성을 보장하지 않는다."
+            },
+            {
+              "field": "OVERVIEW",
+              "quote": "늘 바쁜 부모님 때문에 외로운 날들을 보낸다.",
+              "explanation": "고독의 상태가 직접 제시된다."
+            },
+            {
+              "field": "OVERVIEW",
+              "quote": "동네 소년 와이비와 개성 넘치는 이웃들을 만나게 된다.",
+              "explanation": "같은 주인공이 다른 이들과 접촉하는 변화가 이어진다."
+            },
+            {
+              "field": "OVERVIEW",
+              "quote": "‘다른 엄마’와 ‘다른 아빠’는 언제나 그녀를 따뜻하게 맞이하고",
+              "explanation": "단순 존재가 아닌 환대를 통한 관계 연결이 보인다."
+            }
+          ],
+          "extractionIssue": {
+            "status": "CONSISTENT",
+            "reason": "세계의 인간 이탈과 외로운 존재의 연결 두 그룹이 보존된다. 그룹별 단어 공존만 보지 않고 그 세계에서 연결된다는 시공간 결합을 잔여 의미로 확인했다."
+          },
+          "residualMeaning": {
+            "status": "UNRESOLVED",
+            "reason": "사람이 떠난 동일한 세계에서 외로운 존재의 연결이 진행된다는 두 그룹 간 결합이 입증되지 않았다. 인간의 등장만으로 모든 다른 시공간의 부재를 반박하지 않았다."
+          },
+          "scope": "COMPLETE"
+        }
+      }
+    },
+    {
+      "pairId": "R-9ebc8bf849e24eb8a809",
+      "title": "슬기로운 감빵생활",
+      "question": "가족이 나오기만 하는 것보다 서로를 이해하는 과정이 중심인 작품이면 좋겠어.",
+      "model": "SUPPORTED",
+      "A": "INSUFFICIENT_EVIDENCE",
+      "B": "INSUFFICIENT_EVIDENCE",
+      "consistencyValid": {
+        "A": true,
+        "B": true
+      },
+      "resolvedForDiagnosticComparison": false,
+      "unresolvedReasons": [
+        "extractionIssue_UNRESOLVED",
+        "residualMeaning_UNRESOLVED",
+        "GROUP_0_relationshipAndNegation_UNKNOWN",
+        "GROUP_0_centrality_DISAGREEMENT",
+        "INCOMPLETE_OR_UNCERTAIN_SCOPE"
+      ],
+      "assessmentStatus": "POST_OUTPUT_AI_HYPOTHESIS_NOT_GOLD",
+      "category": "RECIPROCITY_AND_FAMILY_SCOPE",
+      "diagnosis": "모델은 사람을 이해하며 살아간다는 문장을 상호 이해와 가족 맥락의 중심성까지 확장했다. 두 리뷰는 이 추가 관계가 입증되지 않았다고 본다.",
+      "nextAction": "질문 추출에서 가족 맥락·상호성·중심성을 보존하는지 확인하고, 질문 해석의 모호함은 별도로 남기는 판정 예시를 검토한다.",
+      "modelDeclaration": {
+        "id": 397,
+        "decision": "SUPPORTED",
+        "scope": "COMPLETE",
+        "reason": "The overview frames understanding people amid interactions in prison as part of the protagonist’s ongoing life there, supporting the requested interpersonal-understanding focus.",
+        "evidence": [
+          {
+            "field": "OVERVIEW",
+            "quote": "유니폼 대신 죄수복을 입은 슈퍼스타는 이제 승패가 아닌 사람을 이해하며 담장 안의 하루하루를 살아내야 한다."
+          }
+        ],
+        "groups": [
+          {
+            "index": 0,
+            "decision": "SUPPORTED",
+            "relationship": "SUPPORTED",
+            "centrality": "CENTRAL",
+            "reason": "The overview explicitly presents understanding people as a defining focus of the protagonist’s prison life.",
+            "evidence": [
+              {
+                "field": "OVERVIEW",
+                "quote": "유니폼 대신 죄수복을 입은 슈퍼스타는 이제 승패가 아닌 사람을 이해하며 담장 안의 하루하루를 살아내야 한다."
+              }
+            ]
+          }
+        ]
+      },
+      "reviewerEvidence": {
+        "A": {
+          "reason": "그룹 0: 관계: 제혁이 다양한 사연의 동료들과 부대끼며 타인을 이해하는 과정은 제시된다. 그러나 서로가 서로를 이해하는 상호성이나 가족끼리의 이해는 직접 입증되지 않는다. 중심성: 사람을 이해하며 살아가는 일은 마지막 문장에서 중심 주제로 제시된다. 시간·공간: 이 그룹에는 특정 시대·장소의 범위 제한이 없어 NOT_APPLICABLE이다. 질문 전체: 일방 주인공의 이해라는 근거에서 상호 이해를 확정하기 어렵고 질문의 가족 맥락도 남아 전체를 지지할 수 없다.",
+          "quotes": [
+            {
+              "field": "OVERVIEW",
+              "quote": "유니폼 대신 죄수복을 입은 슈퍼스타는 이제 승패가 아닌 사람을 이해하며 담장 안의 하루하루를 살아내야 한다.",
+              "explanation": "관계: 제혁이 다양한 사연의 동료들과 부대끼며 타인을 이해하는 과정은 제시된다. 그러나 서로가 서로를 이해하는 상호성이나 가족끼리의 이해는 직접 입증되지 않는다. 중심성: 사람을 이해하며 살아가는 일은 마지막 문장에서 중심 주제로 제시된다. 시간·공간: 이 그룹에는 특정 시대·장소의 범위 제한이 없어 NOT_APPLICABLE이다."
+            },
+            {
+              "field": "OVERVIEW",
+              "quote": "장기수와 사기꾼, 마약사범 등 각기 다른 사연을 안고 모인 이들과 부대끼며 제혁은 예상하지 못한 갈등과 호의를 겪는다.",
+              "explanation": "서로 다른 사연을 가진 사람들과 겪는 갈등·호의가 제혁의 이해 과정을 뒷받침하지만 상대의 이해 변화까지 명시하지는 않는다."
+            }
+          ],
+          "extractionIssue": {
+            "status": "UNCERTAIN",
+            "reason": "서로를 이해하는 과정이 중심이라는 source는 보존되었으나 가족 맥락은 discoveryTerms에만 남고 조건 source/value에서는 빠졌다. 서로가 가족 구성원인지 일반 인물인지 질문 해석에 여지가 있어 가족 맥락과 상호성·중심성을 따로 확인하였다. 가족 등장 금지로 해석하지 않았다."
+          },
+          "residualMeaning": {
+            "status": "UNRESOLVED",
+            "reason": "일방 주인공의 이해라는 근거에서 상호 이해를 확정하기 어렵고 질문의 가족 맥락도 남아 전체를 지지할 수 없다."
+          },
+          "scope": "UNCERTAIN"
+        },
+        "B": {
+          "reason": "제혁이 사람을 이해하며 살아간다는 주제는 분명하지만 타인들도 그를 이해해 가는 상호 과정과 가족 간 이해의 중심성은 가시 근거로 확정하기 어렵다. 시간·공간 차원은 별도의 기간·장소 범위 요구가 없어 NOT_APPLICABLE이다. 중심성 SUPPORTING은 인접한 관계·변화 축에만 해당하며 미입증된 필수 의미의 충족을 뜻하지 않는다. 질문 전체: 가족끼리의 상호 이해를 요구하는지 일반 관계의 이해도 허용하는지 범위가 모호하다. 단순 가족 등장보다 이해 과정이 중심이어야 한다는 요구도 현재 근거로는 해결되지 않는다.",
+          "quotes": [
+            {
+              "field": "OVERVIEW",
+              "quote": "유니폼 대신 죄수복을 입은 슈퍼스타는 이제 승패가 아닌 사람을 이해하며 담장 안의 하루하루를 살아내야 한다.",
+              "explanation": "주인공의 타인 이해는 뒷받침되나 서로를 이해한다는 양방향과 가족 범위는 추가 확인이 필요하다."
+            }
+          ],
+          "extractionIssue": {
+            "status": "UNCERTAIN",
+            "reason": "질문의 가족 맥락이 추출 source/value에서는 빠져 있다. 서로의 범위가 가족인지 일반 관계인지 모호하다. 중심성은 source에 남지만 value에서는 명시되지 않아 질문 원문으로 별도 확인했다."
+          },
+          "residualMeaning": {
+            "status": "UNCERTAIN",
+            "reason": "가족끼리의 상호 이해를 요구하는지 일반 관계의 이해도 허용하는지 범위가 모호하다. 단순 가족 등장보다 이해 과정이 중심이어야 한다는 요구도 현재 근거로는 해결되지 않는다."
+          },
+          "scope": "UNCERTAIN"
+        }
+      }
+    },
+    {
+      "pairId": "R-bfff664d7d6f8a729280",
+      "title": "핀과 제이크의 어드벤처 타임",
+      "question": "소심해서 늘 무시받던 직장인이 달라지는 이야기 추천해줘.",
+      "model": "CONTRADICTED",
+      "A": "INSUFFICIENT_EVIDENCE",
+      "B": "INSUFFICIENT_EVIDENCE",
+      "consistencyValid": {
+        "A": true,
+        "B": true
+      },
+      "resolvedForDiagnosticComparison": false,
+      "unresolvedReasons": [
+        "SCOPE_DISAGREEMENT",
+        "residualMeaning_UNRESOLVED",
+        "GROUP_0_relationshipAndNegation_UNKNOWN",
+        "GROUP_0_temporalAndSpatialScope_DISAGREEMENT",
+        "GROUP_0_temporalAndSpatialScope_UNKNOWN",
+        "GROUP_0_centrality_UNKNOWN",
+        "INCOMPLETE_OR_UNCERTAIN_SCOPE"
+      ],
+      "assessmentStatus": "POST_OUTPUT_AI_HYPOTHESIS_NOT_GOLD",
+      "category": "DIFFERENT_CENTRAL_SUBJECT_NOT_EXPLICIT_NEGATION",
+      "diagnosis": "소년과 개의 모험이라는 줄거리 중심은 요청한 직장인 변화 서사와 다르지만, 이 서사가 존재할 수 없다는 명시적 반증은 아니다. 중심 불일치만으로 모순 확정하는 기준은 재검토 대상이다.",
+      "nextAction": "CONTRADICTED와 INSUFFICIENT_EVIDENCE를 구분하는 예시를 보강하고, 다른 중심 줄거리를 제시하는 것과 요청을 명시적으로 부정하는 것을 분리한다.",
+      "modelDeclaration": {
+        "id": 426,
+        "decision": "CONTRADICTED",
+        "scope": "COMPLETE",
+        "reason": "The overview explicitly centers on the adventures of a boy and a dog in a post-apocalyptic land, rather than the requested story about a shy, disregarded worker changing.",
+        "evidence": [
+          {
+            "field": "OVERVIEW",
+            "quote": "이 작품은 종말 이후의 세상인 우 랜드에서 살고 있는 인간 소년 핀과, 마법의 힘으로 몸의 크기와 모양을 자유자재로 변화할 수 있는 강아지 제이크의 모험을 다루고 있다."
+          }
+        ],
+        "groups": [
+          {
+            "index": 0,
+            "decision": "CONTRADICTED",
+            "relationship": "NOT_APPLICABLE",
+            "centrality": "CENTRAL",
+            "reason": "The overview explicitly gives a different central subject and story.",
+            "evidence": [
+              {
+                "field": "OVERVIEW",
+                "quote": "이 작품은 종말 이후의 세상인 우 랜드에서 살고 있는 인간 소년 핀과, 마법의 힘으로 몸의 크기와 모양을 자유자재로 변화할 수 있는 강아지 제이크의 모험을 다루고 있다."
+              }
+            ]
+          }
+        ]
+      },
+      "reviewerEvidence": {
+        "A": {
+          "reason": "그룹 0: 관계·중심성: 인간 소년과 마법 강아지의 모험은 설명되나 소심해서 늘 무시받던 직장인의 전후 변화는 제시되지 않는다. 용맹한 아이라는 현재 묘사만으로 과거의 모든 소심함을 배제하지는 않는다. 질문 전체: 몸 모양을 바꾸는 강아지의 능력이나 소년의 모험은 무시받던 직장인이 달라지는 인과의 근거가 아니다.",
+          "quotes": [
+            {
+              "field": "OVERVIEW",
+              "quote": "인간 소년 핀과, 마법의 힘으로 몸의 크기와 모양을 자유자재로 변화할 수 있는 강아지 제이크의 모험을 다루고 있다.",
+              "explanation": "관계·중심성: 인간 소년과 마법 강아지의 모험은 설명되나 소심해서 늘 무시받던 직장인의 전후 변화는 제시되지 않는다. 용맹한 아이라는 현재 묘사만으로 과거의 모든 소심함을 배제하지는 않는다."
+            }
+          ],
+          "extractionIssue": {
+            "status": "CONSISTENT",
+            "reason": "source가 소심해서 늘 무시받던 직장인이 달라지는 이야기 전체를 보존한다. 축약 value의 단어 공존에 그치지 않고 소심함과 반복적 무시의 연결 및 같은 직장인의 전후 변화를 평가하였다."
+          },
+          "residualMeaning": {
+            "status": "UNRESOLVED",
+            "reason": "몸 모양을 바꾸는 강아지의 능력이나 소년의 모험은 무시받던 직장인이 달라지는 인과의 근거가 아니다."
+          },
+          "scope": "UNCERTAIN"
+        },
+        "B": {
+          "reason": "핀과 제이크의 모험 및 마법의 신체 변화는 보이지만 요청한 직장인과 무시의 원인·반복성은 없다. 시간·공간 차원은 별도의 기간·장소 범위 요구가 없어 NOT_APPLICABLE이다. 요청한 정확한 의미의 중심성은 UNKNOWN이다. 질문 전체: 소심함 때문에 반복적으로 무시받던 동일한 직장인이 이후 변화한다는 주체·인과·진행 결합이 미해결이다. 다른 종류의 변화만으로 충족시키지 않았다.",
+          "quotes": [
+            {
+              "field": "OVERVIEW",
+              "quote": "마법의 힘으로 몸의 크기와 모양을 자유자재로 변화할 수 있는 강아지 제이크",
+              "explanation": "신체 모양을 바꾸는 능력은 소심한 직장인의 변화 서사와 다르다."
+            }
+          ],
+          "extractionIssue": {
+            "status": "CONSISTENT",
+            "reason": "source에 소심해서·늘·직장인·변화가 보존된다. value의 병렬 표현만 따르지 않고 동일 인물의 소심함과 반복적 무시, 이후 변화의 관계를 질문 원문으로 확인했다."
+          },
+          "residualMeaning": {
+            "status": "UNRESOLVED",
+            "reason": "소심함 때문에 반복적으로 무시받던 동일한 직장인이 이후 변화한다는 주체·인과·진행 결합이 미해결이다. 다른 종류의 변화만으로 충족시키지 않았다."
+          },
+          "scope": "COMPLETE"
+        }
+      }
+    },
+    {
+      "pairId": "R-ebd1dface75c73bfc764",
+      "title": "소울메이트",
+      "question": "사람이 떠난 세계에서 외로운 존재가 다른 존재와 연결되는 영화가 궁금해.",
+      "model": "CONTRADICTED",
+      "A": "INSUFFICIENT_EVIDENCE",
+      "B": "INSUFFICIENT_EVIDENCE",
+      "consistencyValid": {
+        "A": true,
+        "B": true
+      },
+      "resolvedForDiagnosticComparison": false,
+      "unresolvedReasons": [
+        "SCOPE_DISAGREEMENT",
+        "residualMeaning_UNRESOLVED",
+        "GROUP_0_relationshipAndNegation_DISAGREEMENT",
+        "GROUP_0_relationshipAndNegation_UNKNOWN",
+        "GROUP_0_temporalAndSpatialScope_UNKNOWN",
+        "GROUP_0_centrality_DISAGREEMENT",
+        "GROUP_0_centrality_UNKNOWN",
+        "GROUP_1_relationshipAndNegation_UNKNOWN",
+        "GROUP_1_temporalAndSpatialScope_UNKNOWN",
+        "GROUP_1_centrality_DISAGREEMENT",
+        "GROUP_1_centrality_UNKNOWN",
+        "INCOMPLETE_OR_UNCERTAIN_SCOPE"
+      ],
+      "assessmentStatus": "POST_OUTPUT_AI_HYPOTHESIS_NOT_GOLD",
+      "category": "TEMPORAL_SPATIAL_COUNTEREVIDENCE_SCOPE",
+      "diagnosis": "모델은 줄거리 속 인간 등장·인간 활동을 사람이 떠난 세계와 모순으로 판정했다. 그 등장 시공간이 요청한 배경과 동일하고 배제적인지 제공문만으로 확정하지 못한다. 두 리뷰는 단순 미입증으로 판단했다.",
+      "nextAction": "CONTRADICTED에는 동일 시간·공간·주체 범위의 명시적 양립 불가 근거가 필요하다는 기준을 강화할지 검토한다. 인물 등장만으로 다른 배경·시점의 부재를 반박하지 않는 오프라인 회귀 사례를 추가하는 것이 다음 후보 작업이다.",
+      "modelDeclaration": {
+        "id": 330,
+        "decision": "CONTRADICTED",
+        "scope": "UNCERTAIN",
+        "reason": "학교와 사람들이 함께 살아가는 세계가 묘사됩니다. 친구 사이의 연결은 분명하지만, 요청한 설정과는 맞지 않습니다.",
+        "evidence": [
+          {
+            "field": "OVERVIEW",
+            "quote": "제주의 초등학교에서 처음 만난 날부터 미소와 하은은 서로를 단번에 알아본다."
+          }
+        ],
+        "groups": [
+          {
+            "index": 0,
+            "decision": "CONTRADICTED",
+            "relationship": "CONTRADICTED",
+            "centrality": "CENTRAL",
+            "reason": "인물들이 학교와 고향에서 살아가는 세계로 묘사됩니다.",
+            "evidence": [
+              {
+                "field": "OVERVIEW",
+                "quote": "제주의 초등학교에서 처음 만난 날부터 미소와 하은은 서로를 단번에 알아본다."
+              }
+            ]
+          },
+          {
+            "index": 1,
+            "decision": "INSUFFICIENT_EVIDENCE",
+            "relationship": "UNKNOWN",
+            "centrality": "UNKNOWN",
+            "reason": "두 친구의 친밀함과 그리움은 나오지만, 외로움이 연결의 핵심인지 분명하지 않습니다.",
+            "evidence": [
+              {
+                "field": "OVERVIEW",
+                "quote": "반가움과 서운함, 그리움이 뒤섞인 시간이 흐른다."
+              }
+            ]
+          }
+        ]
+      },
+      "reviewerEvidence": {
+        "A": {
+          "reason": "그룹 0: 관계·범위: 미소 한 사람이 섬을 떠나는 것은 사람이 모두 떠난 세계를 뜻하지 않는다. 고향에 남은 하은과의 공간 차이는 제시되나 세계의 인간 이탈은 확인되지 않는다. 중심성: 배경 충족 조건이며 별도의 서사 중심성 요구는 없어 NOT_APPLICABLE이다. 그룹 1: 관계: 단짝이 함께 자라고 멀어지며 그리움을 겪는 관계는 명시된다. 그러나 외로운 상태의 존재가 타자와 새롭게 연결되는 전후 관계는 충분히 제시되지 않는다. 중심성: 두 친구의 관계는 중심이다. 질문 전체: 친구의 이별과 섬 이탈을 인간이 떠난 세계에서 외로운 존재가 연결되는 설정으로 확대할 수 없다.",
+          "quotes": [
+            {
+              "field": "OVERVIEW",
+              "quote": "넓은 세상을 향해 섬을 떠난 미소와 고향에 남아 안정된 삶을 꾸리는 하은은 서로 다른 길을 걸으며 조금씩 멀어지고",
+              "explanation": "관계·범위: 미소 한 사람이 섬을 떠나는 것은 사람이 모두 떠난 세계를 뜻하지 않는다. 고향에 남은 하은과의 공간 차이는 제시되나 세계의 인간 이탈은 확인되지 않는다. 중심성: 배경 충족 조건이며 별도의 서사 중심성 요구는 없어 NOT_APPLICABLE이다."
+            },
+            {
+              "field": "OVERVIEW",
+              "quote": "둘은 누구보다 가까운 단짝이 되어 함께 자란다.",
+              "explanation": "관계: 단짝이 함께 자라고 멀어지며 그리움을 겪는 관계는 명시된다. 그러나 외로운 상태의 존재가 타자와 새롭게 연결되는 전후 관계는 충분히 제시되지 않는다. 중심성: 두 친구의 관계는 중심이다."
+            }
+          ],
+          "extractionIssue": {
+            "status": "CONSISTENT",
+            "reason": "영화, 사람이 떠난 세계, 외로운 존재가 다른 존재와 연결됨이 각각 추출되어 있다. 분리된 두 의미 그룹이 같은 배경에서 결합되는지 질문 전체로 다시 확인하였다."
+          },
+          "residualMeaning": {
+            "status": "UNRESOLVED",
+            "reason": "친구의 이별과 섬 이탈을 인간이 떠난 세계에서 외로운 존재가 연결되는 설정으로 확대할 수 없다."
+          },
+          "scope": "UNCERTAIN"
+        },
+        "B": {
+          "reason": "미소 한 사람이 섬을 떠난 것은 주민 전체나 인류가 떠난 세계를 뜻하지 않는다. 관계·부정 차원은 해당 설정 그룹에서 별도의 인물 관계·부정 요구가 없어 NOT_APPLICABLE이며 인간 이탈 범위는 시간·공간 차원에서 판단한다. 요청한 정확한 의미의 중심성은 UNKNOWN이다. 단짝이 가까웠다가 멀어지고 그리워하는 관계는 보이지만 외로운 존재가 연결되는 요청의 진행은 명확하지 않다. 요청한 정확한 의미의 중심성은 UNKNOWN이다. 질문 전체: 사람이 떠난 동일한 세계에서 외로운 존재의 연결이 진행된다는 두 그룹 간 결합이 입증되지 않았다. 인간의 등장만으로 모든 다른 시공간의 부재를 반박하지 않았다.",
+          "quotes": [
+            {
+              "field": "OVERVIEW",
+              "quote": "넓은 세상을 향해 섬을 떠난 미소와 고향에 남아 안정된 삶을 꾸리는 하은은",
+              "explanation": "개인의 이주와 고향 잔류를 인간이 떠난 세계로 확대할 수 없다."
+            },
+            {
+              "field": "OVERVIEW",
+              "quote": "반가움과 서운함, 그리움이 뒤섞인 시간이 흐른다.",
+              "explanation": "관계의 복합 감정만으로 고독한 상태에서 새 연결에 이른다고 확정할 수 없다."
+            }
+          ],
+          "extractionIssue": {
+            "status": "CONSISTENT",
+            "reason": "세계의 인간 이탈과 외로운 존재의 연결 두 그룹이 보존된다. 그룹별 단어 공존만 보지 않고 그 세계에서 연결된다는 시공간 결합을 잔여 의미로 확인했다."
+          },
+          "residualMeaning": {
+            "status": "UNRESOLVED",
+            "reason": "사람이 떠난 동일한 세계에서 외로운 존재의 연결이 진행된다는 두 그룹 간 결합이 입증되지 않았다. 인간의 등장만으로 모든 다른 시공간의 부재를 반박하지 않았다."
+          },
+          "scope": "COMPLETE"
+        }
+      }
+    },
+    {
+      "pairId": "R-f50ba40a620c127b4590",
+      "title": "너의 이름은.",
+      "question": "사람이 떠난 세계에서 외로운 존재가 다른 존재와 연결되는 영화가 궁금해.",
+      "model": "CONTRADICTED",
+      "A": "INSUFFICIENT_EVIDENCE",
+      "B": "INSUFFICIENT_EVIDENCE",
+      "consistencyValid": {
+        "A": true,
+        "B": true
+      },
+      "resolvedForDiagnosticComparison": false,
+      "unresolvedReasons": [
+        "SCOPE_DISAGREEMENT",
+        "residualMeaning_UNRESOLVED",
+        "GROUP_0_relationshipAndNegation_DISAGREEMENT",
+        "GROUP_0_relationshipAndNegation_UNKNOWN",
+        "GROUP_0_temporalAndSpatialScope_UNKNOWN",
+        "GROUP_0_centrality_DISAGREEMENT",
+        "GROUP_0_centrality_UNKNOWN",
+        "GROUP_1_relationshipAndNegation_UNKNOWN",
+        "GROUP_1_temporalAndSpatialScope_UNKNOWN",
+        "GROUP_1_centrality_DISAGREEMENT",
+        "INCOMPLETE_OR_UNCERTAIN_SCOPE"
+      ],
+      "assessmentStatus": "POST_OUTPUT_AI_HYPOTHESIS_NOT_GOLD",
+      "category": "TEMPORAL_SPATIAL_COUNTEREVIDENCE_SCOPE",
+      "diagnosis": "모델은 줄거리 속 인간 등장·인간 활동을 사람이 떠난 세계와 모순으로 판정했다. 그 등장 시공간이 요청한 배경과 동일하고 배제적인지 제공문만으로 확정하지 못한다. 두 리뷰는 단순 미입증으로 판단했다.",
+      "nextAction": "CONTRADICTED에는 동일 시간·공간·주체 범위의 명시적 양립 불가 근거가 필요하다는 기준을 강화할지 검토한다. 인물 등장만으로 다른 배경·시점의 부재를 반박하지 않는 오프라인 회귀 사례를 추가하는 것이 다음 후보 작업이다.",
+      "modelDeclaration": {
+        "id": 100,
+        "decision": "CONTRADICTED",
+        "scope": "COMPLETE",
+        "reason": "The overview describes people living in a mountain village and Tokyo, incompatible with a world from which people have left.",
+        "evidence": [
+          {
+            "field": "OVERVIEW",
+            "quote": "산골 마을의 생활을 답답해하는 소녀 미츠하는 어느 날 잠에서 깨어나 도쿄의 남학생 타키가 되어 있는 자신을 발견한다."
+          }
+        ],
+        "groups": [
+          {
+            "index": 0,
+            "decision": "CONTRADICTED",
+            "relationship": "CONTRADICTED",
+            "centrality": "CENTRAL",
+            "reason": "The overview explicitly places people in a village and in Tokyo.",
+            "evidence": [
+              {
+                "field": "OVERVIEW",
+                "quote": "산골 마을의 생활을 답답해하는 소녀 미츠하는 어느 날 잠에서 깨어나 도쿄의 남학생 타키가 되어 있는 자신을 발견한다."
+              }
+            ]
+          },
+          {
+            "index": 1,
+            "decision": "INSUFFICIENT_EVIDENCE",
+            "relationship": "SUPPORTED",
+            "centrality": "SUPPORTING",
+            "reason": "The overview describes two people growing closer, but does not clearly establish that either is lonely.",
+            "evidence": [
+              {
+                "field": "OVERVIEW",
+                "quote": "얼굴을 마주한 적 없는 상대가 점점 가까운 존재로 느껴진다."
+              }
+            ]
+          }
+        ]
+      },
+      "reviewerEvidence": {
+        "A": {
+          "reason": "그룹 0: 관계·범위: 미츠하가 사는 마을과 타키의 도쿄 생활, 서로의 몸을 통한 일상은 제시된다. 그러나 사람이 어떤 세계를 떠났다는 상태나 시점은 제시되지 않는다. 인물이 사라지거나 연락이 끊기는 것을 세계의 인간 이탈로 바꾸지 않는다. 중심성: 배경 충족 조건이며 별도의 서사 중심성 요구는 없어 NOT_APPLICABLE이다. 그룹 1: 관계: 얼굴을 본 적 없는 두 사람이 가까워지고 상대를 찾아가는 연결은 명시된다. 그러나 마을 생활의 답답함이나 낯선 일상의 혼란이 곧 외로움이라는 근거는 부족하다. 중심성: 두 사람의 연결과 탐색은 중심이다. 질문 전체: 두 인물의 연결이 사람이 떠난 세계에서 시작되었다는 결합과 외로움의 전제가 미입증이다.",
+          "quotes": [
+            {
+              "field": "OVERVIEW",
+              "quote": "그러나 어느 순간 교환이 멈추고 연락마저 닿지 않자, 타키는 희미해지는 기억을 붙잡고 미츠하가 사는 곳을 찾아 나선다.",
+              "explanation": "관계·범위: 미츠하가 사는 마을과 타키의 도쿄 생활, 서로의 몸을 통한 일상은 제시된다. 그러나 사람이 어떤 세계를 떠났다는 상태나 시점은 제시되지 않는다. 인물이 사라지거나 연락이 끊기는 것을 세계의 인간 이탈로 바꾸지 않는다. 중심성: 배경 충족 조건이며 별도의 서사 중심성 요구는 없어 NOT_APPLICABLE이다."
+            },
+            {
+              "field": "OVERVIEW",
+              "quote": "얼굴을 마주한 적 없는 상대가 점점 가까운 존재로 느껴진다.",
+              "explanation": "관계: 얼굴을 본 적 없는 두 사람이 가까워지고 상대를 찾아가는 연결은 명시된다. 그러나 마을 생활의 답답함이나 낯선 일상의 혼란이 곧 외로움이라는 근거는 부족하다. 중심성: 두 사람의 연결과 탐색은 중심이다."
+            }
+          ],
+          "extractionIssue": {
+            "status": "CONSISTENT",
+            "reason": "영화, 사람이 떠난 세계, 외로운 존재가 다른 존재와 연결됨이 각각 추출되어 있다. 분리된 두 의미 그룹이 같은 배경에서 결합되는지 질문 전체로 다시 확인하였다."
+          },
+          "residualMeaning": {
+            "status": "UNRESOLVED",
+            "reason": "두 인물의 연결이 사람이 떠난 세계에서 시작되었다는 결합과 외로움의 전제가 미입증이다."
+          },
+          "scope": "UNCERTAIN"
+        },
+        "B": {
+          "reason": "도시와 산골 마을 및 상대를 찾아가는 여정이 제시되지만 사람이 떠난 세계 자체는 확인되지 않는다. 관계·부정 차원은 해당 설정 그룹에서 별도의 인물 관계·부정 요구가 없어 NOT_APPLICABLE이며 인간 이탈 범위는 시간·공간 차원에서 판단한다. 요청한 정확한 의미의 중심성은 UNKNOWN이다. 상대가 가까운 존재가 되고 찾아 나서는 관계는 있지만 그 출발이 외로운 존재라는 근거는 충분하지 않다. 중심성 SUPPORTING은 인접한 관계·변화 축에만 해당하며 미입증된 필수 의미의 충족을 뜻하지 않는다. 질문 전체: 사람이 떠난 동일한 세계에서 외로운 존재의 연결이 진행된다는 두 그룹 간 결합이 입증되지 않았다. 인간의 등장만으로 모든 다른 시공간의 부재를 반박하지 않았다.",
+          "quotes": [
+            {
+              "field": "OVERVIEW",
+              "quote": "산골 마을의 생활을 답답해하는 소녀 미츠하는",
+              "explanation": "마을 생활에 대한 답답함은 사람이 떠난 세계라는 장소 조건과 다르다."
+            },
+            {
+              "field": "OVERVIEW",
+              "quote": "얼굴을 마주한 적 없는 상대가 점점 가까운 존재로 느껴진다.",
+              "explanation": "친밀감의 증가는 보이나 주인공의 외로움은 별도 입증이 필요하다."
+            }
+          ],
+          "extractionIssue": {
+            "status": "CONSISTENT",
+            "reason": "세계의 인간 이탈과 외로운 존재의 연결 두 그룹이 보존된다. 그룹별 단어 공존만 보지 않고 그 세계에서 연결된다는 시공간 결합을 잔여 의미로 확인했다."
+          },
+          "residualMeaning": {
+            "status": "UNRESOLVED",
+            "reason": "사람이 떠난 동일한 세계에서 외로운 존재의 연결이 진행된다는 두 그룹 간 결합이 입증되지 않았다. 인간의 등장만으로 모든 다른 시공간의 부재를 반박하지 않았다."
+          },
+          "scope": "COMPLETE"
+        }
+      }
+    }
+  ],
+  "nextSingleFeature": "고정 개발 계약의 오프라인 판정 예시·회귀검사 보강: 모순의 동일 시공간 범위, 좁은 요청, 상호성·가족 맥락과 UNKNOWN 구분. 기존 유료 프로토콜/원본 입력/정답/제품 경로는 변경하지 않는다. 새 요청 전 시작하지 않는다.",
+  "providerCalls": 0,
+  "serviceDbWrites": 0,
+  "newCostReservations": 0,
+  "heldoutParsed": false
+}

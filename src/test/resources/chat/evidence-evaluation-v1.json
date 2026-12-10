@@ -1,0 +1,55 @@
+{
+  "protocol": "EVIDENCE_EVALUATION_REHEARSAL_V1",
+  "scope": "PUBLIC_DEVELOPMENT_ONLY_NOT_HELDOUT_OR_INDEPENDENT_GOLD",
+  "selectedCaseIds": [
+    "D01",
+    "D03",
+    "D06",
+    "D07",
+    "D08",
+    "D09",
+    "D15",
+    "D17"
+  ],
+  "selectionRationale": [
+    "empty pool",
+    "baseline retention",
+    "two semantic groups",
+    "lexical expansion",
+    "one candidate documentary",
+    "request scope ambiguity",
+    "genre-only control",
+    "representative episode duration"
+  ],
+  "strategy": "TOKEN_ANY",
+  "batchCandidateLimit": 4,
+  "caps": {
+    "cases": 8,
+    "attempts": 20,
+    "perRequestUtf16": 65536,
+    "totalRequestUtf16": 196608,
+    "outputTokensPerAttempt": 4096,
+    "perRequestTimeoutSeconds": 20,
+    "runTimeoutSeconds": 120,
+    "reservationCostUnits": 2000000,
+    "retryRequests": 0
+  },
+  "costBasis": "SYNTHETIC_UNITS_INPUT_1_OUTPUT_2_NOT_PROVIDER_PRICES",
+  "reservationInputProxy": "4*requestUtf16+4096 per attempt; never refunded",
+  "liveOptInProperty": "evidenceEvaluationLive",
+  "liveAdapterInstalled": false,
+  "annotationOraclesUsed": false,
+  "applicationEligible": false,
+  "meaningCertified": false,
+  "semanticQuality": "UNJUDGED",
+  "independentHumanReviews": 0,
+  "inputsSha256": {
+    "src/test/resources/chat/candidate-ranking-audit-v1.json": "b26e6c11ba6ea743c6d9b801e7803e055dc85d3a3c021875e68a326274aff2b8",
+    "src/test/resources/chat/evidence-union-prototype-v1.json": "2f775f596782a1162e3c5a8405b8f467df97b86f1b1b57aa3a1f79d3b0d29377",
+    "target/phrase-discovery-prototype-20261127/comparison.json": "858f4fb8664ae41730dc34e182d55ee32a7b4cef050a108e78aeb6008f0166ff",
+    "src/test/java/com/example/recommend/chat/config/EvidenceUnionPrototype.java": "1f21cf23521c83ad7c1ed54829a3217e967cf0952868c955908a295dc256ae33",
+    "src/test/java/com/example/recommend/chat/config/EvidenceUnionPrototypeTest.java": "226da607876b1523b7a4c2abe22a80c403c43d46d4959d5ec3bbff9fd0d6dcf4",
+    "src/test/java/com/example/recommend/chat/config/PhraseDiscoveryPrototype.java": "94d8190c62eb7af64b14db633945b0fbececf399bc83c987b017abdd4a6b45e1",
+    "src/test/java/com/example/recommend/chat/config/CandidateRankingAuditTest.java": "0dd2dc1b23a4bd00c406085456535e5516bcd8bcca2781232016d926d18d8149"
+  }
+}

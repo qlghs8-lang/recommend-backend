@@ -77,7 +77,8 @@ public class ChatHistoryStore {
             // Keep private reaction/taste snapshots in UI history only, not future provider input.
             context.add(new AiMessage(AiMessage.Role.ASSISTANT,
                     ChatTaste.withoutSnapshots(ReactionSummary.withoutSnapshots(ChatInteractionReader.providerHistory(answer.getText()))),
-                    answer.getText().startsWith(ChatInteractionReader.LIST_PREFIX) ? List.of() : answer.referencedIds()));
+                    answer.getText().startsWith(ChatInteractionReader.LIST_PREFIX) ? List.of() : answer.referencedIds(),
+                    answer.getText().startsWith(ChatInteractionReader.LIST_PREFIX) ? List.of() : answer.externalWorks()));
             context.add(new AiMessage(AiMessage.Role.USER, prompt.getText()));
         }
         Collections.reverse(context);
@@ -93,7 +94,7 @@ public class ChatHistoryStore {
         var room = rooms.findOwnedForUpdate(roomId, userId).orElseThrow(ChatException::notFound);
         if (room.getMessageCount() != snapshot.messageCount()) throw ChatException.conflict();
         var prompt = messages.save(new ChatMessage(room, ChatMessage.Role.USER, question));
-        var answer = messages.save(new ChatMessage(room, response.message(), response.contentIds(), response.provenance()));
+        var answer = messages.save(new ChatMessage(room, response.message(), response.contentIds(), response.provenance(),response.externalReferences()));
         room.recordTurn(question);
         return new Turn(Room.from(room), publicMessages(List.of(prompt, answer)), response.usage(), response.catalogGrounded());
     }

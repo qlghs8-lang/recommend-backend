@@ -48,3 +48,6 @@ build/
 /pre-push-tests.log
 __pycache__/
 *.pyc
+
+# Local isolated AI evidence builds
+/.ai-evidence/

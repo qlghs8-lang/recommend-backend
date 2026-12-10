@@ -1,0 +1,26 @@
+{
+  "protocol": "OFFLINE_EVIDENCE_UNION_V1",
+  "caps": {
+    "baseline": 12,
+    "expansion": 12,
+    "union": 24,
+    "catalog": 5000,
+    "conditions": 8,
+    "questionCodePoints": 4096,
+    "requestUtf16": 65536,
+    "responseUtf16": 65536
+  },
+  "inputsSha256": {
+    "src/test/resources/chat/candidate-ranking-audit-v1.json": "b26e6c11ba6ea743c6d9b801e7803e055dc85d3a3c021875e68a326274aff2b8",
+    "src/test/resources/chat/phrase-discovery-prototype-v1.json": "4a6b12addbaa9785a85ed38be14c173d30253db52094e46acd6f6699626f1de5",
+    "target/phrase-discovery-prototype-20261127/comparison.json": "858f4fb8664ae41730dc34e182d55ee32a7b4cef050a108e78aeb6008f0166ff",
+    "src/test/java/com/example/recommend/chat/config/PhraseDiscoveryPrototype.java": "94d8190c62eb7af64b14db633945b0fbececf399bc83c987b017abdd4a6b45e1",
+    "src/test/java/com/example/recommend/chat/config/CandidateRankingAuditTest.java": "0dd2dc1b23a4bd00c406085456535e5516bcd8bcca2781232016d926d18d8149",
+    "docs/reviews/phrase-codex-provisional-v1.json": "1ba10d2a24b0255e046d541ab2f7e76c7b61bc88e5d765e0feb48b5aa97accf4"
+  },
+  "annotationUsage": "POST_UNION_DIAGNOSTICS_ONLY_NOT_SELECTION_OR_SERVICE_GOLD",
+  "applicationEligible": false,
+  "meaningCertified": false,
+  "independentHumanReviews": 0,
+  "semanticQuality": "UNJUDGED"
+}

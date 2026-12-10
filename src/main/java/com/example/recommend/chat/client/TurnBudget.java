@@ -10,6 +10,8 @@ public final class TurnBudget {
     private final long deadline;
     private final int maxOutput;
     private long input, output;
+    private boolean webSearchClaimed;
+    private final java.util.Set<String> tmdbRequests = new java.util.HashSet<>();
 
     public TurnBudget(AiProperties properties) {
         deadline = System.nanoTime() + Duration.ofSeconds(properties.getTimeoutSeconds()).toNanos();
@@ -35,6 +37,23 @@ public final class TurnBudget {
         int remaining = remainingTokens();
         int reserved = Math.min(256, remaining / 3);
         return Math.min(1024, Math.max(16, remaining - reserved));
+    }
+
+    /** Reserve before dispatch; a failed/unknown search cannot be retried in this turn. */
+    public void claimWebSearch() {
+        remainingTokens();
+        if (webSearchClaimed) throw ChatException.invalidResponse();
+        webSearchClaimed = true;
+    }
+
+    /** At most three distinct remote metadata reads; failed/unknown requests are not retried. */
+    public void claimTmdbRequest(String key) {
+        remainingTime();
+        if (key == null || !key.matches("(MOVIE|TV):[1-9][0-9]{0,9}")
+                || tmdbRequests.size() >= 3 || !tmdbRequests.add(key)) throw ChatException.invalidResponse();
+    }
+    public void claimTmdbSearch(){
+        remainingTime();if(tmdbRequests.size()>=3||!tmdbRequests.add("SEARCH:PUBLIC"))throw ChatException.invalidResponse();
     }
 
     public void consume(ChatResponse.Usage usage) {

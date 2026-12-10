@@ -1,0 +1,150 @@
+{
+  "protocol": "EXTERNAL_INTEGRATION_REVIEW_V2",
+  "model": "gpt-6-luna",
+  "status": "REVIEW_ONLY_NOT_APPROVED",
+  "liveDispatchImplemented": false,
+  "paidExecutionApproved": false,
+  "limits": {
+    "classification": 11,
+    "web": 5,
+    "openAiHttp": 16,
+    "tmdbGetPerTurn": 3,
+    "futurePreflightTmdbGet": 6,
+    "productTmdbGet": 33,
+    "futureTotalTmdbGet": 39,
+    "alreadyObservedTmdbGet": 6,
+    "officialPageGet": 4,
+    "sourceUrls": 15,
+    "outputTokensPerTurn": 800,
+    "timeoutSeconds": 20,
+    "completionReserveSeconds": 5,
+    "classificationRequestBytes": 50000,
+    "requestsPerMinute": 6,
+    "dispatchWindowMinutes": 15,
+    "reservationCapUsd": "1.50",
+    "classificationReservationUsd": "0.02",
+    "webReservationUsd": "0.23",
+    "maximumReservationUsd": "1.37",
+    "overallCapUsd": "5.00",
+    "retries": 0,
+    "rooms": 4,
+    "messages": 22
+  },
+  "coverageGaps": [
+    "EXTERNAL_MOVIE",
+    "EXTERNAL_AMBIGUOUS_SELECTION"
+  ],
+  "identities": {
+    "externalTv": {
+      "media": "TV",
+      "tmdbId": 261145,
+      "title": "어메이징 디지털 서커스",
+      "originalTitle": "The Amazing Digital Circus",
+      "releaseDate": "2023-10-13"
+    },
+    "catalogMovie": {
+      "contentId": 352,
+      "media": "MOVIE",
+      "tmdbId": 1154154,
+      "title": "대도시의 사랑법",
+      "releaseDate": "2024-10-01"
+    }
+  },
+  "basisSha256": {
+    "target/external-integration-readiness-20261201/source-v1.json": "81f9a371bd4bdb97bd22296e201c87835c85e93777c45295fa6c88f2b12db50b",
+    "target/external-integration-readiness-20261201/local-v1/report.json": "871fc730f8d1665849c8578a83754f09cb0c38670c9f3271a6a9e22534551404",
+    "target/external-integration-readiness-20261201/tmdb-v1/report.json": "2d350fb39e3cdb217178ffd5d61fb299c40d4c52cd1c299a76850e8a81dd3f8c",
+    "target/external-integration-readiness-20261201/bindings-v1/report.json": "4a42a3558253f004ce59d0b5e35cc7d5d345919306f37d4d94858983a78195d8",
+    "target/external-integration-readiness-20261201/readiness-v1.json": "a2bf490ca6da3e6a86b0d18c8c0dc72744c7fe925d55355c938129f7ce12f1e0"
+  },
+  "scenarios": [
+    {
+      "id": "A1",
+      "room": "A",
+      "question": "amazing digital circus라는 애니메이션 알아?",
+      "purpose": null,
+      "route": "EXTERNAL_TITLE",
+      "dependsOn": null
+    },
+    {
+      "id": "A2",
+      "room": "A",
+      "question": "첫 번째 작품은 한국에서 어디서 볼 수 있어?",
+      "purpose": "OTT_KR",
+      "route": "EXTERNAL_REFERENCE",
+      "dependsOn": "A1"
+    },
+    {
+      "id": "A3",
+      "room": "A",
+      "question": "그 작품 관람평 키워드 알려줘",
+      "purpose": "REVIEW_KEYWORDS_KR",
+      "route": "EXTERNAL_REFERENCE",
+      "dependsOn": "A1"
+    },
+    {
+      "id": "A4",
+      "room": "A",
+      "question": "그 작품 넷플릭스 한국 인기 순위 알려줘",
+      "purpose": "TREND_KR",
+      "route": "EXTERNAL_REFERENCE",
+      "dependsOn": "A1"
+    },
+    {
+      "id": "A5",
+      "room": "A",
+      "question": "그 작품 어디서 볼 수 있어? 흥행과 관람평도 알려줘",
+      "purpose": null,
+      "route": "EXTERNAL_MIXED_CLARIFY",
+      "dependsOn": "A1"
+    },
+    {
+      "id": "B1",
+      "room": "B",
+      "question": "2024년 영화 ‘대도시의 사랑법’ 알아?",
+      "purpose": null,
+      "route": "CATALOG_TITLE",
+      "dependsOn": null
+    },
+    {
+      "id": "B2",
+      "room": "B",
+      "question": "그 작품은 한국에서 어디서 볼 수 있어?",
+      "purpose": "OTT_KR",
+      "route": "CATALOG_REFERENCE",
+      "dependsOn": "B1"
+    },
+    {
+      "id": "B3",
+      "room": "B",
+      "question": "그 작품 최근 한국 극장 흥행 관객수 알려줘",
+      "purpose": "TREND_KR",
+      "route": "CATALOG_REFERENCE",
+      "dependsOn": "B1"
+    },
+    {
+      "id": "B4",
+      "room": "B",
+      "question": "그 작품 출연진 알려줘",
+      "purpose": null,
+      "route": "CATALOG_REFERENCE",
+      "dependsOn": "B1"
+    },
+    {
+      "id": "C1",
+      "room": "C",
+      "question": "두 번째 작품 자세히 알려줘",
+      "purpose": null,
+      "route": "EMPTY_REFERENCE_CLARIFY",
+      "dependsOn": null
+    },
+    {
+      "id": "D1",
+      "room": "D",
+      "question": "2024년 ‘대도시의 사랑법’이라는 작품 알아?",
+      "purpose": null,
+      "route": "CATALOG_FIRST",
+      "dependsOn": null
+    }
+  ]
+}

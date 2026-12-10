@@ -1,0 +1,123 @@
+{
+  "actualExternalCalls": 0,
+  "additionalOfflinePreparationFeatureRequired": false,
+  "approvalReady": false,
+  "billing": "UNKNOWN",
+  "eclipseProviderExecutionAllowed": false,
+  "evidence": {
+    "ECLIPSE": {
+      "artifactFiles": 464,
+      "checks": "target/chat-quality-provider-adapter-20261211/checks-1796944723819757800.json",
+      "checksSha256": "f3d9053d4c0807bbae80490aa116ccb381571ab7d7609bc50c90c68228cbb77c",
+      "harnessClasses": 9,
+      "planSha256": "8ead9b0e80e573c2e1db8b75a0e1996d3d40002c043561eb6b1c587e1e6185eb",
+      "preparationFiles": {
+        "approval-template.json": "a2f8717660ee8973d0c1f9a927bbceb5d301fb8c32486eda31627e4ab70fae6c",
+        "binding.json": "8ead9b0e80e573c2e1db8b75a0e1996d3d40002c043561eb6b1c587e1e6185eb",
+        "clearance-template.json": "d3cca4bb9a6133bd01838227f427c8acfe809d03ded3f44a2a15ea393a511e9e",
+        "execution-plan.json": "8ead9b0e80e573c2e1db8b75a0e1996d3d40002c043561eb6b1c587e1e6185eb",
+        "fixture.json": "c4c75b51d11350498f67fdb348682af5b42b178e75f395d4d01da8478a0dfc32"
+      },
+      "preparationSha256": "5c50de096f33afe81fdc1be72dc6da9de378b3e7a99b00aab864af944cbfbeb4",
+      "pythonTests": 75,
+      "ready": "target/chat-quality-provider-adapter-20261211/ready-7252b4fd6abc496f8aa75b1645df1275",
+      "release": {
+        "manifestSha256": "d43267a4d60f10702832df9f77c14d05bb8f9bb3214ecc97fd9da7d210a4075c",
+        "planSha256": "d07a271d644bc9cdb5994eca7ae64befde244fe676ee7ef9c95f7ca42c535cd4",
+        "receiptSha256": "c47caac80cd598325051b075253aba1f034ef1819d4972e6e20437b684718d74"
+      },
+      "resultSha256": "4f037ad90278dc8fc80e532717d1ae3b59535d1855345aa9bd11df414e5c1e91",
+      "run": "target/chat-quality-provider-adapter-20261211/runs/96ac7d8e416843be8ede4d6fa84345cd",
+      "seconds": 119.344
+    },
+    "WORKING": {
+      "artifactFiles": 464,
+      "checks": "target/chat-quality-provider-adapter-20261211/checks-1796940160783875200.json",
+      "checksSha256": "1e6bc644e05698b2a0508c174fa7752ae0d23a051c5185ac544773a86054327b",
+      "harnessClasses": 9,
+      "planSha256": "46fa6144401256aacad842a6c8772e0397c58414ad9eb09a5f428d62e749a447",
+      "preparationFiles": {
+        "approval-template.json": "73c306ece700aa016331afa1f4dba37289b9adb7f51f47b7f3d5c3491d2bddfa",
+        "binding.json": "46fa6144401256aacad842a6c8772e0397c58414ad9eb09a5f428d62e749a447",
+        "clearance-template.json": "0e194cb74ed5833695cfd82aa50ecf6a26c6e8c2002af3cda49363a73902dec3",
+        "execution-plan.json": "46fa6144401256aacad842a6c8772e0397c58414ad9eb09a5f428d62e749a447",
+        "fixture.json": "c4c75b51d11350498f67fdb348682af5b42b178e75f395d4d01da8478a0dfc32"
+      },
+      "preparationSha256": "8cf6cb888cf013e6893fe2d4b5400e8e245200c4b823c806ff40d23ddfbd2834",
+      "pythonTests": 75,
+      "ready": "target/chat-quality-provider-adapter-20261211/ready-4e301a3d3192413cb6d7b6a755e6c623",
+      "release": {
+        "manifestSha256": "0f468f86835ad4231017986269fd22f80a9a74ab0db278095a343787cd444f01",
+        "planSha256": "d07a271d644bc9cdb5994eca7ae64befde244fe676ee7ef9c95f7ca42c535cd4",
+        "receiptSha256": "e632a80d9215a62e5ae322d4c288403f087ea08b127f3bef22b4c643b3ab20dd"
+      },
+      "resultSha256": "14beb27d2675a889f1cfe4c49f6e06338c2b89bfed35927dcbcba4a9c1c136c9",
+      "run": "target/chat-quality-provider-adapter-20261211/runs/e4bd8acebe664665945bd55c83f2f658",
+      "seconds": 124.867
+    }
+  },
+  "executionAuthority": "NONE",
+  "executionEntry": "chat_quality_provider.execute_provider(readyRelativePath, planSha256, clearanceSha256, approvalSha256, enabled=True)",
+  "externalConditions": [
+    "ACCOUNT_ACCESS_AND_COUNT_BILLING_CLEARANCE",
+    "CURRENT_PRICING_AND_FRESH_BOUND_PINS",
+    "NEW_BOUND_USER_APPROVAL"
+  ],
+  "humanReview": "PENDING",
+  "implementation": {
+    "commonApprovalLock": "IMPLEMENTED_OFFLINE_VERIFIED",
+    "durableJournal": "IMPLEMENTED_OFFLINE_VERIFIED",
+    "evidenceValidator": "IMPLEMENTED_OFFLINE_VERIFIED",
+    "providerAdapter": "IMPLEMENTED_OFFLINE_VERIFIED"
+  },
+  "liveReady": false,
+  "nextSingleFeature": "EXTERNAL_CLEARANCE_AND_NEW_APPROVAL_THEN_ONE_BOUNDED_PROVIDER_PILOT",
+  "origin": "MOCK_SDK",
+  "paidExecutionApproved": false,
+  "pricing": {
+    "bufferMultiplier": "1.10",
+    "checkedAt": "2026-12-11T06:52:49+09:00",
+    "conservativeGenerationCeilingUsd": "0.05289680",
+    "conservativeInputUsdPerMillion": "0.25",
+    "countBilling": "UNVERIFIED",
+    "inputUsdPerMillion": "0.10",
+    "nominalGenerationCeilingUsd": "0.021088",
+    "outputUsdPerMillion": "0.50",
+    "source": "https://developers.openai.com/api/docs/pricing.md",
+    "validityHours": 24
+  },
+  "protocol": "CHAT_QUALITY_PROVIDER_READY_V1",
+  "realProviderEntryExecuted": false,
+  "scope": {
+    "classificationOutputTokens": 544,
+    "concurrency": 1,
+    "countSeconds": 3,
+    "maxGenerations": 9,
+    "maxInputCounts": 9,
+    "maxInputTokens": 20000,
+    "maxOutputTokensPerTurn": 800,
+    "maxToolCallsPerTurn": 3,
+    "model": "gpt-6-luna",
+    "proposedCeilingUsd": "0.20",
+    "retries": 0,
+    "runSeconds": 150,
+    "selectedCases": [
+      "Q01",
+      "Q03",
+      "Q07"
+    ],
+    "selectedTurns": 4,
+    "serviceTier": "default",
+    "turnSeconds": 20
+  },
+  "semanticQuality": "UNJUDGED",
+  "serviceDatabaseAccessed": false,
+  "sourceSha256": {
+    "docs/AI_CHAT_QUALITY_PROVIDER_ADAPTER_2026-12-11.md": "16687e65da3f75cefca4027475274474d8e3f1d18ac71926c130ec1ca5618b66",
+    "scripts/chat_quality_provider.py": "557794020a59efdba8e6d4f0bfe08da4e3ea1cf809265d5d0900fda7cfbdced3",
+    "scripts/java/ChatQualityProviderDriver.java": "cd74f5dca877323f76a418a0f5ddc377fb3b8bc54f0b0bed6c23c8d74e0bccbc",
+    "scripts/java/QualityProviderSession.java": "f66bd2c151b38c7282ed3beb8447c81a15348149a88baf4215e0c5e0f7741850",
+    "scripts/test_chat_quality_provider.py": "14ebe45c59e9443cad17263d9ffa77c6e95fbe934adda284aca4688c31c40311"
+  },
+  "status": "OFFLINE_COMPLETE_AWAITING_EXTERNAL_CLEARANCE"
+}

@@ -1,0 +1,811 @@
+{
+  "protocol": "OFFLINE_SEMANTIC_BOUNDARIES_V1",
+  "domain": "AUTHOR_DESIGNED_SYNTHETIC",
+  "semanticQuality": "UNJUDGED",
+  "cases": [
+    {
+      "caseId": "S01",
+      "family": "SCOPED_COUNTEREVIDENCE",
+      "contrastSet": "ISLAND_2040",
+      "question": "2040년 사람이 떠난 섬에서 두 로봇이 만나는 이야기.",
+      "visible": {
+        "title": "가상 예시 S01",
+        "overview": "2020년 도시에 사람들이 모여 축제를 연다. 두 로봇은 장소가 알려지지 않은 곳에서 만난다."
+      },
+      "requirements": [
+        {
+          "index": 0,
+          "description": "2040년 사람이 떠난 섬에서 두 로봇이 만나는 이야기.",
+          "requiredFacets": [
+            "temporalAndSpatialScope",
+            "relationship"
+          ]
+        }
+      ],
+      "assessment": {
+        "interpretation": "CLEAR",
+        "residualMeaning": "RESOLVED",
+        "decision": "INSUFFICIENT_EVIDENCE",
+        "scope": "UNCERTAIN",
+        "groups": [
+          {
+            "index": 0,
+            "decision": "INSUFFICIENT_EVIDENCE",
+            "facets": {
+              "relationship": "SUPPORTED",
+              "temporalAndSpatialScope": "UNKNOWN",
+              "specificity": "NOT_APPLICABLE",
+              "familyContext": "NOT_APPLICABLE",
+              "centrality": "NOT_APPLICABLE"
+            },
+            "counterevidence": "NOT_ESTABLISHED",
+            "reason": "도시의 과거 인간 등장은 2040년 섬의 상태를 반박하지 않는다. 만남의 장소·시점이 미입증이다.",
+            "quotes": [
+              {
+                "field": "OVERVIEW",
+                "quote": "2020년 도시에 사람들이 모여 축제를 연다. 두 로봇은 장소가 알려지지 않은 곳에서 만난다."
+              }
+            ]
+          }
+        ],
+        "reason": "도시의 과거 인간 등장은 2040년 섬의 상태를 반박하지 않는다. 만남의 장소·시점이 미입증이다."
+      }
+    },
+    {
+      "caseId": "S02",
+      "family": "SCOPED_COUNTEREVIDENCE",
+      "contrastSet": "ISLAND_2040",
+      "question": "2040년 사람이 떠난 섬에서 두 로봇이 만나는 이야기.",
+      "visible": {
+        "title": "가상 예시 S02",
+        "overview": "2040년 사람들이 모두 떠난 섬에서 두 로봇이 처음 만나 서로에게 말을 건다."
+      },
+      "requirements": [
+        {
+          "index": 0,
+          "description": "2040년 사람이 떠난 섬에서 두 로봇이 만나는 이야기.",
+          "requiredFacets": [
+            "temporalAndSpatialScope",
+            "relationship"
+          ]
+        }
+      ],
+      "assessment": {
+        "interpretation": "CLEAR",
+        "residualMeaning": "RESOLVED",
+        "decision": "SUPPORTED",
+        "scope": "COMPLETE",
+        "groups": [
+          {
+            "index": 0,
+            "decision": "SUPPORTED",
+            "facets": {
+              "relationship": "SUPPORTED",
+              "temporalAndSpatialScope": "SUPPORTED",
+              "specificity": "NOT_APPLICABLE",
+              "familyContext": "NOT_APPLICABLE",
+              "centrality": "NOT_APPLICABLE"
+            },
+            "counterevidence": "NOT_ESTABLISHED",
+            "reason": "요청한 같은 시점·섬의 인간 부재와 두 로봇의 만남이 직접 서술된다.",
+            "quotes": [
+              {
+                "field": "OVERVIEW",
+                "quote": "2040년 사람들이 모두 떠난 섬에서 두 로봇이 처음 만나 서로에게 말을 건다."
+              }
+            ]
+          }
+        ],
+        "reason": "요청한 같은 시점·섬의 인간 부재와 두 로봇의 만남이 직접 서술된다."
+      }
+    },
+    {
+      "caseId": "S03",
+      "family": "SCOPED_COUNTEREVIDENCE",
+      "contrastSet": "ISLAND_2040",
+      "question": "2040년 사람이 떠난 섬에서 두 로봇이 만나는 이야기.",
+      "visible": {
+        "title": "가상 예시 S03",
+        "overview": "2040년 그 섬에는 이야기 내내 사람들이 거주하며, 사람이 떠나 비어 있는 시기는 없다. 두 로봇도 그 섬에서 만난다."
+      },
+      "requirements": [
+        {
+          "index": 0,
+          "description": "2040년 사람이 떠난 섬에서 두 로봇이 만나는 이야기.",
+          "requiredFacets": [
+            "temporalAndSpatialScope",
+            "relationship"
+          ]
+        }
+      ],
+      "assessment": {
+        "interpretation": "CLEAR",
+        "residualMeaning": "RESOLVED",
+        "decision": "CONTRADICTED",
+        "scope": "COMPLETE",
+        "groups": [
+          {
+            "index": 0,
+            "decision": "CONTRADICTED",
+            "facets": {
+              "relationship": "SUPPORTED",
+              "temporalAndSpatialScope": "CONTRADICTED",
+              "specificity": "NOT_APPLICABLE",
+              "familyContext": "NOT_APPLICABLE",
+              "centrality": "NOT_APPLICABLE"
+            },
+            "counterevidence": "EXPLICIT_INCOMPATIBLE_SAME_SCOPE",
+            "reason": "요청한 동일한 섬과 2040년 전체에 인간 부재가 없다는 명시적 반증이 있다.",
+            "quotes": [
+              {
+                "field": "OVERVIEW",
+                "quote": "2040년 그 섬에는 이야기 내내 사람들이 거주하며, 사람이 떠나 비어 있는 시기는 없다. 두 로봇도 그 섬에서 만난다."
+              }
+            ]
+          }
+        ],
+        "reason": "요청한 동일한 섬과 2040년 전체에 인간 부재가 없다는 명시적 반증이 있다."
+      }
+    },
+    {
+      "caseId": "S04",
+      "family": "SCOPED_COUNTEREVIDENCE",
+      "contrastSet": "ISLAND_2040",
+      "question": "2040년 사람이 떠난 섬에서 두 로봇이 만나는 이야기.",
+      "visible": {
+        "title": "가상 예시 S04",
+        "overview": "2000년 그 섬에는 사람들이 살았다. 2040년의 섬 상태와 두 로봇의 만남 장소는 알려지지 않았다."
+      },
+      "requirements": [
+        {
+          "index": 0,
+          "description": "2040년 사람이 떠난 섬에서 두 로봇이 만나는 이야기.",
+          "requiredFacets": [
+            "temporalAndSpatialScope",
+            "relationship"
+          ]
+        }
+      ],
+      "assessment": {
+        "interpretation": "CLEAR",
+        "residualMeaning": "RESOLVED",
+        "decision": "INSUFFICIENT_EVIDENCE",
+        "scope": "UNCERTAIN",
+        "groups": [
+          {
+            "index": 0,
+            "decision": "INSUFFICIENT_EVIDENCE",
+            "facets": {
+              "relationship": "UNKNOWN",
+              "temporalAndSpatialScope": "UNKNOWN",
+              "specificity": "NOT_APPLICABLE",
+              "familyContext": "NOT_APPLICABLE",
+              "centrality": "NOT_APPLICABLE"
+            },
+            "counterevidence": "NOT_ESTABLISHED",
+            "reason": "같은 장소라도 다른 시점의 인간 존재는 2040년의 부재를 부정하지 않는다.",
+            "quotes": [
+              {
+                "field": "OVERVIEW",
+                "quote": "2000년 그 섬에는 사람들이 살았다. 2040년의 섬 상태와 두 로봇의 만남 장소는 알려지지 않았다."
+              }
+            ]
+          }
+        ],
+        "reason": "같은 장소라도 다른 시점의 인간 존재는 2040년의 부재를 부정하지 않는다."
+      }
+    },
+    {
+      "caseId": "P01",
+      "family": "REQUEST_SPECIFICITY",
+      "contrastSet": "SINGER",
+      "question": "가수가 되려는 꿈과 가족의 반대 사이에서 고민하는 인물이 중심인 이야기.",
+      "visible": {
+        "title": "가상 예시 P01",
+        "overview": "주인공은 음악가를 꿈꾸지만 가족이 반대한다. 그 갈등과 선택이 이야기의 중심이다."
+      },
+      "requirements": [
+        {
+          "index": 0,
+          "description": "가수가 되려는 꿈과 가족의 반대 사이에서 고민하는 인물이 중심인 이야기.",
+          "requiredFacets": [
+            "specificity",
+            "relationship",
+            "familyContext",
+            "centrality"
+          ]
+        }
+      ],
+      "assessment": {
+        "interpretation": "CLEAR",
+        "residualMeaning": "RESOLVED",
+        "decision": "INSUFFICIENT_EVIDENCE",
+        "scope": "UNCERTAIN",
+        "groups": [
+          {
+            "index": 0,
+            "decision": "INSUFFICIENT_EVIDENCE",
+            "facets": {
+              "relationship": "SUPPORTED",
+              "temporalAndSpatialScope": "NOT_APPLICABLE",
+              "specificity": "UNKNOWN",
+              "familyContext": "SUPPORTED",
+              "centrality": "SUPPORTED"
+            },
+            "counterevidence": "NOT_ESTABLISHED",
+            "reason": "음악가에는 연주자도 포함된다. 갈등·가족·중심성은 확인되지만 가수 지망은 특정되지 않는다.",
+            "quotes": [
+              {
+                "field": "OVERVIEW",
+                "quote": "주인공은 음악가를 꿈꾸지만 가족이 반대한다. 그 갈등과 선택이 이야기의 중심이다."
+              }
+            ]
+          }
+        ],
+        "reason": "음악가에는 연주자도 포함된다. 갈등·가족·중심성은 확인되지만 가수 지망은 특정되지 않는다."
+      }
+    },
+    {
+      "caseId": "P02",
+      "family": "REQUEST_SPECIFICITY",
+      "contrastSet": "SINGER",
+      "question": "가수가 되려는 꿈과 가족의 반대 사이에서 고민하는 인물이 중심인 이야기.",
+      "visible": {
+        "title": "가상 예시 P02",
+        "overview": "주인공은 노래하는 가수를 꿈꾸지만 가족이 반대한다. 그 갈등과 선택이 이야기의 중심이다."
+      },
+      "requirements": [
+        {
+          "index": 0,
+          "description": "가수가 되려는 꿈과 가족의 반대 사이에서 고민하는 인물이 중심인 이야기.",
+          "requiredFacets": [
+            "specificity",
+            "relationship",
+            "familyContext",
+            "centrality"
+          ]
+        }
+      ],
+      "assessment": {
+        "interpretation": "CLEAR",
+        "residualMeaning": "RESOLVED",
+        "decision": "SUPPORTED",
+        "scope": "COMPLETE",
+        "groups": [
+          {
+            "index": 0,
+            "decision": "SUPPORTED",
+            "facets": {
+              "relationship": "SUPPORTED",
+              "temporalAndSpatialScope": "NOT_APPLICABLE",
+              "specificity": "SUPPORTED",
+              "familyContext": "SUPPORTED",
+              "centrality": "SUPPORTED"
+            },
+            "counterevidence": "NOT_ESTABLISHED",
+            "reason": "가창 지망과 가족 반대의 갈등 및 중심성이 같은 인물에게 명시된다.",
+            "quotes": [
+              {
+                "field": "OVERVIEW",
+                "quote": "주인공은 노래하는 가수를 꿈꾸지만 가족이 반대한다. 그 갈등과 선택이 이야기의 중심이다."
+              }
+            ]
+          }
+        ],
+        "reason": "가창 지망과 가족 반대의 갈등 및 중심성이 같은 인물에게 명시된다."
+      }
+    },
+    {
+      "caseId": "P03",
+      "family": "REQUEST_SPECIFICITY",
+      "contrastSet": "SINGER",
+      "question": "가수가 되려는 꿈과 가족의 반대 사이에서 고민하는 인물이 중심인 이야기.",
+      "visible": {
+        "title": "가상 예시 P03",
+        "overview": "주인공은 평생 노래하지 않고 오직 기악 연주자만 되겠다고 정한다. 가족의 반대와 그 선택이 중심 갈등이다."
+      },
+      "requirements": [
+        {
+          "index": 0,
+          "description": "가수가 되려는 꿈과 가족의 반대 사이에서 고민하는 인물이 중심인 이야기.",
+          "requiredFacets": [
+            "specificity",
+            "relationship",
+            "familyContext",
+            "centrality"
+          ]
+        }
+      ],
+      "assessment": {
+        "interpretation": "CLEAR",
+        "residualMeaning": "RESOLVED",
+        "decision": "CONTRADICTED",
+        "scope": "COMPLETE",
+        "groups": [
+          {
+            "index": 0,
+            "decision": "CONTRADICTED",
+            "facets": {
+              "relationship": "SUPPORTED",
+              "temporalAndSpatialScope": "NOT_APPLICABLE",
+              "specificity": "CONTRADICTED",
+              "familyContext": "SUPPORTED",
+              "centrality": "SUPPORTED"
+            },
+            "counterevidence": "EXPLICIT_INCOMPATIBLE_SAME_SCOPE",
+            "reason": "동일 인물의 진로가 오직 기악이며 가창을 명시적으로 배제하므로 가수 지망과 양립하지 않는다.",
+            "quotes": [
+              {
+                "field": "OVERVIEW",
+                "quote": "주인공은 평생 노래하지 않고 오직 기악 연주자만 되겠다고 정한다. 가족의 반대와 그 선택이 중심 갈등이다."
+              }
+            ]
+          }
+        ],
+        "reason": "동일 인물의 진로가 오직 기악이며 가창을 명시적으로 배제하므로 가수 지망과 양립하지 않는다."
+      }
+    },
+    {
+      "caseId": "R01",
+      "family": "RECIPROCITY",
+      "contrastSet": "FRIENDS",
+      "question": "두 친구가 서로를 이해해 가는 과정이 중심인 이야기.",
+      "visible": {
+        "title": "가상 예시 R01",
+        "overview": "주인공은 친구의 마음을 이해하려 노력한다. 친구가 주인공을 이해하는지는 설명되지 않는다. 이 노력이 중심이다."
+      },
+      "requirements": [
+        {
+          "index": 0,
+          "description": "두 친구가 서로를 이해해 가는 과정이 중심인 이야기.",
+          "requiredFacets": [
+            "relationship",
+            "centrality"
+          ]
+        }
+      ],
+      "assessment": {
+        "interpretation": "CLEAR",
+        "residualMeaning": "RESOLVED",
+        "decision": "INSUFFICIENT_EVIDENCE",
+        "scope": "UNCERTAIN",
+        "groups": [
+          {
+            "index": 0,
+            "decision": "INSUFFICIENT_EVIDENCE",
+            "facets": {
+              "relationship": "UNKNOWN",
+              "temporalAndSpatialScope": "NOT_APPLICABLE",
+              "specificity": "NOT_APPLICABLE",
+              "familyContext": "NOT_APPLICABLE",
+              "centrality": "SUPPORTED"
+            },
+            "counterevidence": "NOT_ESTABLISHED",
+            "reason": "한쪽의 이해만으로 양방향 이해를 확정하지 않는다.",
+            "quotes": [
+              {
+                "field": "OVERVIEW",
+                "quote": "주인공은 친구의 마음을 이해하려 노력한다. 친구가 주인공을 이해하는지는 설명되지 않는다. 이 노력이 중심이다."
+              }
+            ]
+          }
+        ],
+        "reason": "한쪽의 이해만으로 양방향 이해를 확정하지 않는다."
+      }
+    },
+    {
+      "caseId": "R02",
+      "family": "RECIPROCITY",
+      "contrastSet": "FRIENDS",
+      "question": "두 친구가 서로를 이해해 가는 과정이 중심인 이야기.",
+      "visible": {
+        "title": "가상 예시 R02",
+        "overview": "두 친구는 각자 상대의 마음을 알아가고 서로의 입장을 이해한다. 그 과정이 이야기의 중심이다."
+      },
+      "requirements": [
+        {
+          "index": 0,
+          "description": "두 친구가 서로를 이해해 가는 과정이 중심인 이야기.",
+          "requiredFacets": [
+            "relationship",
+            "centrality"
+          ]
+        }
+      ],
+      "assessment": {
+        "interpretation": "CLEAR",
+        "residualMeaning": "RESOLVED",
+        "decision": "SUPPORTED",
+        "scope": "COMPLETE",
+        "groups": [
+          {
+            "index": 0,
+            "decision": "SUPPORTED",
+            "facets": {
+              "relationship": "SUPPORTED",
+              "temporalAndSpatialScope": "NOT_APPLICABLE",
+              "specificity": "NOT_APPLICABLE",
+              "familyContext": "NOT_APPLICABLE",
+              "centrality": "SUPPORTED"
+            },
+            "counterevidence": "NOT_ESTABLISHED",
+            "reason": "두 주체가 서로를 이해하는 방향과 중심성이 직접 제시된다. 별도 시대·장소 조건은 요구하지 않는다.",
+            "quotes": [
+              {
+                "field": "OVERVIEW",
+                "quote": "두 친구는 각자 상대의 마음을 알아가고 서로의 입장을 이해한다. 그 과정이 이야기의 중심이다."
+              }
+            ]
+          }
+        ],
+        "reason": "두 주체가 서로를 이해하는 방향과 중심성이 직접 제시된다. 별도 시대·장소 조건은 요구하지 않는다."
+      }
+    },
+    {
+      "caseId": "F01",
+      "family": "FAMILY_CONTEXT",
+      "contrastSet": "FAMILY",
+      "question": "가족끼리 서로를 이해하는 과정이 중심인 이야기.",
+      "visible": {
+        "title": "가상 예시 F01",
+        "overview": "주인공과 동료는 서로의 입장을 이해해 간다. 이 관계 변화가 이야기의 중심이다."
+      },
+      "requirements": [
+        {
+          "index": 0,
+          "description": "가족끼리 서로를 이해하는 과정이 중심인 이야기.",
+          "requiredFacets": [
+            "relationship",
+            "familyContext",
+            "centrality"
+          ]
+        }
+      ],
+      "assessment": {
+        "interpretation": "CLEAR",
+        "residualMeaning": "RESOLVED",
+        "decision": "INSUFFICIENT_EVIDENCE",
+        "scope": "UNCERTAIN",
+        "groups": [
+          {
+            "index": 0,
+            "decision": "INSUFFICIENT_EVIDENCE",
+            "facets": {
+              "relationship": "SUPPORTED",
+              "temporalAndSpatialScope": "NOT_APPLICABLE",
+              "specificity": "NOT_APPLICABLE",
+              "familyContext": "UNKNOWN",
+              "centrality": "SUPPORTED"
+            },
+            "counterevidence": "NOT_ESTABLISHED",
+            "reason": "동료 사이 이해를 가족 사이 이해로 확대하지 않는다. 제공문에서 가족 관계는 확인되지 않는다.",
+            "quotes": [
+              {
+                "field": "OVERVIEW",
+                "quote": "주인공과 동료는 서로의 입장을 이해해 간다. 이 관계 변화가 이야기의 중심이다."
+              }
+            ]
+          }
+        ],
+        "reason": "동료 사이 이해를 가족 사이 이해로 확대하지 않는다. 제공문에서 가족 관계는 확인되지 않는다."
+      }
+    },
+    {
+      "caseId": "F02",
+      "family": "FAMILY_CONTEXT",
+      "contrastSet": "FAMILY",
+      "question": "가족끼리 서로를 이해하는 과정이 중심인 이야기.",
+      "visible": {
+        "title": "가상 예시 F02",
+        "overview": "주인공과 친누나는 서로의 입장을 이해해 간다. 이 가족 관계 변화가 이야기의 중심이다."
+      },
+      "requirements": [
+        {
+          "index": 0,
+          "description": "가족끼리 서로를 이해하는 과정이 중심인 이야기.",
+          "requiredFacets": [
+            "relationship",
+            "familyContext",
+            "centrality"
+          ]
+        }
+      ],
+      "assessment": {
+        "interpretation": "CLEAR",
+        "residualMeaning": "RESOLVED",
+        "decision": "SUPPORTED",
+        "scope": "COMPLETE",
+        "groups": [
+          {
+            "index": 0,
+            "decision": "SUPPORTED",
+            "facets": {
+              "relationship": "SUPPORTED",
+              "temporalAndSpatialScope": "NOT_APPLICABLE",
+              "specificity": "NOT_APPLICABLE",
+              "familyContext": "SUPPORTED",
+              "centrality": "SUPPORTED"
+            },
+            "counterevidence": "NOT_ESTABLISHED",
+            "reason": "같은 가족 구성원 사이의 상호 이해와 서사 중심성이 명시된다.",
+            "quotes": [
+              {
+                "field": "OVERVIEW",
+                "quote": "주인공과 친누나는 서로의 입장을 이해해 간다. 이 가족 관계 변화가 이야기의 중심이다."
+              }
+            ]
+          }
+        ],
+        "reason": "같은 가족 구성원 사이의 상호 이해와 서사 중심성이 명시된다."
+      }
+    },
+    {
+      "caseId": "C01",
+      "family": "CENTRALITY",
+      "contrastSet": "FAMILY_FOCUS",
+      "question": "가족끼리 서로를 이해하는 과정이 중심인 이야기.",
+      "visible": {
+        "title": "가상 예시 C01",
+        "overview": "모험 중 형제가 서로의 입장을 이해하는 장면이 나온다. 줄거리는 보물 탐험을 다룬다."
+      },
+      "requirements": [
+        {
+          "index": 0,
+          "description": "가족끼리 서로를 이해하는 과정이 중심인 이야기.",
+          "requiredFacets": [
+            "relationship",
+            "familyContext",
+            "centrality"
+          ]
+        }
+      ],
+      "assessment": {
+        "interpretation": "CLEAR",
+        "residualMeaning": "RESOLVED",
+        "decision": "INSUFFICIENT_EVIDENCE",
+        "scope": "UNCERTAIN",
+        "groups": [
+          {
+            "index": 0,
+            "decision": "INSUFFICIENT_EVIDENCE",
+            "facets": {
+              "relationship": "SUPPORTED",
+              "temporalAndSpatialScope": "NOT_APPLICABLE",
+              "specificity": "NOT_APPLICABLE",
+              "familyContext": "SUPPORTED",
+              "centrality": "UNKNOWN"
+            },
+            "counterevidence": "NOT_ESTABLISHED",
+            "reason": "형제의 이해 장면 존재만으로 그 과정의 중심성을 확정하지 않는다. 다른 줄거리만으로 명시적 모순도 확정하지 않는다.",
+            "quotes": [
+              {
+                "field": "OVERVIEW",
+                "quote": "모험 중 형제가 서로의 입장을 이해하는 장면이 나온다. 줄거리는 보물 탐험을 다룬다."
+              }
+            ]
+          }
+        ],
+        "reason": "형제의 이해 장면 존재만으로 그 과정의 중심성을 확정하지 않는다. 다른 줄거리만으로 명시적 모순도 확정하지 않는다."
+      }
+    },
+    {
+      "caseId": "C02",
+      "family": "CENTRALITY",
+      "contrastSet": "FAMILY_FOCUS",
+      "question": "가족끼리 서로를 이해하는 과정이 중심인 이야기.",
+      "visible": {
+        "title": "가상 예시 C02",
+        "overview": "형제가 서로의 입장을 이해하며 관계를 바꾸는 과정이 이야기 전체를 이끄는 중심 주제다."
+      },
+      "requirements": [
+        {
+          "index": 0,
+          "description": "가족끼리 서로를 이해하는 과정이 중심인 이야기.",
+          "requiredFacets": [
+            "relationship",
+            "familyContext",
+            "centrality"
+          ]
+        }
+      ],
+      "assessment": {
+        "interpretation": "CLEAR",
+        "residualMeaning": "RESOLVED",
+        "decision": "SUPPORTED",
+        "scope": "COMPLETE",
+        "groups": [
+          {
+            "index": 0,
+            "decision": "SUPPORTED",
+            "facets": {
+              "relationship": "SUPPORTED",
+              "temporalAndSpatialScope": "NOT_APPLICABLE",
+              "specificity": "NOT_APPLICABLE",
+              "familyContext": "SUPPORTED",
+              "centrality": "SUPPORTED"
+            },
+            "counterevidence": "NOT_ESTABLISHED",
+            "reason": "가족 상호 이해가 등장하는 데 그치지 않고 이야기 중심임을 직접 밝힌다.",
+            "quotes": [
+              {
+                "field": "OVERVIEW",
+                "quote": "형제가 서로의 입장을 이해하며 관계를 바꾸는 과정이 이야기 전체를 이끄는 중심 주제다."
+              }
+            ]
+          }
+        ],
+        "reason": "가족 상호 이해가 등장하는 데 그치지 않고 이야기 중심임을 직접 밝힌다."
+      }
+    },
+    {
+      "caseId": "U01",
+      "family": "AMBIGUITY_VS_MISSING",
+      "contrastSet": "INTERPRETATION",
+      "question": "가족이 나오는 작품 중 서로 이해하는 이야기가 좋아.",
+      "visible": {
+        "title": "가상 예시 U01",
+        "overview": "주인공의 가족이 등장하며, 주인공과 동료는 서로를 이해한다."
+      },
+      "requirements": [
+        {
+          "index": 0,
+          "description": "가족이 나오는 작품 중 서로 이해하는 이야기가 좋아.",
+          "requiredFacets": [
+            "relationship",
+            "familyContext"
+          ]
+        }
+      ],
+      "assessment": {
+        "interpretation": "AMBIGUOUS",
+        "residualMeaning": "UNRESOLVED",
+        "decision": "UNKNOWN",
+        "scope": "UNCERTAIN",
+        "groups": [
+          {
+            "index": 0,
+            "decision": "UNKNOWN",
+            "facets": {
+              "relationship": "SUPPORTED",
+              "temporalAndSpatialScope": "NOT_APPLICABLE",
+              "specificity": "NOT_APPLICABLE",
+              "familyContext": "UNKNOWN",
+              "centrality": "NOT_APPLICABLE"
+            },
+            "counterevidence": "NOT_ESTABLISHED",
+            "reason": "가족끼리 이해해야 하는지, 가족이 등장하고 일반 관계에서 이해하면 되는지 요청 해석이 모호하다.",
+            "quotes": [
+              {
+                "field": "OVERVIEW",
+                "quote": "주인공의 가족이 등장하며, 주인공과 동료는 서로를 이해한다."
+              }
+            ]
+          }
+        ],
+        "reason": "가족끼리 이해해야 하는지, 가족이 등장하고 일반 관계에서 이해하면 되는지 요청 해석이 모호하다."
+      }
+    },
+    {
+      "caseId": "U02",
+      "family": "AMBIGUITY_VS_MISSING",
+      "contrastSet": "INTERPRETATION",
+      "question": "친자매 두 사람이 서로를 이해하는 이야기.",
+      "visible": {
+        "title": "가상 예시 U02",
+        "overview": "주인공의 가족이 등장하며, 주인공과 동료는 서로를 이해한다."
+      },
+      "requirements": [
+        {
+          "index": 0,
+          "description": "친자매 두 사람이 서로를 이해하는 이야기.",
+          "requiredFacets": [
+            "relationship",
+            "familyContext"
+          ]
+        }
+      ],
+      "assessment": {
+        "interpretation": "CLEAR",
+        "residualMeaning": "RESOLVED",
+        "decision": "INSUFFICIENT_EVIDENCE",
+        "scope": "UNCERTAIN",
+        "groups": [
+          {
+            "index": 0,
+            "decision": "INSUFFICIENT_EVIDENCE",
+            "facets": {
+              "relationship": "UNKNOWN",
+              "temporalAndSpatialScope": "NOT_APPLICABLE",
+              "specificity": "NOT_APPLICABLE",
+              "familyContext": "UNKNOWN",
+              "centrality": "NOT_APPLICABLE"
+            },
+            "counterevidence": "NOT_ESTABLISHED",
+            "reason": "친자매의 상호 이해라는 요청은 명확하다. 가족 등장과 동료 이해만으로 그 요청이 입증되지 않는다.",
+            "quotes": [
+              {
+                "field": "OVERVIEW",
+                "quote": "주인공의 가족이 등장하며, 주인공과 동료는 서로를 이해한다."
+              }
+            ]
+          }
+        ],
+        "reason": "친자매의 상호 이해라는 요청은 명확하다. 가족 등장과 동료 이해만으로 그 요청이 입증되지 않는다."
+      }
+    },
+    {
+      "caseId": "W01",
+      "family": "WHOLE_QUESTION_RESIDUAL",
+      "contrastSet": "RESIDUAL",
+      "question": "처음에는 사이가 멀어진 친자매가 서로를 이해해 가는 과정이 중심인 이야기.",
+      "visible": {
+        "title": "가상 예시 W01",
+        "overview": "친자매 두 사람이 서로를 이해해 가는 과정이 이야기의 중심이다."
+      },
+      "requirements": [
+        {
+          "index": 0,
+          "description": "자매 관계",
+          "requiredFacets": [
+            "familyContext"
+          ]
+        },
+        {
+          "index": 1,
+          "description": "상호 이해의 중심성",
+          "requiredFacets": [
+            "relationship",
+            "centrality"
+          ]
+        }
+      ],
+      "assessment": {
+        "interpretation": "CLEAR",
+        "residualMeaning": "UNRESOLVED",
+        "decision": "INSUFFICIENT_EVIDENCE",
+        "scope": "UNCERTAIN",
+        "groups": [
+          {
+            "index": 0,
+            "decision": "SUPPORTED",
+            "facets": {
+              "relationship": "NOT_APPLICABLE",
+              "temporalAndSpatialScope": "NOT_APPLICABLE",
+              "specificity": "NOT_APPLICABLE",
+              "familyContext": "SUPPORTED",
+              "centrality": "NOT_APPLICABLE"
+            },
+            "counterevidence": "NOT_ESTABLISHED",
+            "reason": "가족 관계 또는 상호 이해의 중심성은 직접 서술된다.",
+            "quotes": [
+              {
+                "field": "OVERVIEW",
+                "quote": "친자매 두 사람이 서로를 이해해 가는 과정이 이야기의 중심이다."
+              }
+            ]
+          },
+          {
+            "index": 1,
+            "decision": "SUPPORTED",
+            "facets": {
+              "relationship": "SUPPORTED",
+              "temporalAndSpatialScope": "NOT_APPLICABLE",
+              "specificity": "NOT_APPLICABLE",
+              "familyContext": "NOT_APPLICABLE",
+              "centrality": "SUPPORTED"
+            },
+            "counterevidence": "NOT_ESTABLISHED",
+            "reason": "가족 관계 또는 상호 이해의 중심성은 직접 서술된다.",
+            "quotes": [
+              {
+                "field": "OVERVIEW",
+                "quote": "친자매 두 사람이 서로를 이해해 가는 과정이 이야기의 중심이다."
+              }
+            ]
+          }
+        ],
+        "reason": "추출된 두 그룹은 지지되지만 원래 사이가 멀어져 있었다는 질문 전체의 시작 상태가 미입증이다."
+      }
+    }
+  ]
+}
