@@ -19,34 +19,51 @@ public class CatalogRecommendations {
     private final CatalogSnapshotRepository contents;
     private final CatalogToolService tools;
     private final ChatInteractionReader interactions;
-    private static final String NO_MATCH = "현재 검색한 카탈로그 후보에서 조건에 맞는 작품을 찾지 못했어요. 원하는 제목이나 장르, 영화/시리즈 여부를 조금 더 구체적으로 알려 주세요.";
+    private static final String NO_MATCH = "현재 검색한 카탈로그 후보에서 추천할 작품을 찾지 못했어요. "
+            + "원하는 장르나 영화·시리즈 범위를 바꿔서 다시 찾아볼까요? 조건은 자동으로 변경하지 않아요.";
 
     @Transactional(propagation = Propagation.NOT_SUPPORTED)
     public ChatResponse explainRecommendations(List<Long> ids, String originalRequest, String question, TurnBudget budget) {
+        return explainRecommendations(ids, originalRequest, question, budget, RecommendationCriteria.NONE);
+    }
+
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
+    public ChatResponse explainRecommendations(List<Long> ids, String originalRequest, String question, TurnBudget budget, RecommendationCriteria originalCriteria) {
         if (ids == null || ids.isEmpty() || ids.size() > 5 || new HashSet<>(ids).size() != ids.size()
                 || ids.stream().anyMatch(id -> id == null || id <= 0)) throw ChatException.invalidResponse();
+        ChatDiagnostics.phase(ChatDiagnostics.Stage.RETRIEVAL);
         var works = new ArrayList<CatalogCandidate>();
         for (long id : ids) {
             budget.remainingTime();
-            var work = retriever.detail(id).orElse(null);
+            var work = rationaleWork(id, originalCriteria).orElse(null);
             if (work == null) return new ChatResponse("앞서 안내한 작품 중 현재 카탈로그에서 찾을 수 없는 작품이 있어요. 새 추천을 받아 주세요.",
                     budget.usage(), false);
             works.add(work);
         }
         var informative = works.stream().filter(w -> !w.genres().isBlank() || !w.overview().isBlank()).toList();
+        ChatDiagnostics.phase(ChatDiagnostics.Stage.SELECTION);
         Map<Long, CatalogRationale> explanations = informative.isEmpty() ? Map.of()
                 : client.justifyMany(originalRequest, question, informative, budget);
+        ChatDiagnostics.phase(ChatDiagnostics.Stage.GROUNDING);
         var expected = informative.stream().map(CatalogCandidate::id).collect(Collectors.toSet());
         if (explanations == null || !explanations.keySet().equals(expected)) throw ChatException.invalidResponse();
         for (var work : works) {
             budget.remainingTime();
-            if (!retriever.detail(work.id()).filter(work::equals).isPresent()) throw ChatException.invalidResponse();
+            if (!rationaleWork(work.id(), originalCriteria).filter(work::equals).isPresent()) throw ChatException.invalidResponse();
             if (explanations.containsKey(work.id())) {
                 var rationale = explanations.get(work.id());
                 if (rationale == null) throw ChatException.invalidResponse();
                 rationale.validate(work);
             }
         }
+        if(budget.presentation()!=ResponsePresentation.DEFAULT) {
+            var out=new StringBuilder(budget.presentation().focus()==ResponsePresentation.Focus.PLOT
+                    ?"앞서 추천한 작품의 카탈로그 줄거리를 안내할게요.":"검증된 카탈로그 근거로 추천 이유를 설명할게요.");
+            for(var work:works)out.append("\n\n").append(work.title()).append(" (ID: ").append(work.id()).append(")\n")
+                .append(presentedRationale(work,explanations.get(work.id()),budget.presentation()));
+            return new ChatResponse(out.toString(),budget.usage(),true,ids);
+        }
+        ChatDiagnostics.phase(ChatDiagnostics.Stage.RENDER);
         var text = new StringBuilder("앞서 추천한 작품들의 이유를 각각 설명할게요. 당시 요청과 현재 카탈로그 정보를 바탕으로 했어요.");
         for (int i = 0; i < works.size(); i++) {
             var work = works.get(i);
@@ -65,20 +82,31 @@ public class CatalogRecommendations {
 
     @Transactional(propagation = Propagation.NOT_SUPPORTED)
     public ChatResponse explainRecommendation(long contentId, String originalRequest, String question, TurnBudget budget) {
+        return explainRecommendation(contentId, originalRequest, question, budget, RecommendationCriteria.NONE);
+    }
+
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
+    public ChatResponse explainRecommendation(long contentId, String originalRequest, String question, TurnBudget budget, RecommendationCriteria originalCriteria) {
         budget.remainingTime();
-        var work = retriever.detail(contentId).orElse(null);
+        var work = rationaleWork(contentId, originalCriteria).orElse(null);
         if (work == null) return new ChatResponse("앞서 안내한 작품을 현재 카탈로그에서 찾지 못했어요. 다른 작품을 골라 주세요.",
                 budget.usage(), false);
         if (work.genres().isBlank() && work.overview().isBlank())
-            return new ChatResponse(work.title() + " (ID: " + work.id() + ")\n추천 근거를 설명할 장르·줄거리 정보가 부족해요.",
+            return new ChatResponse(work.title() + " (ID: " + work.id() + ")\n"
+                    +(budget.presentation().focus()==ResponsePresentation.Focus.PLOT?presentedRationale(work,null,budget.presentation()):"추천 근거를 설명할 장르·줄거리 정보가 부족해요."),
                     budget.usage(), true, List.of(work.id()));
+        ChatDiagnostics.phase(ChatDiagnostics.Stage.SELECTION);
         var rationale = client.justify(originalRequest, question, work, budget);
+        ChatDiagnostics.phase(ChatDiagnostics.Stage.GROUNDING);
         if (rationale == null) throw ChatException.invalidResponse();
         // Recheck public data after the network call; removed/changed works must not ground stale evidence.
-        var current = retriever.detail(contentId).orElseThrow(ChatException::invalidResponse);
+        var current = rationaleWork(contentId, originalCriteria).orElseThrow(ChatException::invalidResponse);
         if (!current.equals(work)) throw ChatException.invalidResponse();
         rationale.validate(current);
+        if(budget.presentation()!=ResponsePresentation.DEFAULT)return new ChatResponse(current.title()+" (ID: "+current.id()+")\n"
+                +presentedRationale(current,rationale,budget.presentation()),budget.usage(),true,List.of(current.id()));
         budget.remainingTime();
+        ChatDiagnostics.phase(ChatDiagnostics.Stage.RENDER);
         var text = new StringBuilder("앞서 안내한 ").append(current.title()).append(" (ID: ").append(current.id())
                 .append(")에 대해, 당시 요청과 현재 카탈로그 정보를 바탕으로 설명할게요.");
         if (rationale.evidence().isEmpty()) text.append("\n\n요청 조건에 잘 맞는다고 설명할 카탈로그 근거가 부족해요.");
@@ -107,27 +135,33 @@ public class CatalogRecommendations {
         var resolvedCriteria = retriever.withReviewedAliasExclusions(requestedCriteria);
         final var criteria = resolvedCriteria == null ? requestedCriteria : resolvedCriteria;
         var taste = personalized ? interactions.taste(userId) : null;
-        var retrieved = (taste == null ? criteria.active() ? retriever.retrieve(context, criteria) : retriever.retrieve(context)
-                : criteria.active() ? retriever.retrievePersonalized(userId, context, taste, criteria) : retriever.retrievePersonalized(userId, context, taste))
+        var retrieved = (taste == null ? criteria.active() || criteria.planned() ? retriever.retrieve(context, criteria) : retriever.retrieve(context)
+                : criteria.active() || criteria.planned() ? retriever.retrievePersonalized(userId, context, taste, criteria) : retriever.retrievePersonalized(userId, context, taste))
                 .stream().filter(criteria::matches).toList();
         var enforced = criteria.shortestKnown(retrieved);
         var candidates = retrieved.stream().filter(enforced::matches).toList();
         String noMatch = criteria.active() ? criteria.noMatch() : taste == null ? NO_MATCH
                 : "이미 반응한 작품을 제외한 카탈로그에서 조건에 맞는 새 추천을 찾지 못했어요. 장르나 영화/시리즈 조건을 바꿔 주세요.";
-        if (candidates.isEmpty()) return new ChatResponse(noMatch, new ChatResponse.Usage(0, 0, 0), false);
+        if (candidates.isEmpty()) { ChatDiagnostics.reason(ChatDiagnostics.Reason.NO_CANDIDATES); return recovery(noMatch, new ChatResponse.Usage(0, 0, 0), context, criteria); }
         // Local personalization keeps private taste data off the provider and prevents tool bypasses of ranking/exclusions.
-        var session = taste == null ? tools.session(userId, candidates, enforced) : null;
+        var presentation=budget.presentation();
+        var session = taste == null ? (presentation==ResponsePresentation.DEFAULT?tools.session(userId,candidates,enforced):tools.session(userId,candidates,enforced,presentation)) : null;
         budget.remainingTime();
+        ChatDiagnostics.phase(ChatDiagnostics.Stage.SELECTION);
         var selection = taste == null ? client.recommendWithTools(context, session, budget)
-                : new CatalogSelection(candidates.stream().limit(3).map(CatalogCandidate::id).toList(), new ChatResponse.Usage(0, 0, 0));
+                : new CatalogSelection(candidates.stream().limit(presentation.count()).map(CatalogCandidate::id).toList(), new ChatResponse.Usage(0, 0, 0));
+        ChatDiagnostics.phase(ChatDiagnostics.Stage.GROUNDING);
         var ids = selection.contentIds();
         var allowed = (session == null ? candidates : session.candidates()).stream().map(CatalogCandidate::id).collect(Collectors.toSet());
-        if (ids == null || ids.size() > 3 || new HashSet<>(ids).size() != ids.size()
+        if (ids == null || ids.size() > presentation.count() || new HashSet<>(ids).size() != ids.size()
                 || ids.stream().anyMatch(id -> id == null || !allowed.contains(id))) throw ChatException.invalidResponse();
-        if (ids.isEmpty()) return new ChatResponse(noMatch, selection.usage(), false);
+        ChatDiagnostics.selected(ids.size());
+        if (ids.isEmpty()) { ChatDiagnostics.reason(ChatDiagnostics.Reason.NO_SELECTION); return recovery("카탈로그 후보는 찾았지만 현재 근거로 요청에 맞는 추천을 확정하지 못했어요.\n"
+                + criteria.recoveryConditions()
+                + "\n" + criteria.recoveryQuestion() + " 필수 조건은 자동으로 완화하지 않아요.", selection.usage(), context, criteria); }
         // Constructor snapshots read current DB values even when OSIV already manages the candidate entity.
         // Never render a deleted/outdated candidate or trust model-written titles.
-        var verified = contents.findByIdIn(ids).stream().map(CatalogCandidate::from)
+        var verified = contents.findByIdIn(ids).stream().map(content -> CatalogExcerpt.project(content, enforced))
                 .collect(Collectors.toMap(CatalogCandidate::id, Function.identity()));
         if (!verified.keySet().containsAll(ids)) throw ChatException.invalidResponse();
         if (verified.values().stream().anyMatch(work -> !enforced.matches(work))) throw ChatException.invalidResponse();
@@ -149,18 +183,30 @@ public class CatalogRecommendations {
         var reactions = showReactions
                 ? interactions.read(userId, new LinkedHashSet<>(ids)) : null;
         if (showReactions && (reactions == null || !reactions.keySet().containsAll(ids))) throw ChatException.invalidResponse();
+        ChatDiagnostics.phase(ChatDiagnostics.Stage.RENDER);
         var text = new StringBuilder("현재 카탈로그에서 찾은 추천 작품이에요.");
-        if (criteria.active()) text.append("\n").append(criteria.summary());
-        if (taste != null) text.append("\n").append(taste.summary());
+        if (criteria.active() && !presentation.brief()) text.append("\n").append(criteria.summary());
+        if (taste != null && !presentation.brief()) text.append("\n").append(taste.summary());
         for (Long id : ids) {
             var c = verified.get(id);
-            text.append("\n\n").append(c.title()).append(" (ID: ").append(c.id()).append(")")
-                    .append("\n").append(c.type().equalsIgnoreCase("MOVIE") ? "영화" : "시리즈");
+            text.append("\n\n").append(c.title()).append(" (ID: ").append(c.id()).append(")");
+            if(!presentation.brief()&&presentation.focus()!=ResponsePresentation.Focus.PLOT) {
+            text.append("\n").append(c.type().equalsIgnoreCase("MOVIE") ? "영화" : "시리즈");
             if (!c.releaseDate().isEmpty()) text.append(" · ").append(c.releaseDate());
             if (!c.genres().isBlank()) text.append(" · ").append(c.genres());
             if (c.type().equalsIgnoreCase("MOVIE") && c.runtimeMinutes() != null) text.append("\n러닝타임: ").append(c.runtimeMinutes()).append("분");
             if (c.type().equalsIgnoreCase("TV") && c.episodeRuntimeMinutes() != null) text.append("\n회당 러닝타임(대표값): ").append(c.episodeRuntimeMinutes()).append("분 · 회차별 차이가 있을 수 있어요.");
+            }
             if (reactions != null) text.append("\n").append(ReactionSummary.render(reactions.get(id)));
+            if(presentation!=ResponsePresentation.DEFAULT) {
+                if(presentation.focus()==ResponsePresentation.Focus.PLOT) text.append("\n줄거리: ").append(presentation.plot(c.overview()));
+                else {
+                    if(taste!=null)text.append("\n").append(taste.reason(c.genres()));
+                    else if(!showReactions&&!session.privateDataRead())text.append("\n").append(presentation.reason(c,selection.reasons().get(id)));
+                    if(presentation.focus()==ResponsePresentation.Focus.FULL&&!presentation.brief()&&!presentation.spoilerFree())
+                        text.append("\n줄거리: ").append(presentation.plot(c.overview()));
+                }
+            } else {
             if (taste != null) text.append("\n").append(taste.reason(c.genres()));
             else {
                 var reason = selection.reasons().get(id);
@@ -172,12 +218,33 @@ public class CatalogRecommendations {
                 }
             }
             if (!c.overview().isBlank()) text.append("\n카탈로그 줄거리: ").append(c.overview());
+            }
         }
+        if (presentation != ResponsePresentation.DEFAULT && ids.size() < presentation.count())
+            text.append("\n\n이번에 확인한 추천은 ").append(ids.size()).append("편이에요. 편수를 채우기 위해 조건을 자동으로 완화하지 않았어요.");
         var provenance = new com.example.recommend.chat.domain.RecommendationProvenance(context.get(context.size() - 1).text(),
                 taste == null ? null : taste.weights().values().stream().anyMatch(w -> w > 0),
                 ids.stream().map(id -> taste == null
                         ? new com.example.recommend.chat.domain.RecommendationProvenance.Basis(id, null, List.of())
-                        : taste.basis(id, verified.get(id).genres())).toList());
+                        : taste.basis(id, verified.get(id).genres())).toList(), criteria.planned() ? criteria.constraints() : null);
         return new ChatResponse(text.toString(), selection.usage(), true, ids, provenance);
+    }
+
+    private static String presentedRationale(CatalogCandidate work,CatalogRationale reason,ResponsePresentation presentation) {
+        if(presentation.focus()==ResponsePresentation.Focus.PLOT)return "카탈로그 줄거리: "+presentation.plot(work.overview());
+        return reason==null?"설명할 근거가 부족해요.":presentation.reason(work,reason);
+    }
+
+    private Optional<CatalogCandidate> rationaleWork(long id, RecommendationCriteria criteria) {
+        return CatalogExcerpt.enabled(criteria) ? retriever.detail(id, criteria) : retriever.detail(id);
+    }
+
+    private static ChatResponse recovery(String message, ChatResponse.Usage usage, List<AiMessage> context,
+            RecommendationCriteria criteria) {
+        // A valid request still updates its condition state when retrieval/selection returns no work.
+        // Exceptions and unvalidated/legacy plans never acquire a checkpoint here.
+        var state = criteria.planned() ? com.example.recommend.chat.domain.RecommendationProvenance.conditionState(
+                context.get(context.size() - 1).text(), criteria.constraints()) : null;
+        return new ChatResponse(message, usage, false, List.of(), state);
     }
 }

@@ -198,6 +198,44 @@ public final class ChatQualityProviderDriver {
             need(child("--claim","crash-"+stage,stage+"-replay")==73,"POLICY_TEST");
         }
         QualityProviderSession.write(work.resolve("policy-result.json"),Map.of("missingApprovalKeyReads",0,"crossProcessDuplicatesRejected",2,"crashStages",5,"crashReplaysRejected",5,"sourceDriftRejectedBeforeLock",true,"dryPlanCannotAuthorizeProvider",true));
+        connectionPolicyChecks();
+    }
+    static void connectionPolicyChecks()throws Exception {
+        String pin="a".repeat(64);
+        var receipt=JSON.valueToTree(Map.ofEntries(Map.entry("protocol","CHAT_QUALITY_CONNECTION_V1"),Map.entry("origin","PROVIDER"),
+            Map.entry("status","PASS_CONNECTION_PROBE"),Map.entry("planSha256",pin),Map.entry("model","gpt-6-luna"),Map.entry("serviceTier","default"),
+            Map.entry("countAttempts",1),Map.entry("generationAttempts",1),Map.entry("countedInput",8),
+            Map.entry("usage",Map.of("input_tokens",8,"output_tokens",1,"total_tokens",9)),Map.entry("text","OK"),
+            Map.entry("reservationUsd","0.00035200"),Map.entry("countBilling","UNKNOWN"),Map.entry("actualBilling","UNKNOWN"),Map.entry("finishedAtMillis",1400)));
+        QualityProviderSession.connection(receipt,pin,1500);int rejected=0;
+        for(String field:List.of("origin","status","model","serviceTier","planSha256","countAttempts","generationAttempts","countedInput","text","reservationUsd","countBilling","finishedAtMillis")){
+            var changed=receipt.deepCopy();((com.fasterxml.jackson.databind.node.ObjectNode)changed).put(field,"INVALID");
+            try{QualityProviderSession.connection(changed,pin,1500);throw new AssertionError();}
+            catch(QualityProviderSession.Stop e){need(e.code.equals("CONNECTIVITY_REQUIRED"),"POLICY_TEST");rejected++;}
+        }
+        if(root.equals(QualityProviderSession.WORKING)){
+            var plan=(com.fasterxml.jackson.databind.node.ObjectNode)binding.deepCopy();plan.put("kind","EXECUTION_PLAN");plan.put("offlineVerified",true);
+            plan.put("pricingCheckedAtMillis",1000);plan.put("connectivityReservationUsd","0.00035200");
+            Path classes=Path.of(QualityProviderSession.class.getProtectionDomain().getCodeSource().getLocation().toURI());var pins=new TreeMap<String,String>();
+            try(var files=Files.walk(classes)){for(Path p:files.filter(Files::isRegularFile).toList())pins.put(classes.relativize(p).toString().replace('\\','/'),QualityProviderSession.sha(Files.readAllBytes(p)));}
+            plan.set("adapterClasses",JSON.valueToTree(pins));byte[] raw=QualityProviderSession.encode(plan);String planPin=QualityProviderSession.sha(raw);
+            ((com.fasterxml.jackson.databind.node.ObjectNode)receipt).put("planSha256",planPin);String receiptPin=QualityProviderSession.digest(receipt);
+            var clearance=Map.of("planSha256",planPin,"accountAccess","VERIFIED","countBilling","UNKNOWN","pricing","VERIFIED","checkedAtMillis",1000);
+            String clearancePin=QualityProviderSession.digest(clearance);
+            for(int mode=0;mode<3;mode++){
+                Path directory=work.resolve("synthetic-connection-authorization-"+mode);Files.createDirectory(directory);
+                QualityProviderSession.write(directory.resolve("execution-plan.json"),plan);QualityProviderSession.write(directory.resolve("clearance.json"),clearance);
+                QualityProviderSession.write(directory.resolve("connectivity-report.json"),receipt);
+                var approval=new LinkedHashMap<String,Object>();approval.put("decision","APPROVE_SINGLE_RUN");approval.put("planSha256",planPin);
+                approval.put("clearanceSha256",clearancePin);approval.put("issuedAtMillis",1400);approval.put("expiresAtMillis",2000);
+                approval.put("countBillingRiskAccepted",mode!=1);approval.put("connectivityReportSha256",mode==2?"0".repeat(64):receiptPin);
+                QualityProviderSession.write(directory.resolve("approval.json"),approval);
+                try{QualityProviderSession.Grant.load(root,directory,planPin,clearancePin,QualityProviderSession.digest(approval),1500);need(mode==0,"POLICY_TEST");}
+                catch(QualityProviderSession.Stop e){need(mode!=0&&Set.of("AUTHORIZATION_REQUIRED","SOURCE_OR_PAYLOAD_DRIFT").contains(e.code),"POLICY_TEST");}
+            }
+        }
+        QualityProviderSession.write(work.resolve("connection-policy-result.json"),Map.of("syntheticParserFixtureOnly",true,"keyReads",0,
+            "validReceipt",true,"rejectedReceiptMutations",rejected,"unknownGrantValidated",root.equals(QualityProviderSession.WORKING)));
     }
     public static void main(String[] args)throws Exception {
         root=Path.of(".").toAbsolutePath().normalize();

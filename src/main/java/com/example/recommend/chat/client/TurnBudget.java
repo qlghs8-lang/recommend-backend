@@ -7,6 +7,9 @@ import java.time.Duration;
 
 /** One synchronous turn, including classification, retrieval and every provider/tool round. */
 public final class TurnBudget {
+    private ResponsePresentation presentation = ResponsePresentation.DEFAULT;
+    public ResponsePresentation presentation() { return presentation; }
+    public void presentation(ResponsePresentation value) { presentation = value == null ? ResponsePresentation.DEFAULT : value; }
     private final long deadline;
     private final int maxOutput;
     private long input, output;
@@ -19,6 +22,8 @@ public final class TurnBudget {
     }
 
     public Duration remainingTime() {
+        com.example.recommend.chat.service.ChatTurnControl.checkCurrent();
+        if (Thread.currentThread().isInterrupted()) throw new java.util.concurrent.CancellationException();
         long remaining = deadline - System.nanoTime();
         if (remaining <= 0) throw ChatException.timeout();
         return Duration.ofNanos(remaining);
@@ -54,6 +59,9 @@ public final class TurnBudget {
     }
     public void claimTmdbSearch(){
         remainingTime();if(tmdbRequests.size()>=3||!tmdbRequests.add("SEARCH:PUBLIC"))throw ChatException.invalidResponse();
+    }
+    public void claimTmdbTrending(){
+        remainingTime();if(tmdbRequests.size()>=3||!tmdbRequests.add("TRENDING:PUBLIC"))throw ChatException.invalidResponse();
     }
 
     public void consume(ChatResponse.Usage usage) {

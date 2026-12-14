@@ -19,10 +19,11 @@ public record ChatResponse(String message, Usage usage, boolean catalogGrounded,
         if (contentIds.size() > 5 || contentIds.stream().anyMatch(id -> id <= 0)
                 || new java.util.HashSet<>(contentIds).size() != contentIds.size())
             throw new IllegalArgumentException("Invalid public catalog references");
-        if (provenance != null && !provenance.ids().equals(contentIds))
+        if (provenance != null && !provenance.permitsPublicReferences(contentIds))
             throw new IllegalArgumentException("Invalid recommendation provenance references");
         externalReferences=com.example.recommend.chat.domain.ExternalWorkReference.checked(externalReferences);
-        if(!externalReferences.isEmpty()&&(!contentIds.isEmpty()||provenance!=null||catalogGrounded))throw new IllegalArgumentException("Mixed public reference kinds");
+        if(!externalReferences.isEmpty()&&(!contentIds.isEmpty()||catalogGrounded
+                ||provenance!=null&&!provenance.conditionOnly()))throw new IllegalArgumentException("Mixed public reference kinds");
     }
     public record Usage(long inputTokens, long outputTokens, long totalTokens) { }
 }

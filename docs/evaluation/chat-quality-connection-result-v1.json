@@ -1,0 +1,230 @@
+{
+  "actualBilling": "UNKNOWN",
+  "actualCountAttempts": 7,
+  "actualGenerationAttempts": 7,
+  "actualReady": "target/chat-quality-provider-adapter-20261211/ready-64fa56366eb0478ea3938e004ac1d3d7",
+  "actualReadyFiles": {
+    "approval-template.json": "91185be599c7ffb1af602965af533a744e20ce77e1af7b2b9e59215f515ccb07",
+    "approval.json": "55687809a1b0620474520f03f7cc4ab85b8674098281bf61330aed0f91e49529",
+    "binding.json": "2675f2c582dab08f2886341af737fb978c5e80fb4f198748d89ec0f1f0ac1af2",
+    "clearance-template.json": "b08fb0e33fd16546c29f53755d566dbca3e6bcf113143a8ee7abc6ec57a0ed24",
+    "clearance.json": "ff699b6aee0976c39eb2101010ef179358aa2e2270d80d158b9999146f21450f",
+    "connection-journal/000001.json": "01e41fba56e00bc2f8c3ec4dea1d5da338482537327aa5398a11b645ca671343",
+    "connection-journal/000002.json": "d86eb27ab7b17f3ca3c61267aab60208f20985f6e355a7479de4f3e6856c6ab1",
+    "connection-journal/000003.json": "8809a1ebdd4c2b06c3ab1ea4aa338b17f55381867ba595c4c16fc828f99478f0",
+    "connection-journal/000004.json": "d5e1d949304304af351ec131fe4aa5ee9db0c82a603488406cc14e54981e1a5a",
+    "connection-journal/000005.json": "7ea348bf7144cfeb9a798cbf973235c8efa0607f13e4af9d0ec2794fe7fd454f",
+    "connection-journal/000006.json": "7bad717aea7e01d40ccdbf8a5a23377ca62ec1985fc8c129c65ffe21eb2b1e13",
+    "connection-process-review.json": "315627e9f2f6884b329a943fb409ddbd605f72648a2a3c923a728c1513046fce",
+    "connectivity-report.json": "fcc814023f53d5780d7347f1aa3fc685de060ffe3a2e2278c6c3233df49f865f",
+    "execution-plan.json": "2675f2c582dab08f2886341af737fb978c5e80fb4f198748d89ec0f1f0ac1af2",
+    "fixture.json": "c4c75b51d11350498f67fdb348682af5b42b178e75f395d4d01da8478a0dfc32",
+    "preparation.json": "12c68eb61188e2d96f3d9355cbc366231f51569692063258a1f8c9146af6f9d7",
+    "provider-journal/000001.json": "50b7f3cf4e2167f336fc3328995ca392536ce6e972f54145b61c7514abed5db0",
+    "provider-journal/000002.json": "8bbbf4fc9a1cb4c7302e0b0693615785b53f9f4367a2d45ef588641b92ffd22a",
+    "provider-journal/000003.json": "1b0f7ea43b38660588a7e79c74622853c232f66fdf091db05d2f3851fdb3102a",
+    "provider-journal/000004.json": "bf1ae4c7dd047d3bac6e994031b3f9e93373104e6aa6ef51159542a5b1f82204",
+    "provider-journal/000005.json": "b0f7b72355745d8f8e2f194d901cfebf1b828d565209bed38ce4d95aa441cbb7",
+    "provider-journal/000006.json": "6761cee990a21019faa6776206e72f6d3e4449ff2757e5adab8eaa694b2b3eca",
+    "provider-journal/000007.json": "5e502e8ef98989ae3a06b0c9a25e6a8100b541f935136a667bce099379eb7fc4",
+    "provider-journal/000008.json": "b594c3be6bb74972275229bd9fd4b8a2070dba507556e29dfdd8aeaecf76ffeb",
+    "provider-journal/000009.json": "19d4e21180d4b132831f3c6d47fc73d511103f718f9b34901f34342970b3abec",
+    "provider-journal/000010.json": "7e5f9440e25d0db275db02a4bb62d67636596c3e05a6e8e286ebc6bc165d6824",
+    "provider-journal/000011.json": "01b9b09997c1790494f7deea3d76cdf00f221d49c8ec9df6bb20af42132f3b3a",
+    "provider-journal/000012.json": "5cb14fd2960822e29411d91bb42d24f317db908019267a913f4a5732bd20847c",
+    "provider-journal/000013.json": "683435be1f0044423c9627d2a368c7a3166d672c06368daf6b70dc8ae1a71cf3",
+    "provider-journal/000014.json": "ba5a4f7b3200302ecc1cb8c95294e35ee53bb28a44c53a69eb411cdacc0fe303",
+    "provider-journal/000015.json": "72c2b8a1118fdc339272f572d3b55c2820c0191df6bc0d1fd7bc8d2bf05cf78a",
+    "provider-journal/000016.json": "ad0d1a4c18acd470af577014f8419dfc94b44e9ccc13ab057d827e3406b2de88",
+    "provider-journal/000017.json": "bfe5486d4f9f40a4fb309080129407bff7cf6606a1cb475a569052ace9168b13",
+    "provider-journal/000018.json": "0eaf60608148155b65c719178e76906c223f116b13b679f1b8120779e0b1cfa0",
+    "provider-journal/000019.json": "3baeb4f9607ff7763862c671a30a387862000d516b9b51c101ad3511f5ca2ff5",
+    "provider-journal/000020.json": "4a2f0ab23b04edbf6af4b295726be35e44ae47c2ab53d97d0e853a18ae915ff1",
+    "provider-journal/000021.json": "9a3360e57c18808960d87ea4903a3eb7719d5427fca34db85d76192265953b25",
+    "provider-journal/000022.json": "ca5cf053eb2dc208ce1d884e6b2d8d72392cb35beadb58d27c3ba6ba704e8f23",
+    "provider-journal/000023.json": "4f45628ed64a1f47cb4c7f8d7a97490d14387e1a2832c0e0062a46bf5ca93807",
+    "provider-journal/000024.json": "0635bed6bbc5d1eb4fd2a49c80694db3256d170b8c10fbe99fee2995a6cdd098",
+    "provider-journal/000025.json": "84a892e1c5098a11be9f03149263bf339d9d1ab01c5ad6cc5a5a1ba517a032a5",
+    "provider-journal/000026.json": "fc8a0f8dde194d6561e636343bdf8ad78ba627285b675fbc823cf1df1482011f",
+    "provider-journal/000027.json": "3437e78816dfe803272db032c50088f2e6b8e04d658b24f4f01bed5d76870981",
+    "provider-journal/000028.json": "9614ae05bf4e9f9366f3f83fde58757e41196191c50286ba96e3f7736e14fe3f",
+    "provider-journal/000029.json": "ade29ca4059ed653d265ff0bd8e414c023437e2666013f6019a1e6b3ce22ea39",
+    "provider-journal/000030.json": "a5f0c36216314f080578f9a406db04978567c4a5d7da3b5e53ab472e07e60197",
+    "provider-journal/000031.json": "9565d7f6eae75740e4bc65fd4fcaafef915522071d22b061c06a5fc7ba41c2fb",
+    "provider-journal/000032.json": "06fd47828b4c5f325e176223fabdcb0a7ab7d6c60e82eef451a52288c8439319",
+    "provider-journal/000033.json": "34e6c967730de1168926b8495d09e8d0eeaae24919d4a5451fa773629eeec3cc",
+    "provider-journal/000034.json": "90340a56316144d8587cd3aebd164f3a14106ac20637268aed33490451dc9bdc",
+    "provider-journal/000035.json": "2576c5a49cd6de4b7bf7d0297b2a26cec2d3f9c2b0846eed2adf7723dc9f0c38",
+    "provider-journal/000036.json": "2cc83c1ccb3901ba0b9b0ab58bb9097e14736f7149a8339a671d31b16a83cdc0",
+    "provider-journal/000037.json": "a6a510947f4a67db978c37e8116cce3cca571c796a67c8ac0d7839910d06e9a7",
+    "provider-journal/000038.json": "1c49c4030175de4d1988bc8d0458af1ba470c19d1d71ef07e9a109c4ace4355c",
+    "provider-journal/000039.json": "72ccefcad6f23731fea43ac54252287a0fc685c1a77de38277ee922726f6e163",
+    "provider-journal/000040.json": "e50a1c5a661634a29ac678738b1d2ed7aa2a8c4f1c4b3b56109c2a06ba6e223b",
+    "provider-journal/000041.json": "7401aab33628065c40435630cfa57a1e6fda84a61e627809f5e5c4fc9b841705",
+    "provider-journal/000042.json": "26e8d41639efdda06969b2eaae392e4747ebebecd3a62194d64b9cc7b2dcf8a6",
+    "provider-journal/000043.json": "d0a8c122a8899e37d2009b88631396b41fe51831c6e5f126f5273c18acc692e8",
+    "provider-journal/000044.json": "ba441eceedc48d6e4d89069aa5d2ffb16249903bc9b2fcdbe35c6cd48828f56b",
+    "provider-journal/000045.json": "566acf0f72d6ba211be2450a35d762414e5ba94e7eefe7354bff24db0d8cf449",
+    "provider-journal/000046.json": "3257879606ab647babed7db451b85ff2a8f95787f24051e1a5984d5702d22fa8",
+    "provider-journal/000047.json": "be6ff3e4a2d440404d70388ce6cb7db9477658b573b2cde891fcfdbbbaaf6d1e",
+    "provider-journal/000048.json": "1731f1c406e85a51ff096186254f380aebc82623ca5093463e788cf385684d41",
+    "provider-journal/000049.json": "a1f923b4f72644f93eb9df38b0dd7f3a5b7a71cb53454b9cbae9fedad16e1218",
+    "provider-journal/000050.json": "9dac7283cfd9cf8b7b797a19494f17c26a479aa8413f5857163978727c66c188",
+    "provider-journal/000051.json": "0dc1620cebb6afb92af7cf77d43aa70ca749ef1672a2fcb260ed4592580c7042",
+    "provider-journal/000052.json": "110c62aeebc57fb7b552f66b626448bcceb9621597eeae2cf285298547bfb804",
+    "provider-review.json": "4ac31caade22373a21f76cc4b30bdb870a2a5d5caeb46340d0cd083f67fbd3c9",
+    "provider.args": "48b15bce05a5c71b2f318022280a37516039baa9063560ae172acbae2e899dab",
+    "session-consent.json": "4cf3a61ff801dafb62582e8791f4523216a5ed1f60369c8b68cc1a857f261111"
+  },
+  "actualToolCalls": 0,
+  "approvalSha256": "55687809a1b0620474520f03f7cc4ab85b8674098281bf61330aed0f91e49529",
+  "clearanceSha256": "ff699b6aee0976c39eb2101010ef179358aa2e2270d80d158b9999146f21450f",
+  "connectionCountAttempts": 1,
+  "connectionGenerationAttempts": 1,
+  "connectionReportSha256": "fcc814023f53d5780d7347f1aa3fc685de060ffe3a2e2278c6c3233df49f865f",
+  "consentSha256": "4cf3a61ff801dafb62582e8791f4523216a5ed1f60369c8b68cc1a857f261111",
+  "conservativeGenerationUsageProxyUsd": "0.006851350",
+  "countBilling": "UNKNOWN",
+  "countBillingRiskExplicitlyAccepted": true,
+  "executionAuthority": "CONSUMED_BOUND_SESSION_APPROVAL",
+  "frontendChanged": false,
+  "humanReview": "PENDING",
+  "initialStartupFailure": {
+    "apiAttempts": 0,
+    "diagnosis": "target/chat-quality-connection-20261211/startup-diagnosis.json",
+    "oldLockAndResultPreserved": true,
+    "priorInputsSavedAt": "target/chat-quality-connection-20261211/backups-startup-fix",
+    "result": "target/chat-quality-connection-20261211/actual-result.json",
+    "status": "GIT_LOOKUP_FAILED_BEFORE_REQUEST"
+  },
+  "inputTokens": 22924,
+  "liveReady": false,
+  "model": "gpt-6-luna",
+  "nextSingleFeature": "INDEPENDENT_HUMAN_REVIEW_OF_THE_FOUR_RECORDED_PUBLIC_FIXTURE_TURNS",
+  "nominalGenerationUsageProxyUsd": "0.0027899",
+  "offlineEvidence": {
+    "ECLIPSE": {
+      "artifactFiles": 465,
+      "checks": "target/chat-quality-connection-20261211/checks-1796947375425891900.json",
+      "checksSha256": "ec69ddecefffdd29d1692db7e6e60c656a014ffffe6f3f65c3d579d7be4bf038",
+      "currentPinnedInputs": 142,
+      "javaConnectionPolicy": {
+        "keyReads": 0,
+        "rejectedReceiptMutations": 12,
+        "syntheticParserFixtureOnly": true,
+        "unknownGrantValidated": false,
+        "validReceipt": true
+      },
+      "planSha256": "c75e29dd73726ed2f42d0e4703ed9da01df38cf28ab320d4a47c367bdb97420f",
+      "ready": "target/chat-quality-provider-adapter-20261211/ready-c3747fc81764447b87aef43c6cffd7a7",
+      "resultSha256": "d4731712750033c8387795d433df3b6b3d6613fe659f67620996149c2163dfd1",
+      "run": "target/chat-quality-provider-adapter-20261211/runs/544ae794927243188b961606bd85ce8b",
+      "seconds": 118.656,
+      "tests": 95
+    },
+    "WORKING": {
+      "artifactFiles": 477,
+      "checks": "target/chat-quality-connection-20261211/checks-1796947382845344000.json",
+      "checksSha256": "714a054e4615d09800655f057380753f0a706fa86e2a1ff7564df187e90641c5",
+      "currentPinnedInputs": 142,
+      "javaConnectionPolicy": {
+        "keyReads": 0,
+        "rejectedReceiptMutations": 12,
+        "syntheticParserFixtureOnly": true,
+        "unknownGrantValidated": true,
+        "validReceipt": true
+      },
+      "planSha256": "2675f2c582dab08f2886341af737fb978c5e80fb4f198748d89ec0f1f0ac1af2",
+      "ready": "target/chat-quality-provider-adapter-20261211/ready-64fa56366eb0478ea3938e004ac1d3d7",
+      "resultSha256": "e936d7987883d244a014c4ca19f2a155b3610e3f5b35891b597e003f8badf3aa",
+      "run": "target/chat-quality-provider-adapter-20261211/runs/0aa9f0c81efe4d9da26f40b41b806103",
+      "seconds": 126.668,
+      "tests": 95
+    }
+  },
+  "origin": "PROVIDER",
+  "outputTokens": 995,
+  "paidExecutionApprovedForAnotherRun": false,
+  "pilotCountAttempts": 6,
+  "pilotGenerationAttempts": 6,
+  "planSha256": "2675f2c582dab08f2886341af737fb978c5e80fb4f198748d89ec0f1f0ac1af2",
+  "priceCheckedAt": "2026-12-11T08:45:37+09:00",
+  "productChanged": false,
+  "proposedCombinedCeilingUsd": "0.20",
+  "protocol": "CHAT_QUALITY_CONNECTION_RESULT_V1",
+  "providerJournalLastSha256": "94797bdb869aa0fe1b57c8ff9d904fe48400b7e0f265009a0dae937515ec87b3",
+  "providerReviewSha256": "4ac31caade22373a21f76cc4b30bdb870a2a5d5caeb46340d0cd083f67fbd3c9",
+  "remaining": [
+    "HUMAN_STYLE_AND_SEMANTIC_REVIEW",
+    "ACTUAL_BILLING_AND_COUNT_PRICING_CONFIRMATION",
+    "SEPARATE_OPERATIONAL_AUTHORITY"
+  ],
+  "replayAllowed": false,
+  "reservationRetainedUsd": "0.03518680",
+  "selectedCases": 3,
+  "selectedTurns": 4,
+  "selectedTurnsRecorded": 4,
+  "semanticQuality": "UNJUDGED",
+  "serviceDatabaseAccessed": false,
+  "serviceTier": "default",
+  "sourceSha256": {
+    "docs/AI_CHAT_QUALITY_CONNECTION_2026-12-11.md": "e463937a5ec4a917bd29bf3d0f20187d9d978fcbbc21d0141778ce621b125259",
+    "docs/AI_CHAT_QUALITY_PROVIDER_ADAPTER_2026-12-11.md": "16687e65da3f75cefca4027475274474d8e3f1d18ac71926c130ec1ca5618b66",
+    "scripts/chat_quality_connection.py": "ba9d06702c1b6e0e934d52e83d06bd26ea51daccfd5ddc622e39a98c3d395823",
+    "scripts/chat_quality_provider.py": "6ad07af1c7ed45c882abd636d49928f0280571bc991cb072ad6235930bc317c6",
+    "scripts/java/ChatQualityProviderDriver.java": "c7cf9583a283c4e19be9e2d89f290ab93ddb30a3278c07b6644b64d758d6c64e",
+    "scripts/java/QualityProviderSession.java": "0c4f0cb318111dd128b3789e9d8af028e1175889e58b6f2f65a3160f774a9810",
+    "scripts/test_chat_quality_connection.py": "6f98569024c6bc3de5e8ecf667787a83a5c1bf5d2938d31f08a2187c5c655854",
+    "scripts/test_chat_quality_provider.py": "61353c161d0ef6fe89fdc070ca91bca3876ada977933ccbccf03af40299d9650"
+  },
+  "status": "PASS_CONNECTION_AND_SELECTED_PILOT_CONTRACT",
+  "turns": [
+    {
+      "answer": "현재 카탈로그에서 찾은 추천 작품이에요.\n적용한 요청 조건: 영화 · 100분 이하 · 요리가 중심인\n\n초록 열차 (ID: 101)\n영화\n러닝타임: 95분\n카탈로그 근거: 요리사가 작은 식당을 열고 이웃과 함께 음식을 만들며 관계를 회복한다.\n추천 이유(모델의 해석): 요리사가 식당을 열고 이웃과 음식을 만드는 이야기가 요리 중심 조건에 맞습니다.\n카탈로그 줄거리: 도시를 떠난 요리사가 작은 식당을 열고 이웃과 함께 음식을 만들며 관계를 회복한다.",
+      "selectedContentIds": [
+        101
+      ],
+      "turnIndex": 0,
+      "usage": {
+        "inputTokens": 6718,
+        "outputTokens": 358,
+        "totalTokens": 7076
+      }
+    },
+    {
+      "answer": "회당 길이가 짧은 시리즈를 찾으시나요, 전체 시청 시간이 짧은 시리즈를 찾으시나요? 카탈로그에서는 대표 회당 길이를 확인할 수 있지만, 전체 시청 시간은 확인할 수 없어요.",
+      "selectedContentIds": [],
+      "turnIndex": 1,
+      "usage": {
+        "inputTokens": 5083,
+        "outputTokens": 101,
+        "totalTokens": 5184
+      }
+    },
+    {
+      "answer": "현재 카탈로그에 저장된 작품 정보예요.\n\n밤의 관측소 (ID: 102) · 영화 · 공개일: 정보 없음\n장르: 정보 없음\n러닝타임: 110분\n카탈로그 줄거리: 외딴 관측소의 두 연구자가 우주 신호를 분석하며 서로 다른 결정을 내린다.\n\n출연진·감독·결말 해설·시청 가능 서비스는 이 카탈로그 정보만으로 확인할 수 없어요.",
+      "selectedContentIds": [
+        102
+      ],
+      "turnIndex": 2,
+      "usage": {
+        "inputTokens": 5145,
+        "outputTokens": 115,
+        "totalTokens": 5260
+      }
+    },
+    {
+      "answer": "앞서 안내한 밤의 관측소 (ID: 102)에 대해, 당시 요청과 현재 카탈로그 정보를 바탕으로 설명할게요.\n\n카탈로그에서 확인한 근거:\n- 줄거리: 외딴 관측소의 두 연구자가 우주 신호를 분석하며 서로 다른 결정을 내린다.\n\n요청과의 연결(모델의 해석): 우주 신호를 분석하는 내용이라 ‘우주 배경’ 요청과 연결됩니다. 다만 외딴 관측소가 배경으로 제시되어 있어, 이야기의 무대가 우주 공간인지는 확인되지 않습니다.\n\n계절감·분위기나 개인 취향에 맞는지는 카탈로그 정보만으로 확정하기 어려워요.",
+      "selectedContentIds": [
+        102
+      ],
+      "turnIndex": 3,
+      "usage": {
+        "inputTokens": 5967,
+        "outputTokens": 416,
+        "totalTokens": 6383
+      }
+    }
+  ],
+  "unselectedTurns": 17
+}

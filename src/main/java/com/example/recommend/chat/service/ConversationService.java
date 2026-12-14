@@ -17,16 +17,35 @@ public class ConversationService {
 
     @Transactional(propagation = Propagation.NOT_SUPPORTED)
     public Turn reply(long userId, long roomId, String message) {
+        return replyPrepared(userId, roomId, prepare(userId, roomId, message), new ChatTurnControl());
+    }
+
+    public record Prepared(String question, ChatHistoryStore.Snapshot snapshot) { }
+
+    public Prepared prepare(long userId, long roomId, String message) {
         if (message == null || message.isBlank() || message.length() > properties.getMaxInputChars())
             throw new IllegalArgumentException("Invalid message");
         String question = message.strip();
         var snapshot = history.prepare(userId, roomId, question);
         if (!properties.isEnabled()) throw ChatException.unavailable();
+        return new Prepared(question, snapshot);
+    }
+
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
+    public Turn replyPrepared(long userId, long roomId, Prepared prepared, ChatTurnControl control) {
+        return ChatDiagnostics.turn(() -> replyObserved(userId, roomId, prepared, control));
+    }
+
+    private Turn replyObserved(long userId, long roomId, Prepared prepared, ChatTurnControl control) {
+        ChatDiagnostics.phase(ChatDiagnostics.Stage.LIMIT);
+        control.check();
+        var snapshot = prepared.snapshot();
         limiter.acquire(userId);
         try {
             var response = snapshot.provenance().isEmpty() ? recommendations.reply(userId, snapshot.context())
                     : recommendations.reply(userId, snapshot.context(), snapshot.provenance());
-            return history.complete(userId, roomId, snapshot, question, response);
+            ChatDiagnostics.phase(ChatDiagnostics.Stage.PERSIST);
+            return control.commit(() -> history.complete(userId, roomId, snapshot, prepared.question(), response));
         } finally {
             limiter.release();
         }

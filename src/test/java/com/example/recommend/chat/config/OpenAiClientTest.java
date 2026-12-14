@@ -1,6 +1,7 @@
 package com.example.recommend.chat.config;
 
 import com.example.recommend.chat.client.OpenAiClient;
+import com.example.recommend.chat.client.AiMessage;
 import com.example.recommend.chat.client.CatalogTools;
 import com.example.recommend.chat.client.CatalogCandidate;
 import com.example.recommend.chat.client.TurnBudget;
@@ -75,6 +76,27 @@ class OpenAiClientTest {
         client.close();
         server.stop(0);
         executor.shutdownNow();
+    }
+
+    @Test void diagnosticsObserveActualSdkUsageAndFailedAttemptWithoutAnExtraRequest() {
+        var logger=(ch.qos.logback.classic.Logger)org.slf4j.LoggerFactory.getLogger(com.example.recommend.chat.service.ChatDiagnostics.class);
+        var appender=new ch.qos.logback.core.read.ListAppender<ch.qos.logback.classic.spi.ILoggingEvent>();
+        appender.start();logger.addAppender(appender);
+        try {
+            var result=com.example.recommend.chat.service.ChatDiagnostics.turn(()->client.reply("PRIVATE_SDK_QUESTION"));
+            assertEquals(13,result.usage().totalTokens()); assertEquals(1,calls.get());
+            var json=JsonMapper.builder().build();
+            var observed=json.readTree(appender.list.get(0).getFormattedMessage().substring("CHAT_DIAGNOSTIC ".length()));
+            assertEquals(1,observed.path("providerAttempts").asInt()); assertEquals(10,observed.path("inputTokens").asLong());
+            assertEquals(3,observed.path("outputTokens").asLong()); assertEquals("KNOWN",observed.path("tokenUsage").asString());
+            status=429;body="{\"error\":{\"message\":\"PRIVATE_UPSTREAM_BODY\",\"type\":\"rate_limit_error\"}}";
+            assertThrows(ChatException.class,()->com.example.recommend.chat.service.ChatDiagnostics.turn(()->client.reply("PRIVATE_SECOND_QUESTION")));
+            assertEquals(2,calls.get());
+            var failed=json.readTree(appender.list.get(1).getFormattedMessage().substring("CHAT_DIAGNOSTIC ".length()));
+            assertEquals("PARTIAL_UNKNOWN",failed.path("tokenUsage").asString()); assertEquals("MODEL",failed.path("failedStage").asString());
+            assertEquals("AI_BUSY",failed.path("failure").asString());
+            assertTrue(appender.list.stream().noneMatch(e->e.getFormattedMessage().contains("PRIVATE_")));
+        } finally {logger.detachAppender(appender);appender.stop();}
     }
 
     @Test void sendsSeparateInstructionsBoundedOutputAndStorageDisabled() {
@@ -152,13 +174,13 @@ class OpenAiClientTest {
         assertNull(json.get("tools"));
         var format = json.get("text").get("format");
         assertTrue(format.get("strict").asBoolean());
-        assertEquals(2, format.get("schema").get("properties").size());
-        assertEquals(2, format.get("schema").get("required").size());
+        assertEquals(3, format.get("schema").get("properties").size());
+        assertEquals(3, format.get("schema").get("required").size());
         assertFalse(format.get("schema").get("additionalProperties").asBoolean());
         var compositions = format.get("schema").get("properties").get("composition").get("anyOf");
         var operations = compositions.get(0).get("properties").get("requests");
         assertTrue(operations.get("items").get("anyOf").get(2).get("properties").get("title").get("type").toString().contains("null"));
-        assertEquals(java.util.List.of("composition", "constraints"),
+        assertEquals(java.util.List.of("composition", "constraints", "presentation"),
                 format.get("schema").get("properties").properties().stream().map(e -> e.getKey()).toList());
         assertEquals(3, compositions.size());
         assertFalse(compositions.get(0).get("properties").get("comparison").get("enum").get(0).asBoolean());
@@ -178,7 +200,7 @@ class OpenAiClientTest {
         for (var variant : operations.get("items").get("anyOf"))
             assertEquals("route", variant.get("properties").properties().iterator().next().getKey());
         var recommendation = operations.get("items").get("anyOf").get(4);
-        assertEquals(java.util.List.of("route", "media", "mediaSource"),
+        assertEquals(java.util.List.of("route", "mode", "media", "mediaSource"),
                 recommendation.get("required").valueStream().map(n -> n.asString()).toList());
         assertEquals(1, operations.get("maxItems").asInt());
         assertEquals(1, operations.get("items").get("anyOf").get(0).get("required").size());
@@ -188,6 +210,133 @@ class OpenAiClientTest {
         assertEquals(544, json.get("max_output_tokens").asInt());
     }
 
+    @Test void subjectiveDialogueIsExtractedInOneBoundedSdkCallWithoutToolsOrGeneratedWorkFacts() {
+        selectionBody("""
+                {"composition":{"requests":[{"route":"DISCUSS","act":"IMPRESSION","aspect":"PACE","source":"지루했어"}],
+                "comparison":false,"splitAfter":null},"constraints":[]}
+                """);
+        var messages = java.util.List.of(new com.example.recommend.chat.client.AiMessage(
+                com.example.recommend.chat.client.AiMessage.Role.USER, "어제 본 영화는 지루했어"));
+        var budget = new TurnBudget(new AiProperties());
+        var plan = client.classify(messages, budget);
+        assertEquals(com.example.recommend.chat.client.ChatIntent.Route.DISCUSS, plan.requests().get(0).route());
+        assertEquals("지루했어", plan.dialogue().source());
+        assertTrue(plan.constraints().isEmpty()); assertNull(plan.recommendationMode());
+        assertEquals(1, calls.get()); assertEquals(13, budget.usage().totalTokens());
+        var json = JsonMapper.builder().build().readTree(request.get());
+        assertNull(json.get("tools")); assertFalse(json.get("store").asBoolean());
+        assertEquals(544, json.get("max_output_tokens").asInt());
+        assertTrue(json.get("text").get("format").get("strict").asBoolean());
+        assertTrue(json.get("instructions").asString().contains("First distinguish domain from speech act"));
+    }
+
+    @Test void rankedCandidateOrderDoesNotExposePrivateScoresOrAddProviderCalls(){
+        var first=new CatalogCandidate(1,"우주 모험1","MOVIE","Action","2020-01-01","은하 전투");
+        var second=new CatalogCandidate(2,"웃음 선물","MOVIE","Comedy","2020-01-01","이웃의 하루");
+        selectionBody("{\"contentIds\":[1,2]}");
+        var selected=client.select(java.util.List.of(new com.example.recommend.chat.client.AiMessage(com.example.recommend.chat.client.AiMessage.Role.USER,"영화 추천")),java.util.List.of(first,second));
+        assertEquals(java.util.List.of(1L,2L),selected.contentIds());assertEquals(1,calls.get());
+        var json=JsonMapper.builder().build().readTree(request.get());assertFalse(json.get("store").asBoolean());
+        assertFalse(request.get().contains("preference"));assertFalse(request.get().contains("Ranked"));
+    }
+    @Test void optionalQueryRewriteUsesExistingStructuredTermsAndSingleBoundedClassification(){
+        selectionBody("""
+                {"composition":{"requests":[{"route":"RECOMMEND","mode":"NEW","media":"MOVIE","mediaSource":"영화"}],
+                "comparison":false,"splitAfter":null},"constraints":[{"kind":"MOOD","value":"calm","source":"감정 소모 적은",
+                "terms":["잔잔","고요","calm","quiet"]}]}
+                """);
+        var budget=new TurnBudget(new AiProperties());
+        var plan=client.classify(java.util.List.of(new com.example.recommend.chat.client.AiMessage(
+                com.example.recommend.chat.client.AiMessage.Role.USER,"감정 소모 적은 영화 추천")),budget);
+        assertEquals(java.util.List.of("잔잔","고요","calm","quiet"),plan.constraints().get(1).terms());
+        var json=JsonMapper.builder().build().readTree(request.get());
+        assertTrue(json.get("instructions").asString().contains("bounded search-query rewrite for MOOD/SITUATION"));
+        assertTrue(json.get("max_output_tokens").asInt()<=544);assertEquals(1,calls.get());assertEquals(13,budget.usage().totalTokens());
+        assertNull(json.get("tools"));assertFalse(json.get("store").asBoolean());
+    }
+    @Test void broadCurrentTrendsUseStructuredDiscoveryWithoutExtraModelCalls() {
+        for (boolean web : java.util.List.of(false, true)) {
+            var p = new AiProperties(); p.setApiKey("synthetic-test-key"); p.setModel("test-model");
+            p.setWebSearchEnabled(web); p.setWebSearchAllowedDomains(java.util.List.of("netflix.com", "namu.wiki"));
+            selectionBody("""
+                    {"composition":{"requests":[{"route":"TRENDING","mode":"NEW","media":"ANY","mediaSource":null,"window":"WEEK","windowSource":null,"source":"요즘 유행"}],
+                    "comparison":false,"splitAfter":null},"constraints":[]}
+                    """);
+            try (var scoped = new OpenAiClient(AiConfig.createSdk(p, "http://127.0.0.1:" + server.getAddress().getPort() + "/v1"), p)) {
+                var budget = new TurnBudget(p);
+                var plan = scoped.classify(java.util.List.of(new com.example.recommend.chat.client.AiMessage(
+                        com.example.recommend.chat.client.AiMessage.Role.USER, "요즘 유행하는 거 추천해줘")), budget);
+                assertEquals(com.example.recommend.chat.client.ChatIntent.Route.TRENDING, plan.requests().get(0).route());
+                assertEquals(com.example.recommend.chat.client.TrendingDiscovery.Window.WEEK,plan.trending().window());
+                var json = JsonMapper.builder().build().readTree(request.get());
+                assertTrue(json.get("instructions").asString().contains("server reads bounded TMDB trending candidates"));
+                assertNull(json.get("tools")); assertFalse(json.get("store").asBoolean());
+                assertEquals(544, json.get("max_output_tokens").asInt()); assertEquals(13, budget.usage().totalTokens());
+            }
+        }
+        assertEquals(2, calls.get());
+    }
+
+    @Test void explanationContextIncludesOnlyBoundedUserQuestionsAndSharesTheExistingBudget() {
+        var messages=java.util.List.of(new com.example.recommend.chat.client.AiMessage(com.example.recommend.chat.client.AiMessage.Role.USER,"누아르란?"),
+                new com.example.recommend.chat.client.AiMessage(com.example.recommend.chat.client.AiMessage.Role.ASSISTANT,"PRIVATE_ASSISTANT_FACT ID 999"),
+                new com.example.recommend.chat.client.AiMessage(com.example.recommend.chat.client.AiMessage.Role.USER,"예를 들어 설명해줘"));
+        var budget=new TurnBudget(new AiProperties());
+        client.explainWithContext(messages,budget);
+        var json=JsonMapper.builder().build().readTree(request.get());
+        String input=json.get("input").toString();
+        assertTrue(input.contains("누아르란?"));assertTrue(input.contains("예를 들어 설명해줘"));assertFalse(input.contains("PRIVATE_ASSISTANT_FACT"));
+        assertNull(json.get("tools"));assertFalse(json.get("store").asBoolean());assertEquals(1,calls.get());assertEquals(13,budget.usage().totalTokens());
+    }
+
+    @Test void explicitPresentationUsesExistingClassifierAndConstrainsGenerationSchemaWithoutAnotherCall() {
+        selectionBody("""
+                {"composition":{"requests":[{"route":"RECOMMEND","mode":"NEW","media":"ANY","mediaSource":null}],"comparison":false,"splitAfter":null},"constraints":[],
+                "presentation":{"count":1,"focus":"REASONS","brief":true,"spoilerFree":false,"source":"한 편만 짧게"}}
+                """);
+        var messages=java.util.List.of(new com.example.recommend.chat.client.AiMessage(com.example.recommend.chat.client.AiMessage.Role.USER,"한 편만 짧게 추천"));
+        var budget=new TurnBudget(new AiProperties());var plan=client.classify(messages,budget);budget.presentation(plan.presentation());
+        selectionBody("{\"recommendations\":[]}");
+        client.recommendWithTools(messages,new CatalogTools(){
+            public String execute(String n,String a){throw new AssertionError();}
+            public java.util.List<CatalogCandidate> candidates(){return tools().candidates();}
+            public com.example.recommend.chat.client.ResponsePresentation presentation(){return plan.presentation();}
+        },budget);
+        var json=JsonMapper.builder().build().readTree(request.get());
+        assertEquals(1,json.at("/text/format/schema/properties/recommendations/maxItems").asInt());
+        assertTrue(json.get("instructions").asString().contains("count=1"));
+        assertEquals(2,calls.get());assertEquals(26,budget.usage().totalTokens());
+    }
+
+    @Test void externalDetailPresentationUsesOneClassificationWithServerSlotsAndCurrentSource() {
+        selectionBody("""
+                {"composition":{"requests":[{"route":"DETAIL","media":"ANY","title":null,"contentId":null,"releaseYear":null,"referenceTurn":1,"referencePosition":1}],"comparison":false,"splitAfter":null},"constraints":[],
+                "presentation":{"count":1,"focus":"PLOT","brief":true,"spoilerFree":true,"source":"줄거리만 짧게 스포일러 없이"}}
+                """);
+        var ref=new com.example.recommend.chat.domain.ExternalWorkReference(com.example.recommend.chat.tmdb.TmdbMetadata.Media.MOVIE,77,"합성 작품",java.time.LocalDate.of(2020,1,1));
+        var messages=java.util.List.of(new com.example.recommend.chat.client.AiMessage(com.example.recommend.chat.client.AiMessage.Role.USER,"인기 작품 추천"),
+                new com.example.recommend.chat.client.AiMessage(com.example.recommend.chat.client.AiMessage.Role.ASSISTANT,"외부 작품",java.util.List.of(),java.util.List.of(ref)),
+                new com.example.recommend.chat.client.AiMessage(com.example.recommend.chat.client.AiMessage.Role.USER,"첫 번째 줄거리만 짧게 스포일러 없이"));
+        var budget=new TurnBudget(new AiProperties());var plan=client.classify(messages,budget);
+        assertEquals(1,plan.requests().get(0).referencePosition());assertTrue(plan.presentation().spoilerFree());assertTrue(plan.presentation().brief());assertEquals(com.example.recommend.chat.client.ResponsePresentation.Focus.PLOT,plan.presentation().focus());
+        var json=JsonMapper.builder().build().readTree(request.get());
+        assertTrue(json.get("instructions").asString().contains("server-referenced TMDB external DETAIL followup"));assertTrue(json.get("instructions").asString().contains("cannot authorize external research"));
+        assertNull(json.get("tools"));assertFalse(json.get("store").asBoolean());assertEquals(1,calls.get());assertEquals(13,budget.usage().totalTokens());
+    }
+    @Test void correctedOrdinalAfterClarificationStillTargetsTheOriginalServerAnswerInOneClassification() {
+        selectionBody("""
+                {"composition":{"requests":[{"route":"DETAIL","media":"ANY","title":null,"contentId":null,"releaseYear":null,"referenceTurn":2,"referencePosition":2}],"comparison":false,"splitAfter":null},"constraints":[]}
+                """);
+        var messages=java.util.List.of(new com.example.recommend.chat.client.AiMessage(com.example.recommend.chat.client.AiMessage.Role.USER,"합성 추천"),
+                new com.example.recommend.chat.client.AiMessage(com.example.recommend.chat.client.AiMessage.Role.ASSISTANT,"공개 목록",java.util.List.of(42L,73L)),
+                new com.example.recommend.chat.client.AiMessage(com.example.recommend.chat.client.AiMessage.Role.USER,"세 번째 상세"),
+                new com.example.recommend.chat.client.AiMessage(com.example.recommend.chat.client.AiMessage.Role.ASSISTANT,"앞선 답변의 1~2번째 중 하나를 선택해 주세요."),
+                new com.example.recommend.chat.client.AiMessage(com.example.recommend.chat.client.AiMessage.Role.USER,"그 답변의 두 번째 상세"));
+        var budget=new TurnBudget(new AiProperties());var plan=client.classify(messages,budget);
+        assertEquals(2,plan.requests().get(0).referenceTurn());assertEquals(2,plan.requests().get(0).referencePosition());
+        var json=JsonMapper.builder().build().readTree(request.get());assertTrue(json.get("instructions").asString().contains("The clarification itself has no work slots"));
+        assertNull(json.get("tools"));assertFalse(json.get("store").asBoolean());assertEquals(1,calls.get());assertEquals(13,budget.usage().totalTokens());
+    }
     @Test void syntheticTraceCapturesFailedWireBeforeParsingAndBoundsOutputWithoutRecordingSdkErrors() throws Exception {
         var p = new AiProperties(); p.setApiKey("synthetic-test-key"); p.setModel("test-model");
         try (var trace = new SyntheticClassifierTrace(p, AiConfig.createSdk(p, "http://127.0.0.1:" + server.getAddress().getPort() + "/v1"))) {
@@ -235,7 +384,7 @@ class OpenAiClientTest {
     @Test void auditCompoundUsesSchemaBoundaryAndServerReconstructionWithoutQuestionCopies() {
         String current = "내 찜 목록을 보여줘. 그리고 내 취향으로 새 영화 추천해줘";
         selectionBody("""
-                {"composition":{"requests":[{"route":"LIST_BOOKMARK","media":"ANY"},{"route":"PERSONALIZED","media":"MOVIE","mediaSource":"영화"}],"comparison":false,"splitAfter":"보여줘."},"constraints":[]}
+                {"composition":{"requests":[{"route":"LIST_BOOKMARK","media":"ANY"},{"route":"PERSONALIZED","mode":"NEW","media":"MOVIE","mediaSource":"영화"}],"comparison":false,"splitAfter":"보여줘."},"constraints":[]}
                 """);
         var result = client.classify(java.util.List.of(new com.example.recommend.chat.client.AiMessage(
                 com.example.recommend.chat.client.AiMessage.Role.USER, current)), new TurnBudget(new AiProperties()));
@@ -245,13 +394,45 @@ class OpenAiClientTest {
         var options = json.get("text").get("format").get("schema").get("properties").get("composition").get("anyOf").get(2).get("properties").get("splitAfter").get("enum");
         assertTrue(options.toString().contains("보여줘."));
         assertFalse(options.toString().contains("추천해줘."));
+        assertFalse(json.has("reasoning"));
         assertEquals(1, calls.get());
+    }
+
+    @Test void lunaCompoundClassificationKeepsItsOutputAllowanceForTheStructuredPlan() {
+        String question = "\"별의 경계\" 상세 부탁해. 그리고 같은 조건으로 추천해 줘.";
+        selectionBody("""
+                {"composition":{"requests":[{"route":"DETAIL","media":"ANY","title":"별의 경계","contentId":null,
+                "releaseYear":null,"referenceTurn":null,"referencePosition":null},
+                {"route":"RECOMMEND","mode":"CONTINUE","media":"ANY","mediaSource":null}],
+                "comparison":false,"splitAfter":"부탁해."},"constraints":[]}
+                """);
+        var properties = new AiProperties();
+        properties.setModel("gpt-6-luna");
+        properties.setApiKey("synthetic-test-key");
+        try (var luna = new OpenAiClient(AiConfig.createSdk(properties,
+                "http://127.0.0.1:" + server.getAddress().getPort() + "/v1"), properties)) {
+            var budget = new TurnBudget(properties);
+            var plan = luna.classify(java.util.List.of(new AiMessage(AiMessage.Role.USER, question)), budget);
+            assertEquals(question, plan.requests().get(0).question() + plan.requests().get(1).question());
+            var mapper = JsonMapper.builder().build();
+            var classifier = mapper.readTree(requests.get(0));
+            assertEquals("none", classifier.path("reasoning").path("effort").asString());
+            assertEquals(544, classifier.path("max_output_tokens").asInt());
+            assertTrue(classifier.path("text").path("format").path("strict").asBoolean());
+            selectionBody("{\"contentIds\":[42]}");
+            luna.selectWithTools(context, tools(), budget);
+            var recommendation = mapper.readTree(requests.get(1));
+            assertFalse(recommendation.has("reasoning"));
+            assertEquals(797, recommendation.path("max_output_tokens").asInt());
+            assertEquals(6, budget.usage().outputTokens());
+            assertEquals(2, calls.get());
+        }
     }
 
     @Test void expandedClassificationAllowanceStaysInsideTotalBudgetAndReservesAnswerTokens() {
         var p = new AiProperties(); p.setMaxOutputTokens(2048);
         var budget = new TurnBudget(p);
-        selectionBody("{\"composition\":{\"requests\":[{\"route\":\"RECOMMEND\",\"media\":\"ANY\",\"mediaSource\":null}],\"comparison\":false,\"splitAfter\":null},\"constraints\":[]}");
+        selectionBody("{\"composition\":{\"requests\":[{\"route\":\"RECOMMEND\",\"mode\":\"NEW\",\"media\":\"ANY\",\"mediaSource\":null}],\"comparison\":false,\"splitAfter\":null},\"constraints\":[]}");
         body = body.replace("\"output_tokens\":3", "\"output_tokens\":1024").replace("\"total_tokens\":13", "\"total_tokens\":1034");
         client.classify(context, budget);
         assertEquals(1024, JsonMapper.builder().build().readTree(requests.get(0)).get("max_output_tokens").asInt());
@@ -263,7 +444,7 @@ class OpenAiClientTest {
     }
 
     @Test void incompleteClassificationRemainsAnErrorWithoutRetryOrInventedFallback() {
-        selectionBody("{\"composition\":{\"requests\":[{\"route\":\"RECOMMEND\",\"media\":\"ANY\",\"mediaSource\":null}],\"comparison\":false,\"splitAfter\":null},\"constraints\":[]}");
+        selectionBody("{\"composition\":{\"requests\":[{\"route\":\"RECOMMEND\",\"mode\":\"NEW\",\"media\":\"ANY\",\"mediaSource\":null}],\"comparison\":false,\"splitAfter\":null},\"constraints\":[]}");
         body = body.replace("\"status\":\"completed\"", "\"status\":\"incomplete\"");
         assertEquals(502, assertThrows(ChatException.class, () -> client.classify(context, new TurnBudget(new AiProperties()))).status());
         assertEquals(1, calls.get());
@@ -271,7 +452,7 @@ class OpenAiClientTest {
 
     @Test void semanticConditionsAreExtractedInTheExistingClassificationCallWithStrictBounds() {
         selectionBody("""
-                {"composition":{"requests":[{"route":"RECOMMEND","media":"ANY","mediaSource":null}],"comparison":false,"splitAfter":null},"constraints":[{"kind":"MINUTES_MAX","value":"90","source":"한 시간 반 이하","terms":[]},{"kind":"GENRE_EXCLUDE","value":"horror","source":"공포는 빼고","terms":[]},{"kind":"MOOD","value":"uplifting","source":"기분 전환","terms":["유쾌","희망"]}]}
+                {"composition":{"requests":[{"route":"RECOMMEND","mode":"NEW","media":"ANY","mediaSource":null}],"comparison":false,"splitAfter":null},"constraints":[{"kind":"MINUTES_MAX","value":"90","source":"한 시간 반 이하","terms":[]},{"kind":"GENRE_EXCLUDE","value":"horror","source":"공포는 빼고","terms":[]},{"kind":"MOOD","value":"uplifting","source":"기분 전환","terms":["유쾌","희망"]}]}
                 """);
         var messages = java.util.List.of(new com.example.recommend.chat.client.AiMessage(com.example.recommend.chat.client.AiMessage.Role.USER,
                 "기분 전환할 작품, 한 시간 반 이하로 공포는 빼고 추천"));
@@ -290,8 +471,36 @@ class OpenAiClientTest {
     }
 
     @Test void liveClassifierNeverAcceptsTheLegacyMissingConditionsField() {
-        selectionBody("{\"composition\":{\"requests\":[{\"route\":\"RECOMMEND\",\"media\":\"ANY\",\"mediaSource\":null}],\"comparison\":false,\"splitAfter\":null}}");
+        selectionBody("{\"composition\":{\"requests\":[{\"route\":\"RECOMMEND\",\"mode\":\"NEW\",\"media\":\"ANY\",\"mediaSource\":null}],\"comparison\":false,\"splitAfter\":null}}");
         assertEquals(502, assertThrows(ChatException.class, () -> client.classify(context, new TurnBudget(new AiProperties()))).status());
+    }
+
+    @Test void openChoiceModeUsesOneExistingSdkCallAndCompleteEmptyCriteriaReachGeneration() {
+        selectionBody("""
+                {"composition":{"requests":[{"route":"RECOMMEND","mode":"NEW","media":"ANY","mediaSource":null}],
+                "comparison":false,"splitAfter":null},"constraints":[]}
+                """);
+        var messages = java.util.List.of(new com.example.recommend.chat.client.AiMessage(
+                com.example.recommend.chat.client.AiMessage.Role.USER, "선택은 너한테 맡길게"));
+        var budget = new TurnBudget(new AiProperties());
+        var plan = client.classify(messages, budget);
+        assertTrue(plan.constraints().isEmpty());
+        assertEquals(com.example.recommend.chat.client.ChatPlan.RecommendationMode.NEW, plan.recommendationMode());
+        var schema = JsonMapper.builder().build().readTree(request.get()).get("text").get("format").get("schema");
+        var mode = schema.get("properties").get("composition").get("anyOf").get(0).get("properties")
+                .get("requests").get("items").get("anyOf").get(4).get("properties").get("mode");
+        assertEquals("[\"NEW\",\"CONTINUE\",\"RESET\"]", mode.get("enum").toString());
+        assertEquals(1, calls.get());
+        selectionBody("{\"recommendations\":[]}");
+        client.recommendWithTools(messages, new CatalogTools() {
+            public String execute(String name, String args) { throw new AssertionError(); }
+            public java.util.List<CatalogCandidate> candidates() { return tools().candidates(); }
+            public com.example.recommend.chat.client.ChatPlan.RecommendationMode recommendationMode() { return plan.recommendationMode(); }
+        }, budget);
+        assertEquals(2, calls.get());
+        assertTrue(JsonMapper.builder().build().readTree(request.get()).get("instructions").asString()
+                .contains("An empty list means open choice"));
+        assertEquals(26, budget.usage().totalTokens());
     }
 
     @Test void invalidIntentNeverExecutesAnyFollowupAndHasNoUnsafeFallback() {
@@ -306,7 +515,7 @@ class OpenAiClientTest {
 
     @Test void classifierAndRecommendationShareOutputAllowanceAndAggregateUsage() {
         var budget = new com.example.recommend.chat.client.TurnBudget(new AiProperties());
-        selectionBody("{\"composition\":{\"requests\":[{\"route\":\"RECOMMEND\",\"media\":\"ANY\",\"mediaSource\":null}],\"comparison\":false,\"splitAfter\":null},\"constraints\":[]}");
+        selectionBody("{\"composition\":{\"requests\":[{\"route\":\"RECOMMEND\",\"mode\":\"NEW\",\"media\":\"ANY\",\"mediaSource\":null}],\"comparison\":false,\"splitAfter\":null},\"constraints\":[]}");
         client.classify(context, budget);
         selectionBody("{\"contentIds\":[42]}");
         client.selectWithTools(context, tools(), budget);
@@ -318,7 +527,7 @@ class OpenAiClientTest {
         var p = new AiProperties(); p.setTimeoutSeconds(1);
         var budget = new com.example.recommend.chat.client.TurnBudget(p);
         responseDelayMillis = 600;
-        selectionBody("{\"composition\":{\"requests\":[{\"route\":\"RECOMMEND\",\"media\":\"ANY\",\"mediaSource\":null}],\"comparison\":false,\"splitAfter\":null},\"constraints\":[]}");
+        selectionBody("{\"composition\":{\"requests\":[{\"route\":\"RECOMMEND\",\"mode\":\"NEW\",\"media\":\"ANY\",\"mediaSource\":null}],\"comparison\":false,\"splitAfter\":null},\"constraints\":[]}");
         client.classify(context, budget);
         selectionBody("{\"contentIds\":[42]}");
         assertEquals(504, assertThrows(ChatException.class, () -> client.selectWithTools(context, tools(), budget)).status());

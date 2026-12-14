@@ -122,6 +122,67 @@ class TmdbCatalogToolTest {
         when(client.fetch(any(),anyLong(),any())).thenReturn(new TmdbHttpClient.Fetch(FOUND,data(TmdbMetadata.Media.TV,999)));
         assertEquals(CHANGED,tool.getExternal(ref,budget,Duration.ofSeconds(5)).status());assertEquals(LIMIT_REACHED,tool.getExternal(ref,budget,Duration.ofSeconds(5)).status());verify(client,times(1)).fetch(any(),anyLong(),any());verifyNoInteractions(sources);
     }
+    @Test void trendFeedPlusTwoDetailsShareExistingThreeRequestBudgetAndMetadataCache(){
+        stubTrend();var budget=budget();var first=tool.trending(com.example.recommend.chat.client.ChatIntent.Media.ANY,com.example.recommend.chat.client.TrendingDiscovery.Window.WEEK,budget,Duration.ofSeconds(5));
+        assertEquals(FOUND,first.status());assertEquals(2,first.candidates().size());assertFalse(first.cacheHit());
+        assertEquals(LIMIT_REACHED,session(budget).getMetadata(4).status());
+        var second=tool.trending(com.example.recommend.chat.client.ChatIntent.Media.ANY,com.example.recommend.chat.client.TrendingDiscovery.Window.WEEK,budget(),Duration.ofSeconds(5));
+        assertEquals(first.candidates(),second.candidates());assertTrue(second.cacheHit());assertEquals(first.fetchedAt(),second.fetchedAt());
+        verify(client,times(1)).trending(any(),any(),any());verify(client,times(2)).fetch(any(),anyLong(),any());verify(sources).find(4);verifyNoMoreInteractions(sources);
+    }
+    @Test void trendFeedExpiresWithinFifteenMinutesAndNeverFallsBackToStaleFeed(){
+        stubTrend();var media=com.example.recommend.chat.client.ChatIntent.Media.ANY;var window=com.example.recommend.chat.client.TrendingDiscovery.Window.WEEK;
+        tool.trending(media,window,budget(),Duration.ofSeconds(5));clock.set(Duration.ofMinutes(15).toNanos());
+        when(client.trending(any(),any(),any())).thenReturn(new TmdbHttpClient.Trends(UNAVAILABLE,List.of(),null));
+        var result=tool.trending(media,window,budget(),Duration.ofSeconds(5));assertEquals(UNAVAILABLE,result.status());assertTrue(result.candidates().isEmpty());assertNull(result.fetchedAt());
+        verify(client,times(2)).trending(any(),any(),any());
+    }
+    @Test void trendFailureCountsAgainstRateAndTurnLimitsAndNeverRetries(){
+        when(client.trending(any(),any(),any())).thenReturn(new TmdbHttpClient.Trends(UNAVAILABLE,List.of(),null));var budget=budget();
+        var media=com.example.recommend.chat.client.ChatIntent.Media.MOVIE;var window=com.example.recommend.chat.client.TrendingDiscovery.Window.DAY;
+        assertEquals(UNAVAILABLE,tool.trending(media,window,budget,Duration.ZERO).status());assertEquals(LIMIT_REACHED,tool.trending(media,window,budget,Duration.ZERO).status());
+        properties.setRequestsPerMinute(1);assertEquals(BUSY,tool.trending(media,window,budget(),Duration.ZERO).status());verify(client,times(1)).trending(any(),any(),any());
+        properties.setEnabled(false);assertEquals(DISABLED,tool.trending(media,window,budget(),Duration.ZERO).status());
+    }
+    @Test void trendWrongDetailIdentityAndMissingOrChangedMappingNeverProduceRegisteredIds(){
+        stubTrend();when(client.fetch(any(),anyLong(),any())).thenReturn(new TmdbHttpClient.Fetch(FOUND,data(TmdbMetadata.Media.TV,999)));
+        var result=tool.trending(com.example.recommend.chat.client.ChatIntent.Media.ANY,com.example.recommend.chat.client.TrendingDiscovery.Window.WEEK,budget(),Duration.ZERO);
+        assertEquals(CHANGED,result.status());assertTrue(result.candidates().isEmpty());
+        when(sources.findExternal(any(),anyLong())).thenReturn(Optional.of(new TmdbSourceRepository.Mapping(1,TmdbMetadata.Media.MOVIE,101,"外部",LocalDate.of(2020,1,1))));
+        assertTrue(tool.registered(externalData(),budget()).isEmpty());
+        when(sources.findExternal(any(),anyLong())).thenThrow(new DataAccessResourceFailureException("private database"));assertTrue(tool.registered(externalData(),budget()).isEmpty());
+    }
+    private void stubTrend(){
+        var data=externalData();when(client.fetch(any(),anyLong(),any())).thenAnswer(c->{long id=c.getArgument(1);return new TmdbHttpClient.Fetch(FOUND,new TmdbMetadata(data.media(),id,data.title(),"",data.overview(),false,data.releaseDate(),data.genres(),100,List.of(),null,List.of(),List.of(),List.of(),false,"UNKNOWN","https://www.themoviedb.org/movie/"+id,"ko-KR",Instant.EPOCH));});
+        when(client.trending(any(),any(),any())).thenReturn(new TmdbHttpClient.Trends(FOUND,List.of(new TmdbHttpClient.Reference(TmdbMetadata.Media.MOVIE,101,"외부"),new TmdbHttpClient.Reference(TmdbMetadata.Media.MOVIE,102,"외부"),new TmdbHttpClient.Reference(TmdbMetadata.Media.MOVIE,103,"외부")),Instant.EPOCH));
+    }
+    @Test void cacheInspectionIsIdentityCheckedAndDoesNoProviderOrMappingLookup(){
+        var data=externalData();when(client.fetch(any(),anyLong(),any())).thenReturn(new TmdbHttpClient.Fetch(FOUND,data));
+        tool.getExternal(com.example.recommend.chat.domain.ExternalWorkReference.from(data),budget(),Duration.ZERO);clearInvocations(client,sources);
+        var mapping=new TmdbSourceRepository.Mapping(1,data.media(),data.tmdbId(),data.title(),data.releaseDate());
+        var inspected=tool.inspectCached(mapping);assertEquals(TmdbCatalogTool.CacheState.FRESH,inspected.state());assertEquals(data,inspected.metadata());
+        assertEquals(TmdbCatalogTool.CacheState.IDENTITY_UNVERIFIED,tool.inspectCached(new TmdbSourceRepository.Mapping(1,data.media(),101,"다른 제목",data.releaseDate())).state());
+        properties.setEnabled(false);assertEquals(TmdbCatalogTool.CacheState.DISABLED,tool.inspectCached(mapping).state());verifyNoInteractions(client,sources);
+    }
+    @Test void cacheInspectionDoesNotEvictExpiredEntriesOrRenewTheirTtl(){
+        var data=externalData();when(client.fetch(any(),anyLong(),any())).thenReturn(new TmdbHttpClient.Fetch(FOUND,data));
+        tool.getExternal(com.example.recommend.chat.domain.ExternalWorkReference.from(data),budget(),Duration.ZERO);properties.setCacheTtlSeconds(1);clock.set(Duration.ofSeconds(1).toNanos());clearInvocations(client,sources);
+        var mapping=new TmdbSourceRepository.Mapping(1,data.media(),101,data.title(),data.releaseDate());
+        for(int i=0;i<2;i++){var result=tool.inspectCached(mapping);assertEquals(TmdbCatalogTool.CacheState.EXPIRED,result.state());assertNull(result.metadata());}
+        verifyNoInteractions(client,sources);
+    }
+    @Test void inspectingLruEntryCannotProtectItFromNormalEviction(){
+        stubTrend();properties.setCacheMaxEntries(2);session(budget()).getMetadata(1);session(budget()).getMetadata(2);
+        var mapping=new TmdbSourceRepository.Mapping(1,TmdbMetadata.Media.MOVIE,101,"외부",LocalDate.of(2020,1,1));
+        assertEquals(TmdbCatalogTool.CacheState.FRESH,tool.inspectCached(mapping).state());session(budget()).getMetadata(3);clearInvocations(client,sources);
+        assertEquals(TmdbCatalogTool.CacheState.MISS,tool.inspectCached(mapping).state());verifyNoInteractions(client,sources);
+    }
+    @Test void identityGateReusesNormalizedOriginalTitleAndMissingDateRemainsUnverified(){
+        var data=new TmdbMetadata(TmdbMetadata.Media.MOVIE,101,"번역 제목","Original Title","",false,LocalDate.of(2020,1,1),List.of(),100,List.of(),null,List.of(),List.of(),List.of(),false,"FEATURE","https://www.themoviedb.org/movie/101","ko-KR",Instant.EPOCH);
+        when(client.fetch(any(),anyLong(),any())).thenReturn(new TmdbHttpClient.Fetch(FOUND,data));tool.getExternal(com.example.recommend.chat.domain.ExternalWorkReference.from(data),budget(),Duration.ZERO);clearInvocations(client,sources);
+        assertEquals(TmdbCatalogTool.CacheState.FRESH,tool.inspectCached(new TmdbSourceRepository.Mapping(1,data.media(),101,"ＯＲＩＧＩＮＡＬ　ＴＩＴＬＥ",data.releaseDate())).state());
+        assertEquals(TmdbCatalogTool.CacheState.IDENTITY_UNVERIFIED,tool.inspectCached(new TmdbSourceRepository.Mapping(1,data.media(),101,"번역 제목",null)).state());verifyNoInteractions(client,sources);
+    }
     private static TmdbMetadata externalData(){return new TmdbMetadata(TmdbMetadata.Media.MOVIE,101,"외부","","공개 줄거리",false,LocalDate.of(2020,1,1),List.of(),100,List.of(),null,List.of(),List.of(),List.of(),false,"UNKNOWN","https://www.themoviedb.org/movie/101","ko-KR",Instant.EPOCH);}
     private TmdbCatalogTool.Session session(TurnBudget budget) {return tool.session(List.of(1L,2L,3L,4L),budget);}
     private TurnBudget budget(){return new TurnBudget(new AiProperties());}

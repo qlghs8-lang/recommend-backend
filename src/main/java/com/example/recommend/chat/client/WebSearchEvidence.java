@@ -56,6 +56,7 @@ public record WebSearchEvidence(WebSearchRequest.Purpose purpose, List<Passage> 
 
     static WebSearchEvidence from(Response response, Set<String> domains, ChatResponse.Usage usage, WebSearchRequest.Purpose purpose) {
         var result=inspect(response,domains,usage,purpose);
+        com.example.recommend.chat.service.ChatDiagnostics.web(result.reason());
         LOG.info("WEB_EVIDENCE_CHECK reason={} completedSearches={} pendingIgnored={} rejectedSources={} billableSearches={}",
                 result.reason(),result.completedSearches(),result.ignoredPendingActions(),result.rejectedSources(),
                 result.reportedBillableSearches()==null?"UNKNOWN":result.reportedBillableSearches());

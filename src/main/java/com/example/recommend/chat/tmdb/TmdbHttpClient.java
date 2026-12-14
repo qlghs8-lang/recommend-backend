@@ -24,6 +24,9 @@ public class TmdbHttpClient {
     public record Fetch(Status status, TmdbMetadata metadata) { }
     public record Reference(TmdbMetadata.Media media,long id,String title) { }
     public record Search(Status status,List<Reference> references) { public Search{references=List.copyOf(references);} }
+    public record Trends(Status status,List<Reference> references,Instant fetchedAt) {
+        public Trends{references=List.copyOf(references);}
+    }
 
     public TmdbHttpClient(TmdbProperties properties) { this(properties, URI.create("https://api.themoviedb.org/3/")); }
     // Package-private base substitution for local provider tests, never a configuration or model field.
@@ -104,6 +107,50 @@ public class TmdbHttpClient {
         catch(InterruptedException e){Thread.currentThread().interrupt();return new Search(Status.UNAVAILABLE,List.of());}
         catch(Exception e){return new Search(Status.INVALID_RESPONSE,List.of());}
         finally{if(future!=null&&!future.isDone())future.cancel(true);}
+    }
+    Trends trending(com.example.recommend.chat.client.ChatIntent.Media media,
+            com.example.recommend.chat.client.TrendingDiscovery.Window window,Duration remaining){
+        if(!properties.isEnabled()||http==null)return new Trends(Status.DISABLED,List.of(),null);
+        if(media==null||window==null)return new Trends(Status.NOT_ALLOWED,List.of(),null);
+        long started=System.nanoTime();long nanos=Math.min(remaining.toNanos(),Duration.ofSeconds(properties.getTimeoutSeconds()).toNanos());
+        if(nanos<=0)return new Trends(Status.TIMEOUT,List.of(),null);
+        CompletableFuture<HttpResponse<byte[]>> future=null;
+        try{
+            String kind=switch(media){case ANY->"all";case MOVIE->"movie";case TV->"tv";};
+            var request=HttpRequest.newBuilder(base.resolve("trending/"+kind+"/"+window.name().toLowerCase(Locale.ROOT)+"?language=ko-KR"))
+                    .header("Authorization","Bearer "+properties.getReadAccessToken()).header("Accept","application/json")
+                    .timeout(Duration.ofNanos(nanos)).GET().build();
+            future=http.sendAsync(request,info->new LimitedBody());long wait=nanos-(System.nanoTime()-started);if(wait<=0)throw new TimeoutException();
+            var response=future.get(wait,TimeUnit.NANOSECONDS);
+            if(response.statusCode()==429)return new Trends(Status.BUSY,List.of(),null);
+            if(response.statusCode()!=200)return new Trends(Status.UNAVAILABLE,List.of(),null);
+            if(!response.headers().firstValue("Content-Type").orElse("").split(";",2)[0].strip().equalsIgnoreCase("application/json"))return new Trends(Status.INVALID_RESPONSE,List.of(),null);
+            var root=JSON.readTree(response.body());
+            if(!root.isObject()||!root.path("results").isArray())throw new IllegalArgumentException();
+            var references=new LinkedHashMap<String,Reference>();
+            for(var item:array(root.get("results"),20)){
+                if(!item.isObject())throw new IllegalArgumentException();
+                String type=text(item,"media_type",20);
+                if(type.equals("person"))continue;
+                if(type.isBlank()&&media!=com.example.recommend.chat.client.ChatIntent.Media.ANY)type=kind;
+                if(!Set.of("movie","tv").contains(type)||!kind.equals("all")&&!kind.equals(type))throw new IllegalArgumentException();
+                if(!item.path("adult").isBoolean())throw new IllegalArgumentException();
+                if(item.get("adult").asBoolean())continue;
+                long id=number(item.get("id"));if(id<1||id>Integer.MAX_VALUE)throw new IllegalArgumentException();
+                String title=checkedText(item,type.equals("movie")?"title":"name",200);if(title.isBlank())throw new IllegalArgumentException();
+                var reference=new Reference(type.equals("movie")?TmdbMetadata.Media.MOVIE:TmdbMetadata.Media.TV,id,title);
+                String key=type+":"+id;
+                if(references.containsKey(key)&&!references.get(key).equals(reference))throw new IllegalArgumentException();
+                references.putIfAbsent(key,reference);
+            }
+            if(System.nanoTime()-started>=nanos)return new Trends(Status.TIMEOUT,List.of(),null);
+            return new Trends(Status.FOUND,new ArrayList<>(references.values()),Instant.now());
+        }catch(TimeoutException e){return new Trends(Status.TIMEOUT,List.of(),null);}
+        catch(InterruptedException e){Thread.currentThread().interrupt();return new Trends(Status.UNAVAILABLE,List.of(),null);}
+        catch(Exception e){
+            for(Throwable cause=e;cause!=null;cause=cause.getCause())if(cause instanceof HttpTimeoutException)return new Trends(Status.TIMEOUT,List.of(),null);
+            return new Trends(Status.INVALID_RESPONSE,List.of(),null);
+        }finally{if(future!=null&&!future.isDone())future.cancel(true);}
     }
     private static final class BodyLimitException extends RuntimeException { }
 

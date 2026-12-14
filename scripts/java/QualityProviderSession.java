@@ -89,11 +89,19 @@ public final class QualityProviderSession implements AutoCloseable {
             JsonNode clearance=pinned(directory.resolve("clearance.json"),clearancePin);
             need(clearance.properties().stream().map(Map.Entry::getKey).collect(java.util.stream.Collectors.toSet()).equals(Set.of("planSha256","accountAccess","countBilling","pricing","checkedAtMillis")),"CLEARANCE_REQUIRED");
             need(clearance.path("planSha256").asText().equals(planPin)&&clearance.path("accountAccess").asText().equals("VERIFIED")
-                &&clearance.path("countBilling").asText().equals("VERIFIED")&&clearance.path("pricing").asText().equals("VERIFIED"),"CLEARANCE_REQUIRED");
+                &&Set.of("VERIFIED","UNKNOWN").contains(clearance.path("countBilling").asText())&&clearance.path("pricing").asText().equals("VERIFIED"),"CLEARANCE_REQUIRED");
             long checked=clearance.path("checkedAtMillis").asLong(-1);
             need(clearance.path("checkedAtMillis").isIntegralNumber()&&checked>=0&&now>=checked&&now-checked<86_400_000L,"STALE_CLEARANCE");
             JsonNode approval=pinned(directory.resolve("approval.json"),approvalPin);
-            need(approval.properties().stream().map(Map.Entry::getKey).collect(java.util.stream.Collectors.toSet()).equals(Set.of("decision","planSha256","clearanceSha256","issuedAtMillis","expiresAtMillis")),"AUTHORIZATION_REQUIRED");
+            var approvalKeys=new HashSet<>(Set.of("decision","planSha256","clearanceSha256","issuedAtMillis","expiresAtMillis"));
+            if(clearance.path("countBilling").asText().equals("UNKNOWN")){
+                approvalKeys.addAll(Set.of("countBillingRiskAccepted","connectivityReportSha256"));
+                need(approval.path("countBillingRiskAccepted").isBoolean()&&approval.path("countBillingRiskAccepted").asBoolean(),"AUTHORIZATION_REQUIRED");
+                JsonNode probe=pinned(directory.resolve("connectivity-report.json"),approval.path("connectivityReportSha256").asText());
+                connection(probe,planPin,now);
+                need(plan.path("connectivityReservationUsd").asText().equals("0.00035200"),"INVALID_PLAN");
+            }
+            need(approval.properties().stream().map(Map.Entry::getKey).collect(java.util.stream.Collectors.toSet()).equals(approvalKeys),"AUTHORIZATION_REQUIRED");
             need(approval.path("decision").asText().equals("APPROVE_SINGLE_RUN")&&approval.path("planSha256").asText().equals(planPin)
                 &&approval.path("clearanceSha256").asText().equals(clearancePin),"AUTHORIZATION_REQUIRED");
             long issued=approval.path("issuedAtMillis").asLong(-1),expires=approval.path("expiresAtMillis").asLong(-1);
@@ -101,6 +109,24 @@ public final class QualityProviderSession implements AutoCloseable {
                 &&issued>=0&&now>=issued&&now<expires&&expires-issued<=86_400_000L,"STALE_APPROVAL");
             checkPlan(root,plan);return new Grant(root,plan,planPin,approvalPin,expires);
         }
+    }
+    static void connection(JsonNode probe,String planPin,long now){
+        need(probe.properties().stream().map(Map.Entry::getKey).collect(java.util.stream.Collectors.toSet()).equals(Set.of(
+            "protocol","origin","status","planSha256","model","serviceTier","countAttempts","generationAttempts","countedInput",
+            "usage","text","reservationUsd","countBilling","actualBilling","finishedAtMillis")),"CONNECTIVITY_REQUIRED");
+        for(var e:Map.ofEntries(Map.entry("protocol","CHAT_QUALITY_CONNECTION_V1"),Map.entry("origin","PROVIDER"),
+            Map.entry("status","PASS_CONNECTION_PROBE"),Map.entry("planSha256",planPin),Map.entry("model",MODEL),Map.entry("serviceTier","default"),
+            Map.entry("text","OK"),Map.entry("reservationUsd","0.00035200"),Map.entry("countBilling","UNKNOWN"),Map.entry("actualBilling","UNKNOWN")).entrySet())
+            need(probe.path(e.getKey()).isTextual()&&probe.path(e.getKey()).asText().equals(e.getValue()),"CONNECTIVITY_REQUIRED");
+        for(String field:List.of("countAttempts","generationAttempts"))need(probe.path(field).isIntegralNumber()&&probe.path(field).asLong()==1,"CONNECTIVITY_REQUIRED");
+        long count=probe.path("countedInput").asLong(-1),finished=probe.path("finishedAtMillis").asLong(-1);
+        need(probe.path("countedInput").isIntegralNumber()&&count>0&&count<=1024&&probe.path("finishedAtMillis").isIntegralNumber()
+            &&finished>=0&&now>=finished&&now-finished<86_400_000L,"CONNECTIVITY_REQUIRED");
+        var usage=probe.path("usage");
+        need(usage.properties().stream().map(Map.Entry::getKey).collect(java.util.stream.Collectors.toSet()).equals(Set.of("input_tokens","output_tokens","total_tokens")),"CONNECTIVITY_REQUIRED");
+        for(String field:List.of("input_tokens","output_tokens","total_tokens"))need(usage.path(field).isIntegralNumber(),"CONNECTIVITY_REQUIRED");
+        long input=usage.path("input_tokens").asLong(-1),output=usage.path("output_tokens").asLong(-1);
+        need(input>0&&input<=count&&output>0&&output<=128&&usage.path("total_tokens").asLong(-1)==input+output,"CONNECTIVITY_REQUIRED");
     }
     static void checkPlan(Path root,JsonNode plan) throws Exception {
         need(plan.path("model").asText().equals(MODEL)&&plan.path("serviceTier").asText().equals("default"),"INVALID_PLAN");
@@ -231,7 +257,9 @@ public final class QualityProviderSession implements AutoCloseable {
             turn==3&&format.equals("catalog_rationale")&&stages==1),"UNEXPECTED_ROUTE");
         int max=body.path("max_output_tokens").asInt();need(max>0&&max<=800-usedOutput&&(stages!=0||max==544)&&requests<9,"RESERVATION_LIMIT");
         BigDecimal amount=new BigDecimal("5000.00").add(BigDecimal.valueOf(max).multiply(new BigDecimal("0.50"))).divide(new BigDecimal("1000000")).multiply(new BigDecimal("1.10"));
-        need(reservation.add(amount).compareTo(new BigDecimal("0.20"))<=0,"RESERVATION_LIMIT");
+        BigDecimal prior=origin.equals("PROVIDER")?new BigDecimal(plan.path("connectivityReservationUsd").asText("0")):BigDecimal.ZERO;
+        need(prior.signum()>=0&&prior.compareTo(new BigDecimal("0.00035200"))<=0
+            &&reservation.add(amount).add(prior).compareTo(new BigDecimal("0.20"))<=0,"RESERVATION_LIMIT");
         reservation=reservation.add(amount);requests++;stages++;activeRequest=requests;
         JsonNode countBody=tokenBody(body);String inputPin=digest(countBody),generationPin=digest(body);
         event("RESERVED",Map.of("request",requests,"turnIndex",turn,"stage",format,"reservedInput",20000,"reservedOutput",max,

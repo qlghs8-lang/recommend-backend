@@ -22,13 +22,13 @@ class ClarificationReasonTest {
             assertFalse(variant.get("additionalProperties").asBoolean());
             assertEquals(1, properties.get("route").get("enum").size());
             assertEquals(List.of("string", "null"), properties.get("reason").get("type").valueStream().map(n -> n.asString()).toList());
-            assertEquals(4, properties.get("reason").get("enum").size());
+            assertEquals(Clarification.Reason.values().length + 1, properties.get("reason").get("enum").size());
             assertTrue(properties.get("reason").get("enum").valueStream().anyMatch(n -> n.isNull()));
         }
         assertEquals(1, branches); // The recorded route-only completion has no matching provider schema branch.
     }
 
-    @Test void explicitGeneralClarificationPreservesLegacyReplyAndMakesNoLookupOrGeneration() {
+    @Test void explicitGeneralClarificationPreservesLegacyPlanButAsksForGoalWithoutLookupOrGeneration() {
         var legacy = ClassifierPlan.parseProvider(DurationClarificationTest.wire("{\"route\":\"CLARIFY\"}"), CONTEXT);
         var explicit = ClassifierPlan.parseProvider(DurationClarificationTest.wire("{\"route\":\"CLARIFY\",\"reason\":null,\"source\":null}"), CONTEXT);
         assertEquals(legacy, explicit); assertNull(explicit.clarification());
@@ -36,7 +36,8 @@ class ClarificationReasonTest {
         var details = mock(CatalogDetails.class); var lists = mock(ChatInteractionReader.class);
         when(client.classify(anyList(), any())).thenReturn(explicit);
         var response = new ChatRouter(client, recs, lists, details, new AiProperties()).reply(7, CONTEXT);
-        assertTrue(response.message().contains("제목·카탈로그 ID"));
+        assertTrue(response.message().contains("어떤 도움이"));
+        assertFalse(response.message().contains("제목·카탈로그 ID"));
         assertFalse(response.catalogGrounded()); assertTrue(response.contentIds().isEmpty());
         verify(client).classify(anyList(), any()); verifyNoMoreInteractions(client); verifyNoInteractions(recs, details, lists);
     }

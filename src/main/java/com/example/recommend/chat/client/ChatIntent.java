@@ -9,7 +9,7 @@ import tools.jackson.databind.json.JsonMapper;
 public record ChatIntent(Route route, Media media, String title, Long contentId, Integer releaseYear,
         Integer referenceTurn, Integer referencePosition, String question) {
     public enum Route { RECOMMEND, PERSONALIZED, LIST_LIKE, LIST_DISLIKE, LIST_BOOKMARK,
-        DETAIL, RATIONALE, EXPLAIN, DENIED, CLARIFY, UNSUPPORTED, OUT_OF_SCOPE, GREETING }
+        DETAIL, RATIONALE, EXPLAIN, DENIED, CLARIFY, UNSUPPORTED, OUT_OF_SCOPE, GREETING, DISCUSS, TRENDING }
     public enum Media { ANY, MOVIE, TV }
     private static final JsonMapper JSON = JsonMapper.builder()
             .enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION)

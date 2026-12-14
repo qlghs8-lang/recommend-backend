@@ -45,7 +45,7 @@ class TitleBoundaryPlanTest {
         var schema = ConversationQualityCorpus.JSON.readTree(ConversationQualityCorpus.JSON.writeValueAsString(ClassifierPlan.operationSchema()));
         var variant = schema.get("anyOf").get(5);
         assertEquals(List.of("route", "reason", "source"), variant.get("properties").propertyNames().stream().toList());
-        assertEquals(List.of("TV_DURATION_UNIT", "TITLE_BOUNDARY", "QUALITATIVE_COMPARISON"), variant.get("properties").get("reason").get("enum").valueStream().filter(n -> !n.isNull()).map(n -> n.asString()).toList());
+        assertEquals(List.of("TV_DURATION_UNIT", "TITLE_BOUNDARY", "QUALITATIVE_COMPARISON", "LATEST_DISCOVERY", "WORK_TARGET", "REQUEST_LIMIT", "REQUEST_GOAL"), variant.get("properties").get("reason").get("enum").valueStream().filter(n -> !n.isNull()).map(n -> n.asString()).toList());
         assertTrue(variant.get("properties").get("reason").get("enum").valueStream().anyMatch(n -> n.isNull()));
         assertFalse(variant.get("additionalProperties").asBoolean()); assertEquals(3, variant.get("required").size());
     }

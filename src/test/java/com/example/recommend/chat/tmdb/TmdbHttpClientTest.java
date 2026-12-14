@@ -153,6 +153,33 @@ class TmdbHttpClientTest {
         assertEquals(FOUND,client.search("Spider-Man: Across the Spider-Verse & 2",Duration.ofSeconds(3)).status());
         assertEquals("/3/search/multi?language=ko-KR&include_adult=false&page=1&query=Spider-Man%3A+Across+the+Spider-Verse+%26+2",path.get());assertEquals(1,calls.get());
     }
+    @Test void trendingUsesOnlyEnumeratedMediaWindowAndKoreanDisplayLanguage(){
+        for(var media:com.example.recommend.chat.client.ChatIntent.Media.values())for(var window:com.example.recommend.chat.client.TrendingDiscovery.Window.values()){
+            String type=media==com.example.recommend.chat.client.ChatIntent.Media.TV?"tv":"movie";
+            body="{\"results\":[{\"id\":7,\"media_type\":\""+type+"\",\"adult\":false,\"title\":\"영화\",\"name\":\"시리즈\"}]}";
+            var result=client.trending(media,window,Duration.ofSeconds(3));assertEquals(FOUND,result.status());assertNotNull(result.fetchedAt());assertEquals(1,result.references().size());
+            String segment=media==com.example.recommend.chat.client.ChatIntent.Media.ANY?"all":type;
+            assertEquals("/3/trending/"+segment+"/"+window.name().toLowerCase(Locale.ROOT)+"?language=ko-KR",path.get());
+        }
+        assertEquals(6,calls.get());
+    }
+    @Test void trendingRejectsUnsafeShapeAndSkipsPeopleAdultAndDuplicateReferences(){
+        var media=com.example.recommend.chat.client.ChatIntent.Media.ANY;var window=com.example.recommend.chat.client.TrendingDiscovery.Window.WEEK;
+        body="{\"results\":[{\"media_type\":\"person\"},{\"media_type\":\"movie\",\"adult\":true},{\"media_type\":\"movie\",\"adult\":false,\"id\":7,\"title\":\"영화\"},{\"media_type\":\"movie\",\"adult\":false,\"id\":7,\"title\":\"영화\"}]}";
+        assertEquals(1,client.trending(media,window,Duration.ofSeconds(3)).references().size());
+        for(String invalid:List.of("{\"results\":[] ,\"results\":[]}","{\"results\":[]} {}","{\"results\":[{\"media_type\":\"movie\",\"id\":7,\"title\":\"영화\",\"adult\":\"false\"}]}","{\"results\":[{\"media_type\":\"movie\",\"id\":-1,\"title\":\"영화\",\"adult\":false}]}","{\"results\":[{\"media_type\":\"unknown\"}]}"," ".repeat(TmdbHttpClient.MAX_BYTES+1))){
+            body=invalid;assertEquals(INVALID_RESPONSE,client.trending(media,window,Duration.ofSeconds(3)).status());
+        }
+    }
+    @Test void trendingDoesNotFollowRedirectsRetryErrorsOrWaitBeyondRemainingTime(){
+        var media=com.example.recommend.chat.client.ChatIntent.Media.MOVIE;var window=com.example.recommend.chat.client.TrendingDiscovery.Window.DAY;
+        for(int code:new int[]{302,401,429,500}){status=code;assertEquals(code==429?BUSY:UNAVAILABLE,client.trending(media,window,Duration.ofSeconds(3)).status());}
+        assertEquals(4,calls.get());status=200;body="{\"results\":[]}";contentType="text/html";
+        assertEquals(INVALID_RESPONSE,client.trending(media,window,Duration.ofSeconds(3)).status());
+        contentType="application/json";slowBody=true;
+        assertEquals(TIMEOUT,client.trending(media,window,Duration.ofMillis(100)).status());
+        assertEquals(TIMEOUT,client.trending(media,window,Duration.ZERO).status());assertEquals(6,calls.get());
+    }
     private static String movie() { return """
             {"id":7,"title":"테스트 영화","original_title":"Example","overview":"줄거리","release_date":"2020-01-01",
              "genres":[{"id":1,"name":"드라마"}],"runtime":100,"poster_path":"/poster.jpg",

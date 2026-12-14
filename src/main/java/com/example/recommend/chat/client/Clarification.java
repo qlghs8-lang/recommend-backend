@@ -5,7 +5,8 @@ import tools.jackson.databind.JsonNode;
 
 /** A bounded reason with verbatim current-user evidence, never a model-authored reply. */
 public record Clarification(Reason reason, String source) {
-    public enum Reason { TV_DURATION_UNIT, TITLE_BOUNDARY, QUALITATIVE_COMPARISON }
+    public enum Reason { TV_DURATION_UNIT, TITLE_BOUNDARY, QUALITATIVE_COMPARISON,
+        LATEST_DISCOVERY, WORK_TARGET, REQUEST_LIMIT, REQUEST_GOAL }
 
     public Clarification {
         if (reason == null || source == null || source.isBlank() || source.length() > 100

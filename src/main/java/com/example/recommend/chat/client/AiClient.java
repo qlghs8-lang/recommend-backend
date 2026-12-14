@@ -22,6 +22,9 @@ public interface AiClient extends AutoCloseable {
     default ChatResponse explain(String question, TurnBudget budget) {
         throw com.example.recommend.chat.service.ChatException.unavailable();
     }
+    default ChatResponse explainWithContext(java.util.List<AiMessage> context, TurnBudget budget) {
+        return explain(context.get(context.size() - 1).text(), budget);
+    }
     default ChatPlan classify(java.util.List<AiMessage> messages, TurnBudget budget) {
         throw com.example.recommend.chat.service.ChatException.unavailable();
     }

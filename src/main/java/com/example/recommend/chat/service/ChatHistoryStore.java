@@ -20,6 +20,9 @@ public class ChatHistoryStore {
     public static final int MAX_CONTEXT_MESSAGES = 12;
     public static final int MAX_CONTEXT_CHARS = 12000;
     public static final int MAX_ROOM_MESSAGES = 200;
+    static final int MAX_ASSISTANT_CONTEXT_CHARS = 2000;
+    static final String OMITTED_ANSWER = "[문맥 길이 제한으로 이전 답변 본문 생략. 작품 설명과 이전 해설은 이 메시지에 포함되지 않음.]";
+    private static final tools.jackson.databind.json.JsonMapper JSON = tools.jackson.databind.json.JsonMapper.builder().build();
     private final ChatRoomRepository rooms;
     private final ChatMessageRepository messages;
     private final UserRepository users;
@@ -68,17 +71,29 @@ public class ChatHistoryStore {
             var prompt = recent.get(i + 1);
             if (answer.getRole() != ChatMessage.Role.ASSISTANT || prompt.getRole() != ChatMessage.Role.USER)
                 throw ChatException.conflict();
-            if (chars + answer.getText().length() + prompt.getText().length() > MAX_CONTEXT_CHARS) break;
-            chars += answer.getText().length() + prompt.getText().length();
-            if (!answer.getText().startsWith(ChatInteractionReader.LIST_PREFIX)) {
-                var saved = answer.provenance();
-                if (saved != null) provenance.put(context.size(), saved);
-            }
             // Keep private reaction/taste snapshots in UI history only, not future provider input.
+            boolean privateList = answer.getText().startsWith(ChatInteractionReader.LIST_PREFIX);
+            var saved = answer.provenance();
+            if (privateList && (saved == null || !saved.conditionOnly() || !saved.request().equals(prompt.getText()))) saved = null;
+            if (saved != null && saved.independentReferences() && !saved.request().equals(prompt.getText()))
+                throw ChatException.invalidResponse();
+            var conditions = saved == null ? null : saved.conditions();
+            var ids = privateList ? List.<Long>of() : answer.referencedIds();
+            var external = privateList ? List.<ExternalWorkReference>of() : answer.externalWorks();
+            String body = ChatTaste.withoutSnapshots(ReactionSummary.withoutSnapshots(ChatInteractionReader.providerHistory(answer.getText())));
+            // Charge only model-visible state, not the private provenance retained for server validation.
+            int metadataChars = (conditions == null ? 0 : JSON.writeValueAsString(conditions).length())
+                    + (conditions != null || !ids.isEmpty() || !external.isEmpty() ? 128 : 0);
+            int fixedChars = prompt.getText().length() + metadataChars;
+            // Omit whole assistant prose rather than slicing a claim, negation or surrogate pair.
+            // Original USER text and trusted metadata remain indivisible, within the same total budget.
+            if (body.length() > MAX_ASSISTANT_CONTEXT_CHARS || chars + fixedChars + body.length() > MAX_CONTEXT_CHARS)
+                body = OMITTED_ANSWER;
+            if (chars + fixedChars + body.length() > MAX_CONTEXT_CHARS) break;
+            chars += fixedChars + body.length();
+            if (saved != null) provenance.put(context.size(), saved);
             context.add(new AiMessage(AiMessage.Role.ASSISTANT,
-                    ChatTaste.withoutSnapshots(ReactionSummary.withoutSnapshots(ChatInteractionReader.providerHistory(answer.getText()))),
-                    answer.getText().startsWith(ChatInteractionReader.LIST_PREFIX) ? List.of() : answer.referencedIds(),
-                    answer.getText().startsWith(ChatInteractionReader.LIST_PREFIX) ? List.of() : answer.externalWorks()));
+                    body, ids, external, conditions, saved != null && saved.carriedConditions()));
             context.add(new AiMessage(AiMessage.Role.USER, prompt.getText()));
         }
         Collections.reverse(context);

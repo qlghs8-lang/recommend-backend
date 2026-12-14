@@ -8,6 +8,39 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 class ClassifierPlanTest {
+    @Test void liveRecommendationRequiresModeAndRejectsMalformedModesWithoutLegacyFallback() {
+        String wire = """
+                {"composition":{"requests":[{"route":"RECOMMEND","mode":"NEW","media":"ANY","mediaSource":null}],
+                "comparison":false,"splitAfter":null},"constraints":[]}
+                """;
+        var context = List.of(new AiMessage(AiMessage.Role.USER, "아무거나 추천해줘"));
+        assertEquals(ChatPlan.RecommendationMode.NEW, ClassifierPlan.parseProvider(wire, context).recommendationMode());
+        for (String invalid : List.of(wire.replace("\"mode\":\"NEW\",", ""), wire.replace("\"NEW\"", "null"),
+                wire.replace("\"NEW\"", "\"SQL\""), wire.replace("\"mode\":\"NEW\"", "\"mode\":\"NEW\",\"mode\":\"RESET\""),
+                wire.replace("\"mode\":\"NEW\"", "\"mode\":\"NEW\",\"userId\":7")))
+            assertThrows(ChatException.class, () -> ClassifierPlan.parseProvider(invalid, context));
+    }
+
+    @Test void modeCannotTakeConditionsFromAssistantOrAnAdjacentOperation() {
+        String wire = """
+                {"composition":{"requests":[{"route":"RECOMMEND","mode":"CONTINUE","media":"MOVIE","mediaSource":"영화"}],
+                "comparison":false,"splitAfter":null},"constraints":[]}
+                """;
+        var assistantOnly = List.of(new AiMessage(AiMessage.Role.ASSISTANT, "영화"), new AiMessage(AiMessage.Role.USER, "그대로 추천"));
+        assertThrows(ChatException.class, () -> ClassifierPlan.parseProvider(wire, assistantOnly));
+        var context = List.of(new AiMessage(AiMessage.Role.USER, "영화 추천"), new AiMessage(AiMessage.Role.USER, "아무거나 골라줘"));
+        assertEquals(ChatPlan.RecommendationMode.CONTINUE, ClassifierPlan.parseProvider(wire, context).recommendationMode());
+        for (String mode : List.of("NEW", "RESET"))
+            assertThrows(ChatException.class, () -> ClassifierPlan.parseProvider(wire.replace("CONTINUE", mode), context));
+        String compound = """
+                {"composition":{"requests":[{"route":"LIST_BOOKMARK","media":"MOVIE"},
+                {"route":"RECOMMEND","mode":"NEW","media":"MOVIE","mediaSource":"영화"}],
+                "comparison":false,"splitAfter":"보여주고"},"constraints":[]}
+                """;
+        assertThrows(ChatException.class, () -> ClassifierPlan.parseProvider(compound,
+                List.of(new AiMessage(AiMessage.Role.USER, "영화 찜 목록 보여주고 아무거나 추천"))));
+    }
+
     private static String plan(String operations, String split) {
         return "{\"requests\":[" + operations + "],\"comparison\":false,\"constraints\":[],\"splitAfter\":" + split + "}";
     }

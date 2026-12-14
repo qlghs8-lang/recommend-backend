@@ -49,23 +49,25 @@ public class ChatMessage {
     public ChatMessage(ChatRoom room,String text,java.util.List<Long> ids,RecommendationProvenance provenance,java.util.List<ExternalWorkReference> external) {
         this(room, text, ids);
         if (provenance != null) {
-            if (!provenance.ids().equals(ids)) throw com.example.recommend.chat.service.ChatException.invalidResponse();
+            if (!provenance.permitsPublicReferences(ids)) throw com.example.recommend.chat.service.ChatException.invalidResponse();
             recommendationProvenance = provenance.encode();
         }
-        if(!external.isEmpty()&&(!ids.isEmpty()||provenance!=null))throw com.example.recommend.chat.service.ChatException.invalidResponse();
+        if(!external.isEmpty()&&(!ids.isEmpty()||provenance!=null&&!provenance.conditionOnly()))throw com.example.recommend.chat.service.ChatException.invalidResponse();
         externalReferences=ExternalWorkReference.encode(external);
     }
 
     public java.util.List<ExternalWorkReference> externalWorks(){
         var result=ExternalWorkReference.decode(externalReferences);
-        if(!result.isEmpty()&&(role!=Role.ASSISTANT||!referencedIds().isEmpty()||recommendationProvenance!=null))throw com.example.recommend.chat.service.ChatException.invalidResponse();
+        if(!result.isEmpty()&&(role!=Role.ASSISTANT||!referencedIds().isEmpty()
+                ||recommendationProvenance!=null&&!provenance().conditionOnly()))throw com.example.recommend.chat.service.ChatException.invalidResponse();
         return result;
     }
 
     public RecommendationProvenance provenance() {
         if (recommendationProvenance == null) return null; // Legacy rows are intentionally not reconstructed from text.
         var result = RecommendationProvenance.decode(recommendationProvenance);
-        if (role != Role.ASSISTANT || !result.ids().equals(referencedIds()))
+        if (role != Role.ASSISTANT || !result.permitsPublicReferences(referencedIds())
+                || result.independentReferences() && contentReferences != null && referencedIds().isEmpty())
             throw com.example.recommend.chat.service.ChatException.invalidResponse();
         return result;
     }

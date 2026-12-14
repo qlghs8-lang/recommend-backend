@@ -51,3 +51,5 @@ __pycache__/
 
 # Local isolated AI evidence builds
 /.ai-evidence/
+/scripts/evaluation/promptfoo/node_modules/
+/deploy/.demo-secrets/

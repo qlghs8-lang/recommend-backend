@@ -88,4 +88,136 @@ class ExternalDiscoveryEnrichmentTest {
         var ref=com.example.recommend.chat.domain.ExternalWorkReference.from(data(2020));when(tool.getExternal(eq(ref),any(),any())).thenReturn(new TmdbCatalogTool.ExternalResult(TmdbHttpClient.Status.FOUND,data(2021),false));
         var response=service.detail(ref,"그 작품 상세",new TurnBudget(new AiProperties()));assertTrue(response.message().contains("지금 함께 확인하지 못했어요"));assertFalse(response.message().contains("2021"));assertEquals(List.of(ref),response.externalReferences());
     }
+
+    TmdbMetadata presentedData(){
+        return new TmdbMetadata(TmdbMetadata.Media.TV,88,"공개 합성 시리즈","Synthetic","ENDING_SECRET "+"🎬".repeat(240),false,
+                LocalDate.of(2020,1,1),List.of("드라마"),null,List.of(45),null,
+                List.of(new TmdbMetadata.Person(1,"출연가"),new TmdbMetadata.Person(2,"출연나"),new TmdbMetadata.Person(3,"출연다")),
+                List.of(new TmdbMetadata.Person(4,"회차감독가"),new TmdbMetadata.Person(5,"회차감독나")),
+                List.of(new TmdbMetadata.Person(6,"창작자가"),new TmdbMetadata.Person(7,"창작자나")),true,"EPISODE",
+                "https://www.themoviedb.org/tv/88","ko-KR",Instant.EPOCH);
+    }
+    ChatResponse presented(TmdbMetadata data,ResponsePresentation presentation){
+        var ref=com.example.recommend.chat.domain.ExternalWorkReference.from(data);
+        when(tool.getExternal(eq(ref),any(),any())).thenReturn(new TmdbCatalogTool.ExternalResult(TmdbHttpClient.Status.FOUND,data,true));
+        var budget=new TurnBudget(new AiProperties());budget.presentation(presentation);
+        return service.detail(ref,"그 작품 "+presentation.source(),budget);
+    }
+    @Test void externalPlotOnlyBriefKeepsIdentitySourceAndUnicodeWithoutUnrequestedFactSections(){
+        var data=presentedData();var response=presented(data,new ResponsePresentation(1,ResponsePresentation.Focus.PLOT,true,false,"줄거리만 짧게"));
+        String text=response.message();assertTrue(text.contains("ENDING_SECRET"));assertTrue(text.contains("…"));assertFalse(text.contains("🎬".repeat(121)));
+        assertTrue(text.codePoints().noneMatch(c->c>=0xD800&&c<=0xDFFF));assertFalse(text.contains("TMDB 장르"));assertFalse(text.contains("TMDB 출연진"));assertFalse(text.contains("회당 시간"));
+        assertTrue(text.contains("https://www.themoviedb.org/tv/88"));assertTrue(text.contains("1970-01-01 09:00:00 KST"));
+        assertFalse(response.catalogGrounded());assertTrue(response.contentIds().isEmpty());assertNull(response.provenance());
+        assertEquals(List.of(com.example.recommend.chat.domain.ExternalWorkReference.from(data)),response.externalReferences());
+        verify(tool,times(1)).getExternal(any(),any(),eq(Duration.ofSeconds(5)));verifyNoMoreInteractions(tool);
+    }
+    @Test void explicitSpoilerAvoidanceSuppressesRawExternalPlotForEverySupportedFocus(){
+        for(var focus:ResponsePresentation.Focus.values()){
+            String text=presented(presentedData(),new ResponsePresentation(1,focus,false,true,"스포일러 없이")).message();
+            assertFalse(text.contains("ENDING_SECRET"));assertFalse(text.contains("🎬"));
+            if(focus!=ResponsePresentation.Focus.REASONS)assertTrue(text.contains("원문 줄거리는 생략"));
+            assertTrue(text.contains("TMDB 출처:"));assertTrue(text.contains("카탈로그 밖"));
+        }
+        verify(tool,times(3)).getExternal(any(),any(),any());verifyNoMoreInteractions(tool);
+    }
+    @Test void briefFullExternalDetailBoundsPeopleAndPreservesTvCreditRoles(){
+        String text=presented(presentedData(),new ResponsePresentation(1,ResponsePresentation.Focus.FULL,true,false,"간단히")).message();
+        assertTrue(text.contains("회당 시간(전체 시청 시간 아님): [45]분"));assertTrue(text.contains("출연가, 출연나"));assertFalse(text.contains("출연다"));
+        assertTrue(text.contains("TMDB 회차 참여 감독(일부): 회차감독가"));assertFalse(text.contains("회차감독나"));
+        assertTrue(text.contains("TMDB 기획·창작자: 창작자가"));assertFalse(text.contains("창작자나"));assertFalse(text.contains("TMDB 감독:"));
+    }
+    @Test void reasonsFocusDoesNotInventExternalRecommendationOrPersonalTasteEvidence(){
+        String text=presented(presentedData(),new ResponsePresentation(1,ResponsePresentation.Focus.REASONS,true,false,"이유만 짧게")).message();
+        assertTrue(text.contains("TMDB 장르: 드라마"));assertTrue(text.contains("개인별 추천 이유·적합성을 확인한 결과는 아니에요"));
+        assertFalse(text.contains("ENDING_SECRET"));assertFalse(text.contains("TMDB 줄거리:"));assertFalse(text.contains("TMDB 출연진"));
+    }
+    @Test void presentationDoesNotAuthorizeWebResearchOrAvailabilityEnrichment(){
+        @SuppressWarnings("unchecked") org.springframework.beans.factory.ObjectProvider<OttDetailEnrichment> ott=mock(org.springframework.beans.factory.ObjectProvider.class);
+        @SuppressWarnings("unchecked") org.springframework.beans.factory.ObjectProvider<WebResearchDetailEnrichment> research=mock(org.springframework.beans.factory.ObjectProvider.class);
+        service=new ExternalDiscoveryEnrichment(tool,ott,research);
+        presented(presentedData(),new ResponsePresentation(1,ResponsePresentation.Focus.PLOT,true,true,"관람평도 줄거리만 짧게 스포일러 없이"));
+        verifyNoInteractions(ott,research);verify(tool,times(1)).getExternal(any(),any(),any());verifyNoMoreInteractions(tool);
+    }
+    @Test void presentationCannotBypassExternalIdentityOrUnavailableStatus(){
+        var ref=com.example.recommend.chat.domain.ExternalWorkReference.from(data(2020));var budget=new TurnBudget(new AiProperties());
+        budget.presentation(new ResponsePresentation(1,ResponsePresentation.Focus.PLOT,true,true,"줄거리만 짧게 스포일러 없이"));
+        for(var result:List.of(new TmdbCatalogTool.ExternalResult(TmdbHttpClient.Status.FOUND,data(2021),false),new TmdbCatalogTool.ExternalResult(TmdbHttpClient.Status.UNAVAILABLE,null,false))){
+            when(tool.getExternal(eq(ref),any(),any())).thenReturn(result);
+            var response=service.detail(ref,"그 작품 줄거리만 짧게 스포일러 없이",budget);
+            assertTrue(response.message().contains("지금 함께 확인하지 못했어요"));assertFalse(response.message().contains("2021"));
+            assertEquals(List.of(ref),response.externalReferences());assertTrue(response.contentIds().isEmpty());assertFalse(response.catalogGrounded());
+        }
+        verify(tool,times(2)).getExternal(any(),any(),any());verifyNoMoreInteractions(tool);
+    }
+    TmdbMetadata discoveryData(long id,int minutes,String overview){
+        return new TmdbMetadata(TmdbMetadata.Media.MOVIE,id,"요리 작품"+id,"Cooking",overview,false,LocalDate.of(2020,1,1),List.of("드라마"),minutes,List.of(),null,
+                List.of(),List.of(),List.of(),false,"UNKNOWN","https://www.themoviedb.org/movie/"+id,"ko-KR",Instant.EPOCH);
+    }
+    @Test void presentedCountIsAppliedAfterHardFiltersAndOnlyShownReferencesAreReturned(){
+        String question="요리 90분 이하 한 편만 스포일러 없이";
+        var minutes=new RecommendationConstraint(RecommendationConstraint.Kind.MINUTES_MAX,"90","90분 이하",List.of());
+        var planned=new RecommendationCriteria(List.of(topic,minutes),Set.of(),Set.of(),false,ChatPlan.RecommendationMode.NEW);
+        var state=com.example.recommend.chat.domain.RecommendationProvenance.conditionState(question,planned.constraints());
+        var original=new ChatResponse("카탈로그 후보 없음",null,false,List.of(),state);var budget=new TurnBudget(new AiProperties());
+        budget.presentation(new ResponsePresentation(1,ResponsePresentation.Focus.PLOT,true,true,"한 편만 스포일러 없이"));
+        var good=discoveryData(78,85,"요리 ENDING_SECRET");
+        for(int firstMinutes:List.of(90,150)){
+            var first=discoveryData(77,firstMinutes,"요리 ENDING_SECRET");when(tool.discover(eq("요리"),any(),any())).thenReturn(List.of(first,good));
+            var result=service.supplement(original,planned,question,budget);
+            assertEquals(List.of(com.example.recommend.chat.domain.ExternalWorkReference.from(firstMinutes==90?first:good)),result.externalReferences());
+            assertFalse(result.message().contains(firstMinutes==90?"요리 작품78":"요리 작품77"));assertFalse(result.message().contains("ENDING_SECRET"));
+            assertTrue(result.message().contains("원문 줄거리는 생략"));assertSame(state,result.provenance());assertTrue(result.contentIds().isEmpty());assertFalse(result.catalogGrounded());
+        }
+        verify(tool,times(2)).discover(eq("요리"),any(),eq(Duration.ofSeconds(5)));verifyNoMoreInteractions(tool);
+    }
+    @Test void presentedPlotOnlyBriefKeepsUnicodeAndDoesNotDuplicateTheReasonQuote(){
+        var data=discoveryData(77,90,"요리 "+"🎬".repeat(240));when(tool.discover(anyString(),any(),any())).thenReturn(List.of(data));
+        var budget=new TurnBudget(new AiProperties());budget.presentation(new ResponsePresentation(1,ResponsePresentation.Focus.PLOT,true,false,"줄거리만 짧게"));
+        String text=service.supplement(empty,criteria,"요리 줄거리만 짧게",budget).message();
+        assertTrue(text.contains("TMDB 줄거리: 요리 "));assertTrue(text.contains("…"));assertFalse(text.contains("🎬".repeat(121)));
+        assertTrue(text.codePoints().noneMatch(c->c>=0xD800&&c<=0xDFFF));assertFalse(text.contains("요청 연결 단서"));assertFalse(text.contains("TMDB 장르:"));assertTrue(text.contains(data.sourceUrl()));
+    }
+    @Test void presentedReasonsRetainPublicEvidenceOnlyWhenSpoilerAvoidanceIsNotRequested(){
+        when(tool.discover(anyString(),any(),any())).thenReturn(List.of(discoveryData(77,90,"요리 ENDING_SECRET 내용을 다룬다.")));
+        for(boolean spoilerFree:List.of(false,true)){
+            var budget=new TurnBudget(new AiProperties());budget.presentation(new ResponsePresentation(1,ResponsePresentation.Focus.REASONS,true,spoilerFree,"이유만 짧게"));
+            String text=service.supplement(empty,criteria,"요리 이유만 짧게",budget).message();
+            assertEquals(!spoilerFree,text.contains("ENDING_SECRET"));assertEquals(!spoilerFree,text.contains("요청 연결 단서"));assertFalse(text.contains("TMDB 줄거리:"));
+            assertTrue(text.contains("TMDB 장르: 드라마"));assertTrue(text.contains("주제 적합성·현재 시청 가능 여부는 미확인"));
+        }
+    }
+    @Test void presentedCountDoesNotFillWithIneligibleCandidatesOrSearchHistoryOnlyTerms(){
+        var minutes=new RecommendationConstraint(RecommendationConstraint.Kind.MINUTES_MAX,"90","90분 이하",List.of());
+        var bounded=new RecommendationCriteria(List.of(topic,minutes),Set.of(),Set.of(),false);
+        var budget=new TurnBudget(new AiProperties());budget.presentation(new ResponsePresentation(3,ResponsePresentation.Focus.FULL,true,true,"세 편만 짧게 스포일러 없이"));
+        when(tool.discover(anyString(),any(),any())).thenReturn(List.of(discoveryData(77,150,"요리 ENDING_SECRET"),discoveryData(78,85,"요리 ENDING_SECRET")));
+        var result=service.supplement(empty,bounded,"요리 90분 이하 세 편만 짧게 스포일러 없이",budget);
+        assertEquals(1,result.externalReferences().size());assertEquals(78,result.externalReferences().get(0).tmdbId());assertTrue(result.message().contains("조건 일치 후보는 1편"));assertTrue(result.message().contains("조건을 완화하지 않았어요"));assertFalse(result.message().contains("ENDING_SECRET"));
+        when(tool.discover(anyString(),any(),any())).thenReturn(List.of(discoveryData(77,150,"요리")));
+        assertSame(empty,service.supplement(empty,bounded,"요리 90분 이하 세 편만 짧게 스포일러 없이",budget));
+        clearInvocations(tool);assertSame(empty,service.supplement(empty,bounded,"그대로 세 편만 짧게 스포일러 없이",budget));verifyNoInteractions(tool);
+    }
+    @Test void carriesMatchingConditionOnlyCheckpointWithoutAddingQueriesOrCatalogIds(){
+        String question="장르 제한은 풀고 요리 추천";
+        var planned=new RecommendationCriteria(List.of(topic),Set.of(),Set.of(),false,ChatPlan.RecommendationMode.RESET);
+        var state=com.example.recommend.chat.domain.RecommendationProvenance.conditionState(question,List.of(topic));
+        var original=new ChatResponse("카탈로그 후보 부족",null,false,List.of(),state);
+        when(tool.discover(eq("요리"),any(),any())).thenReturn(List.of(data(2020)));
+        var result=service.supplement(original,planned,question,new TurnBudget(new AiProperties()));
+        assertSame(state,result.provenance());assertFalse(result.catalogGrounded());assertTrue(result.contentIds().isEmpty());
+        assertEquals(1,result.externalReferences().size());assertTrue(result.provenance().works().isEmpty());
+        verify(tool,times(1)).discover(eq("요리"),any(),any());verifyNoMoreInteractions(tool);
+    }
+    @Test void mismatchedOrUnplannedCheckpointIsRejectedBeforeExternalLookup(){
+        String question="요리 추천";
+        var planned=new RecommendationCriteria(List.of(topic),Set.of(),Set.of(),false,ChatPlan.RecommendationMode.NEW);
+        var stale=com.example.recommend.chat.domain.RecommendationProvenance.conditionState("다른 질문",List.of(topic));
+        var wrong=com.example.recommend.chat.domain.RecommendationProvenance.conditionState(question,List.of());
+        for(var state:List.of(stale,wrong))assertThrows(ChatException.class,()->service.supplement(
+                new ChatResponse("후보 부족",null,false,List.of(),state),planned,question,new TurnBudget(new AiProperties())));
+        var state=com.example.recommend.chat.domain.RecommendationProvenance.conditionState(question,List.of(topic));
+        assertThrows(ChatException.class,()->service.supplement(new ChatResponse("후보 부족",null,false,List.of(),state),criteria,question,new TurnBudget(new AiProperties())));
+        verifyNoInteractions(tool);
+    }
 }

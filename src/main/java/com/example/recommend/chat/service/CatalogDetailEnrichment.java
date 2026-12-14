@@ -9,7 +9,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
-import java.text.Normalizer;
 import java.time.*;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
@@ -66,16 +65,7 @@ public class CatalogDetailEnrichment {
     }
 
     private static boolean sameWork(Content work, TmdbMetadata data) {
-        return data != null && data.media() != null && data.tmdbId() > 0 && data.tmdbId() <= Integer.MAX_VALUE
-                && data.fetchedAt() != null && work.getType() != null && data.media().name().equalsIgnoreCase(work.getType())
-                && work.getReleaseDate() != null && work.getReleaseDate().equals(data.releaseDate())
-                && !normalized(work.getTitle()).isBlank()
-                && (normalized(work.getTitle()).equals(normalized(data.title()))
-                    || normalized(work.getTitle()).equals(normalized(data.originalTitle())));
-    }
-    private static String normalized(String value) {
-        return value == null ? "" : Normalizer.normalize(value, Normalizer.Form.NFKC).toLowerCase(Locale.ROOT)
-                .replaceAll("[\\s\\p{Z}]+", "");
+        return data!=null&&data.matchesCatalogIdentity(work.getType(),work.getTitle(),work.getReleaseDate());
     }
     private static boolean needsMetadata(String question, Content work) {
         String q = question == null ? "" : question.toLowerCase(Locale.ROOT);

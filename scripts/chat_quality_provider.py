@@ -25,7 +25,8 @@ WORK='target/chat-quality-provider-adapter-20261211'
 PACKET='docs/evaluation/chat-quality-execution-packet-v1.json'
 PACKET_PIN='c8ebc04350936b264714093054edf02196c823392f1032715e092c1cae1ec756'
 JAVA=('scripts/java/QualityProviderSession.java','scripts/java/ChatQualityProviderDriver.java')
-SOURCES=(*JAVA,'scripts/chat_quality_provider.py','scripts/test_chat_quality_provider.py','docs/AI_CHAT_QUALITY_PROVIDER_ADAPTER_2026-12-11.md')
+SOURCES=(*JAVA,'scripts/chat_quality_provider.py','scripts/test_chat_quality_provider.py','docs/AI_CHAT_QUALITY_PROVIDER_ADAPTER_2026-12-11.md',
+ 'scripts/chat_quality_connection.py','scripts/test_chat_quality_connection.py','docs/AI_CHAT_QUALITY_CONNECTION_2026-12-11.md')
 FAULTS={**M.FAULTS,'LATE_ROUTE':'UNEXPECTED_ROUTE','PAYLOAD_DRIFT':'SOURCE_OR_PAYLOAD_DRIFT',
         'AFTER_COUNT_DEADLINE':'DEADLINE','GENERATION_TIMEOUT':'PROVIDER_ERROR'}
 KINDS={
@@ -84,7 +85,7 @@ def journal(directory, binding, *, operation=None, origin='MOCK_SDK',plan_pin=No
             if data.get('probeOnly'):need(origin=='MOCK_SDK' and operation is not None and operation.startswith('crash-'))
             Q.exact(data['reservedInput'],20000);integer(data['reservedOutput'],1,800-output.get(active_turn,0));need(failure is None)
             amount=(Decimal('5000.00')+Decimal(data['reservedOutput'])*Decimal('.50'))/Decimal(1000000)*Decimal('1.10')
-            Q.exact(data['reservationUsd'],str(amount));reserved+=amount;need(reserved<=Decimal('.20'))
+            Q.exact(data['reservationUsd'],str(amount));reserved+=amount;need(reserved+Decimal(binding.get('connectivityReservationUsd','0'))<=Decimal('.20'))
             if not data.get('probeOnly'):
                 body=data['generationPayload'];count=data['countPayload'];need(set(body)<=M.TOKEN_FIELDS|{'store','service_tier','max_output_tokens','include'})
                 Q.exact({k:v for k,v in body.items() if k in M.TOKEN_FIELDS},count)
@@ -254,7 +255,7 @@ def prepare_execution(relative,result_pin,*,pricing_checked_at):
         pricing=dict(inputUsdPerMillion='0.10',outputUsdPerMillion='0.50',conservativeInputUsdPerMillion='0.25',bufferMultiplier='1.10',
          source='https://developers.openai.com/api/docs/pricing.md',countBilling='UNVERIFIED'),
         externalConditions=['ACCOUNT_ACCESS_AND_COUNT_BILLING_CLEARANCE','NEW_BOUND_USER_APPROVAL'],
-        approvalStatus='NOT_REQUESTED',paidExecutionApproved=False,executionAuthority='NONE')
+        approvalStatus='NOT_REQUESTED',paidExecutionApproved=False,executionAuthority='NONE',connectivityReservationUsd='0.00035200')
     parent=B.safe(ROOT/WORK);ready=B.safe(parent/('ready-'+uuid.uuid4().hex));ready.mkdir()
     raw=Q.encode(plan);B.write(ready/'execution-plan.json',raw);B.write(ready/'binding.json',raw);B.write(ready/'fixture.json',Q.read(ROOT,Q.FIXTURE))
     B.write(ready/'clearance-template.json',Q.encode(dict(planSha256=Q.sha(raw),accountAccess='UNVERIFIED',countBilling='UNVERIFIED',pricing='UNVERIFIED',checkedAtMillis=None)))
@@ -263,6 +264,19 @@ def prepare_execution(relative,result_pin,*,pricing_checked_at):
         planSha256=Q.sha(raw),dryRunResultSha256=result_pin,files={p.name:Q.sha(p.read_bytes())for p in ready.iterdir()},
         actualExternalCalls=0,executionAuthority='NONE',approvalReady=False,liveReady=False)
     B.write(ready/'preparation.json',Q.encode(manifest));return manifest
+
+
+def validate_connection(report,plan_pin,now):
+    """A trusted externally pinned probe receipt; not a claim about billing or identity."""
+    need(set(report)=={'protocol','origin','status','planSha256','model','serviceTier','countAttempts','generationAttempts',
+        'countedInput','usage','text','reservationUsd','countBilling','actualBilling','finishedAtMillis'})
+    for key,value in dict(protocol='CHAT_QUALITY_CONNECTION_V1',origin='PROVIDER',status='PASS_CONNECTION_PROBE',planSha256=plan_pin,
+        model='gpt-6-luna',serviceTier='default',countAttempts=1,generationAttempts=1,text='OK',reservationUsd='0.00035200',
+        countBilling='UNKNOWN',actualBilling='UNKNOWN').items():Q.exact(report[key],value)
+    integer(report['countedInput'],1,1024);integer(report['finishedAtMillis']);need(0<=now-report['finishedAtMillis']<86400000)
+    usage=report['usage'];need(isinstance(usage,dict)and set(usage)=={'input_tokens','output_tokens','total_tokens'})
+    integer(usage['input_tokens'],1,report['countedInput']);integer(usage['output_tokens'],1,128)
+    integer(usage['total_tokens']);Q.exact(usage['total_tokens'],usage['input_tokens']+usage['output_tokens'])
 
 
 def provider_preflight(relative,plan_pin,clearance_pin,approval_pin,*,now_millis=None):
@@ -278,9 +292,16 @@ def provider_preflight(relative,plan_pin,clearance_pin,approval_pin,*,now_millis
     now=int(time.time()*1000)if now_millis is None else now_millis
     need(set(clearance)=={'planSha256','accountAccess','countBilling','pricing','checkedAtMillis'})
     Q.exact(clearance['planSha256'],plan_pin)
-    for key in ('accountAccess','countBilling','pricing'):Q.exact(clearance[key],'VERIFIED')
+    for key in ('accountAccess','pricing'):Q.exact(clearance[key],'VERIFIED')
+    need(clearance['countBilling']in ('VERIFIED','UNKNOWN'))
     for checked in (clearance['checkedAtMillis'],plan['pricingCheckedAtMillis']):integer(checked);need(0<=now-checked<86400000)
-    need(set(approval)=={'decision','planSha256','clearanceSha256','issuedAtMillis','expiresAtMillis'})
+    expected={'decision','planSha256','clearanceSha256','issuedAtMillis','expiresAtMillis'}
+    if clearance['countBilling']=='UNKNOWN':
+        expected|={'countBillingRiskAccepted','connectivityReportSha256'}
+        need(approval.get('countBillingRiskAccepted')is True)
+        report=read_pin('connectivity-report.json',approval['connectivityReportSha256']);validate_connection(report,plan_pin,now)
+        Q.exact(plan.get('connectivityReservationUsd'),'0.00035200')
+    need(set(approval)==expected)
     Q.exact(approval['decision'],'APPROVE_SINGLE_RUN');Q.exact(approval['planSha256'],plan_pin);Q.exact(approval['clearanceSha256'],clearance_pin)
     issued=approval['issuedAtMillis'];expires=approval['expiresAtMillis'];integer(issued);integer(expires);need(issued<=now<expires and expires-issued<=86400000)
     verify_dry_run(plan['dryRun'],plan['dryRunResultSha256']);return directory,plan
@@ -291,6 +312,10 @@ def execute_provider(relative,plan_pin,clearance_pin,approval_pin,*,enabled=Fals
     need(enabled is True);directory,plan=provider_preflight(relative,plan_pin,clearance_pin,approval_pin)
     release=plan['release'];V.review(release['manifestSha256'],release['planSha256'],release['receiptSha256'],enabled=True)
     release_dir=ROOT/C.planned_location(release['manifestSha256']);value=C._manifest(B.read(release_dir/'manifest.json'),release['manifestSha256'],B.CHECKOUTS[ROOT]);S.jar_boundary(release_dir,value)
+    # A durable launch claim precedes any key access, including across new ready directories.
+    locks=B.safe(ROOT/WORK/'provider-launch-locks');locks.mkdir(exist_ok=True)
+    from chat_quality_connection import durable_write
+    durable_write(locks/('approval-'+approval_pin+'.lock'),dict(planSha256=plan_pin,approvalSha256=approval_pin))
     classes=ROOT/plan['dryRun']/'harness-classes'
     cp=os.pathsep.join([str(classes).replace('\\','/'),str(release_dir/'classes').replace('\\','/'),*(str(release_dir/'dependencies'/d['name']).replace('\\','/')for d in value['dependencies'])])
     B.write(directory/'provider.args',B.argfile(['-Xmx512m','-XX:+DisableAttachMechanism','-XX:-UsePerfData','-Djava.awt.headless=true','-classpath',cp,

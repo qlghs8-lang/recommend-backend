@@ -25,7 +25,7 @@ final class ConversationAcceptanceCorpus {
         }
     }
     static ChatPlan expected(JsonNode step, List<AiMessage> context) {
-        return ClassifierPlan.parseProvider(step.get("provider").toString(), context);
+        return ClassifierPlan.parseRecorded(step.get("provider").toString(), context);
     }
     static List<String> planIssues(ChatPlan expected, ChatPlan actual, JsonNode optional) {
         if (actual == null) return List.of("MISSING_PLAN");

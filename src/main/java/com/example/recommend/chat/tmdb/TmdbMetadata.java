@@ -16,4 +16,13 @@ public record TmdbMetadata(Media media, long tmdbId, String title, String origin
         genres = List.copyOf(genres); episodeRuntimeMinutes = List.copyOf(episodeRuntimeMinutes);
         cast = List.copyOf(cast); directors = List.copyOf(directors); creators = List.copyOf(creators);
     }
+    /** Same conservative catalog identity gate for detail enrichment and cache-only diagnostics. */
+    public boolean matchesCatalogIdentity(String type,String catalogTitle,LocalDate date){
+        return media!=null&&tmdbId>0&&tmdbId<=Integer.MAX_VALUE&&fetchedAt!=null&&type!=null&&media.name().equalsIgnoreCase(type)
+                &&date!=null&&date.equals(releaseDate)&&!normalized(catalogTitle).isBlank()
+                &&(normalized(catalogTitle).equals(normalized(title))||normalized(catalogTitle).equals(normalized(originalTitle)));
+    }
+    private static String normalized(String value){
+        return value==null?"":java.text.Normalizer.normalize(value,java.text.Normalizer.Form.NFKC).toLowerCase(java.util.Locale.ROOT).replaceAll("[\\s\\p{Z}]+","");
+    }
 }

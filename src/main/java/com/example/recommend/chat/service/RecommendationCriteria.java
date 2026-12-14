@@ -9,17 +9,35 @@ import java.util.*;
 
 /** Server execution of allowlisted criteria. Subjective preferences rank; they do not certify suitability. */
 public record RecommendationCriteria(List<RecommendationConstraint> constraints, Set<Long> onlyIds,
-        Set<Long> excludedIds, boolean missingReference) {
+        Set<Long> excludedIds, boolean missingReference, ChatPlan.RecommendationMode recommendationMode) {
     public static final RecommendationCriteria NONE = new RecommendationCriteria(List.of(), Set.of(), Set.of(), false);
+    public RecommendationCriteria(List<RecommendationConstraint> constraints, Set<Long> onlyIds,
+            Set<Long> excludedIds, boolean missingReference) {
+        this(constraints, onlyIds, excludedIds, missingReference, null);
+    }
     public RecommendationCriteria {
         constraints = List.copyOf(constraints); onlyIds = Set.copyOf(onlyIds); excludedIds = Set.copyOf(excludedIds);
     }
 
     public static RecommendationCriteria from(List<RecommendationConstraint> constraints, List<AiMessage> context, String question) {
+        return from(constraints, context, question, null);
+    }
+
+    public static RecommendationCriteria from(List<RecommendationConstraint> constraints, List<AiMessage> context, String question,
+            ChatPlan.RecommendationMode mode) {
         if (constraints.size() > 8) throw ChatException.invalidResponse();
-        var previous = context.subList(0, context.size() - 1).stream().filter(m -> m.role() == AiMessage.Role.USER).map(AiMessage::text).toList();
+        int stateIndex = -1, sourceBoundary = -1;
+        for (int i = context.size() - 2; i >= 0; i--) if (context.get(i).recommendationConditions() != null) {
+            if (stateIndex < 0) stateIndex = i;
+            // A carry is not a new selection/reset: its USER turn can still supply a new preference.
+            if (!context.get(i).carriedConditions()) { sourceBoundary = i; break; }
+        }
+        var state = stateIndex < 0 ? null : context.get(stateIndex).recommendationConditions();
+        var previous = context.subList(sourceBoundary < 0 ? 0 : sourceBoundary + 1, context.size() - 1).stream()
+                .filter(m -> m.role() == AiMessage.Role.USER).map(AiMessage::text).toList();
         for (var constraint : constraints) if (!question.contains(constraint.source())
-                && previous.stream().noneMatch(text -> text.contains(constraint.source()))) throw ChatException.invalidResponse();
+                && (mode != null && mode != ChatPlan.RecommendationMode.CONTINUE
+                    || (state == null || !state.contains(constraint)) && previous.stream().noneMatch(text -> text.contains(constraint.source())))) throw ChatException.invalidResponse();
         var only = new LinkedHashSet<Long>(); var excluded = new LinkedHashSet<Long>(); boolean missing = false;
         for (var constraint : constraints) if (constraint.kind() == Kind.REFERENCE) {
             if (constraint.value().equals("ONLY_LAST")) {
@@ -31,9 +49,10 @@ public record RecommendationCriteria(List<RecommendationConstraint> constraints,
                 context.stream().filter(m -> m.role() == AiMessage.Role.ASSISTANT).forEach(m -> excluded.addAll(m.contentIds()));
             }
         }
-        return new RecommendationCriteria(constraints, only, excluded, missing);
+        return new RecommendationCriteria(constraints, only, excluded, missing, mode);
     }
 
+    public boolean planned() { return recommendationMode != null; }
     public boolean active() { return !constraints.isEmpty(); }
     public boolean subjective() { return constraints.stream().anyMatch(c -> c.kind() == Kind.MOOD || c.kind() == Kind.SITUATION); }
     public boolean runtime() { return constraints.stream().anyMatch(c -> c.kind().name().contains("MINUTES_")
@@ -43,7 +62,7 @@ public record RecommendationCriteria(List<RecommendationConstraint> constraints,
         int shortest = candidates.stream().mapToInt(c -> episode() ? c.episodeRuntimeMinutes() : c.runtimeMinutes()).min().orElseThrow();
         var ids = new LinkedHashSet<Long>();
         candidates.stream().filter(c -> (episode() ? c.episodeRuntimeMinutes() : c.runtimeMinutes()) == shortest).forEach(c -> ids.add(c.id()));
-        return new RecommendationCriteria(constraints, ids, excludedIds, missingReference);
+        return new RecommendationCriteria(constraints, ids, excludedIds, missingReference, recommendationMode);
     }
     private boolean episode() { return constraints.stream().anyMatch(c -> c.kind().name().startsWith("EPISODE_")
             || c.kind() == Kind.ORDER && c.value().equals("SHORTER_EPISODE")); }
@@ -63,13 +82,19 @@ public record RecommendationCriteria(List<RecommendationConstraint> constraints,
                 + ". 해당 정보가 없다는 것을 조건 충족으로 간주하지 않아요. 장르·유형·공개 연도 등 확인 가능한 조건으로 바꿔 주세요.";
         var media = values(Kind.MEDIA);
         var requiredGenres = values(Kind.GENRE_ALL);
-        if (media.size() > 1 || episode() && movieDuration() || episode() && media.contains("MOVIE") || movieDuration() && media.contains("TV")
-                || lower(Kind.YEAR_MIN, 1800) > upper(Kind.YEAR_MAX, 2200)
-                || lower(Kind.MINUTES_MIN, 1) > upper(Kind.MINUTES_MAX, 1440)
-                || lower(Kind.EPISODE_MINUTES_MIN, 1) > upper(Kind.EPISODE_MINUTES_MAX, 1440)
-                || requiredGenres.stream().anyMatch(values(Kind.GENRE_EXCLUDE)::contains)
+        if (media.size() > 1)
+            return "영화와 시리즈 유형이 동시에 지정돼 있어요. 어느 유형으로 찾을까요? 다른 조건은 유지해요.";
+        if (episode() && movieDuration() || episode() && media.contains("MOVIE") || movieDuration() && media.contains("TV"))
+            return "함께 적용하기 어려운 유형·시간 단위 조건이 있어요. 영화 전체 길이와 시리즈 한 회 길이 중 어느 기준을 사용할까요?";
+        if (lower(Kind.YEAR_MIN, 1800) > upper(Kind.YEAR_MAX, 2200))
+            return "최소 공개 연도가 최대 공개 연도보다 늦어요. 어느 공개 연도 범위를 사용할까요? 조건은 아직 변경하지 않았어요.";
+        if (lower(Kind.MINUTES_MIN, 1) > upper(Kind.MINUTES_MAX, 1440))
+            return "영화의 최소 러닝타임이 최대 러닝타임보다 길어요. 영화 길이 범위를 어떻게 바꿀까요? 조건은 아직 변경하지 않았어요.";
+        if (lower(Kind.EPISODE_MINUTES_MIN, 1) > upper(Kind.EPISODE_MINUTES_MAX, 1440))
+            return "한 회의 최소 길이가 최대 길이보다 길어요. 회당 길이 범위를 어떻게 바꿀까요? 조건은 아직 변경하지 않았어요.";
+        if (requiredGenres.stream().anyMatch(values(Kind.GENRE_EXCLUDE)::contains)
                 || !values(Kind.GENRE_ANY).isEmpty() && values(Kind.GENRE_EXCLUDE).containsAll(values(Kind.GENRE_ANY)))
-            return "함께 적용하기 어려운 추천 조건이 있어요. 영화 전체 길이와 시리즈 한 회 길이를 구분하고, 포함·제외 조건이나 범위를 다시 알려 주세요.";
+            return "같은 장르를 포함하면서 제외하는 조건이 있어요. 해당 장르를 포함할까요, 제외할까요? 다른 조건은 유지해요.";
         return null;
     }
 
@@ -132,7 +157,7 @@ public record RecommendationCriteria(List<RecommendationConstraint> constraints,
             }
             case SETTING, TOPIC -> {
                 var title = cb.lower(cb.coalesce(work.<String>get("title"), ""));
-                var overview = cb.lower(cb.substring(cb.coalesce(work.<String>get("overview"), ""), 1, 400));
+                var overview = cb.lower(cb.substring(cb.coalesce(work.<String>get("overview"), ""), 1, CatalogExcerpt.MAX_SOURCE_POINTS));
                 result.add(cb.or(c.terms().stream().map(t -> c.kind() == Kind.TOPIC
                         ? cb.or(cb.isTrue(cb.function("regexp_like", Boolean.class, title, cb.literal(RecommendationConstraint.topicPattern(t)))),
                                 cb.isTrue(cb.function("regexp_like", Boolean.class, overview, cb.literal(RecommendationConstraint.topicPattern(t)))))
@@ -174,6 +199,43 @@ public record RecommendationCriteria(List<RecommendationConstraint> constraints,
                     ? " 요청한 주제와 다른 조건을 함께 뒷받침할 제목·줄거리 근거가 현재 카탈로그에 부족해요: "
                         + String.join(" · ", constraints.stream().filter(c -> c.kind() == Kind.TOPIC).map(RecommendationConstraint::source).distinct().toList()) + "." : "")
                 + (runtime() ? " 러닝타임이 미등록되거나 유효하지 않은 작품은 시간 조건에서 제외했어요." : "")
-                + " 조건을 완화하거나 다른 조건을 말씀해 주세요.";
+                + "\n" + recoveryConditions()
+                + "\n" + recoveryQuestion() + " 말씀하시기 전에는 필수 조건을 빼거나 완화하지 않아요.";
+    }
+    /** Choices describe the applied filters, never a diagnosis of which filter caused the empty result. */
+    public String recoveryQuestion() {
+        var choices = new LinkedHashSet<String>();
+        for (var condition : constraints) {
+            if (preference(condition)) continue;
+            String choice = switch (condition.kind()) {
+                case MEDIA -> "영화·시리즈 유형";
+                case GENRE_ANY, GENRE_ALL, GENRE_EXCLUDE -> "장르 범위";
+                case YEAR_MIN, YEAR_MAX -> "공개 연도";
+                case MINUTES_MIN, MINUTES_MAX -> "영화 길이";
+                case EPISODE_MINUTES_MIN, EPISODE_MINUTES_MAX -> "회당 길이";
+                case SETTING -> "배경";
+                case TOPIC -> "주제";
+                case REFERENCE -> "이전 추천 범위";
+                case TITLE_EXCLUDE -> "제외 작품";
+                case ORDER -> condition.value().equals("SHORTER_MOVIE") ? "영화 길이" : "회당 길이";
+                default -> null;
+            };
+            if (choice != null) choices.add(choice);
+        }
+        if (!choices.isEmpty()) return String.join(" · ", choices) + " 중 바꾸고 싶은 범위가 있나요?";
+        if (constraints.stream().anyMatch(RecommendationCriteria::preference))
+            return "선호에서 우선할 점을 더 알려 주시거나, 새 요청으로 다시 찾아볼까요?";
+        return "우선하는 선호를 더 알려 주시거나, 바꾸고 싶은 조건을 선택해 주세요.";
+    }
+    /** The same hard/soft distinction already used by matches/predicates and ranking; no new relaxation. */
+    public String recoveryConditions() {
+        var hard = constraints.stream().filter(c -> !preference(c)).map(RecommendationConstraint::source).distinct().toList();
+        var soft = constraints.stream().filter(RecommendationCriteria::preference).map(RecommendationConstraint::source).distinct().toList();
+        return (hard.isEmpty() ? "추가로 지정한 필수 조건은 없어요." : "유지한 필수 조건: " + String.join(" · ", hard))
+                + (soft.isEmpty() ? "" : "\n선호로 참고한 조건: " + String.join(" · ", soft)
+                        + " (선호 적합성은 보장하지 않아요.)");
+    }
+    private static boolean preference(RecommendationConstraint c) {
+        return c.kind() == Kind.MOOD || c.kind() == Kind.SITUATION || c.kind() == Kind.ORDER && c.value().equals("NEWER");
     }
 }

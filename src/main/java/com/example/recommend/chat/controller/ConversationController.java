@@ -6,6 +6,8 @@ import com.example.recommend.chat.service.*;
 import com.example.recommend.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
@@ -17,6 +19,7 @@ public class ConversationController {
     private final ChatHistoryStore history;
     private final ConversationService service;
     private final UserRepository users;
+    private final org.springframework.beans.factory.ObjectProvider<ConversationStreams> streams;
 
     @PostMapping @ResponseStatus(HttpStatus.CREATED)
     public Room create(Authentication auth) { return history.create(userId(auth)); }
@@ -32,6 +35,18 @@ public class ConversationController {
     @PostMapping("/{roomId}/messages")
     public Turn reply(Authentication auth, @PathVariable long roomId, @RequestBody ChatRequest request) {
         return service.reply(userId(auth), roomId, request.message());
+    }
+    @PostMapping(value = "/{roomId}/streams/{requestId}", produces = "text/event-stream")
+    public ResponseEntity<SseEmitter> stream(Authentication auth, @PathVariable long roomId,
+            @PathVariable String requestId, @RequestBody ChatRequest request) {
+        long user = userId(auth);
+        return ResponseEntity.ok().header("Cache-Control", "no-store").header("X-Accel-Buffering", "no")
+                .body(streams.getObject().start(user, roomId, requestId, request.message()));
+    }
+    @DeleteMapping("/{roomId}/streams/{requestId}")
+    public ConversationStreams.CancelResult cancel(Authentication auth, @PathVariable long roomId,
+            @PathVariable String requestId) {
+        return streams.getObject().cancel(userId(auth), roomId, requestId);
     }
     @DeleteMapping("/{roomId}") @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(Authentication auth, @PathVariable long roomId) { history.delete(userId(auth), roomId); }

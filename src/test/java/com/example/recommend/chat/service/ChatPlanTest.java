@@ -6,6 +6,23 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ChatPlanTest {
+    @Test void canonicalPlanRoundTripPreservesModeAndRecordedWireDoesNotRelaxLiveValidation() {
+        var json = tools.jackson.databind.json.JsonMapper.builder().build();
+        for (var mode : ChatPlan.RecommendationMode.values()) {
+            var plan = new ChatPlan(List.of(new ChatIntent(ChatIntent.Route.RECOMMEND, ChatIntent.Media.ANY)),
+                    false, List.of(), null, mode);
+            assertEquals(plan, ChatPlan.parse(json.writeValueAsString(plan)));
+        }
+        var legacy = ChatPlan.single(new ChatIntent(ChatIntent.Route.GREETING, ChatIntent.Media.ANY));
+        assertEquals(legacy, ChatPlan.parse(json.writeValueAsString(legacy)));
+        String recorded = """
+                {"composition":{"requests":[{"route":"RECOMMEND","media":"ANY","mediaSource":null}],
+                "comparison":false,"splitAfter":null},"constraints":[]}
+                """;
+        var context = List.of(new AiMessage(AiMessage.Role.USER, "추천해줘"));
+        assertNull(ClassifierPlan.parseRecorded(recorded, context).recommendationMode());
+        assertThrows(ChatException.class, () -> ClassifierPlan.parseProvider(recorded, context));
+    }
     private static final String OP = """
             {"route":"DETAIL","media":"ANY","title":null,"contentId":null,"releaseYear":null,
              "referenceTurn":1,"referencePosition":2,"question":"두 번째 작품 설명"}

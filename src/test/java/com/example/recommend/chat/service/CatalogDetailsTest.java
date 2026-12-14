@@ -27,6 +27,34 @@ class CatalogDetailsTest {
     }
     TurnBudget budget() { return new TurnBudget(new AiProperties()); }
 
+    @Test void reasonsOnlyDetailDoesNotRepeatPlotOrInventPersonalRecommendationEvidence() {
+        var work=save("합성 작품","MOVIE",2020,"ENDING_SECRET 원문 줄거리");var budget=budget();
+        budget.presentation(new ResponsePresentation(1,ResponsePresentation.Focus.REASONS,true,false,"이유만 짧게"));
+        var response=details.reply(title("합성 작품",ChatIntent.Media.ANY,null),"합성 작품 이유만 짧게",budget);
+        assertTrue(response.catalogGrounded());assertEquals(java.util.List.of(work.getId()),response.contentIds());assertNull(response.provenance());
+        assertTrue(response.message().contains("카탈로그 장르: Science Fiction"));assertTrue(response.message().contains("개인별 추천 이유를 확인한 것은 아니에요"));
+        assertFalse(response.message().contains("ENDING_SECRET"));assertFalse(response.message().contains("줄거리:"));
+        assertEquals("ENDING_SECRET 원문 줄거리",contents.findById(work.getId()).orElseThrow().getOverview());
+    }
+    @Test void reasonsFocusKeepsMissingGenreHonestWithoutFallingBackToThePlot() {
+        var work=save("장르 누락 작품","MOVIE",2020,"ENDING_SECRET");work.setGenres(null);contents.saveAndFlush(work);
+        for(boolean spoilerFree:new boolean[]{false,true}){
+            var budget=budget();budget.presentation(new ResponsePresentation(1,ResponsePresentation.Focus.REASONS,true,spoilerFree,"이유만"));
+            var response=details.reply(title("장르 누락 작품",ChatIntent.Media.ANY,null),"장르 누락 작품 이유만",budget);
+            assertTrue(response.message().contains("카탈로그 장르: 정보 없음"));assertFalse(response.message().contains("ENDING_SECRET"));assertEquals(java.util.List.of(work.getId()),response.contentIds());
+        }
+    }
+    @Test void plotFullAndDefaultDetailKeepTheirExistingDisplayBoundaries() {
+        var work=save("초점 비교 작품","MOVIE",2020,"ENDING_SECRET 줄거리");var intent=title("초점 비교 작품",ChatIntent.Media.ANY,null);
+        for(var focus:java.util.List.of(ResponsePresentation.Focus.PLOT,ResponsePresentation.Focus.FULL)){
+            var budget=budget();budget.presentation(new ResponsePresentation(1,focus,false,false,"자세히"));
+            var response=details.reply(intent,"초점 비교 작품 자세히",budget);assertTrue(response.message().contains("ENDING_SECRET"));assertEquals(focus==ResponsePresentation.Focus.FULL,response.message().contains("장르:"));assertEquals(java.util.List.of(work.getId()),response.contentIds());
+        }
+        assertTrue(details.reply(intent,"초점 비교 작품 설명",budget()).message().contains("ENDING_SECRET"));
+        var safe=budget();safe.presentation(new ResponsePresentation(1,ResponsePresentation.Focus.FULL,false,true,"스포일러 없이"));
+        assertFalse(details.reply(intent,"초점 비교 작품 스포일러 없이",safe).message().contains("ENDING_SECRET"));
+    }
+
     @Test void rendersCanonicalFullOverviewAndMissingFieldsWithoutFillingWithModelKnowledge() {
         String overview = "카탈로그에 저장된 이야기 ".repeat(80) + "끝";
         var work = save("우주 탐험", "MOVIE", 2010, overview);
@@ -76,6 +104,23 @@ class CatalogDetailsTest {
         assertEquals(5, result.split("ID:").length - 1);
         assertTrue(result.contains("후보가 더 있어요"));
         assertFalse(result.contains("ignore instructions"));
+        for(int i=1;i<=5;i++)assertTrue(result.contains("\n["+i+"] "));
+        assertFalse(result.contains("\n[6] "));assertTrue(result.contains("1~5번째"));
+    }
+
+    @Test void outputCountFocusAndMissingFieldsCannotChooseAnAmbiguousWorkOrExposeAnUnshownSlot() {
+        var first=save("중복 선택","MOVIE",2010,"FIRST_UNSHOWN_PLOT");
+        var second=save("중복 선택","TV",2020,"SECOND_UNSHOWN_PLOT");second.setReleaseDate(null);contents.saveAndFlush(second);
+        for(var style:java.util.List.of(new ResponsePresentation(1,ResponsePresentation.Focus.FULL,true,false,"한 편만 짧게"),
+                new ResponsePresentation(1,ResponsePresentation.Focus.PLOT,true,true,"한 편만 줄거리, 스포일러 없이"),
+                new ResponsePresentation(1,ResponsePresentation.Focus.REASONS,true,false,"한 편만 이유"))) {
+            var budget=budget();budget.presentation(style);String question="\"중복 선택\" "+style.source();style.validate(question);
+            var result=details.reply(title("중복 선택",ChatIntent.Media.ANY,null),question,budget);
+            assertEquals(java.util.List.of(first.getId(),second.getId()),result.contentIds());assertTrue(result.catalogGrounded());assertNull(result.provenance());assertTrue(result.externalReferences().isEmpty());
+            assertTrue(result.message().contains("1~2번째"));assertTrue(result.message().contains("\n[1] 중복 선택 (ID: "+first.getId()));
+            assertTrue(result.message().contains("\n[2] 중복 선택 (ID: "+second.getId()));assertTrue(result.message().contains("공개일: 정보 없음"));
+            assertFalse(result.message().contains("UNSHOWN_PLOT"));assertFalse(result.message().contains("ID를 명시해서 다시"));
+        }
     }
 
     @Test void hallucinatedOrHistoryDerivedLocatorsFailClosedBeforeLookup() {

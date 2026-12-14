@@ -1,6 +1,8 @@
 package com.example.recommend.chat.tmdb;
 
 import com.example.recommend.chat.client.TurnBudget;
+import com.example.recommend.chat.client.ChatIntent;
+import com.example.recommend.chat.client.TrendingDiscovery;
 import com.example.recommend.chat.domain.ExternalWorkReference;
 import com.example.recommend.chat.service.ChatException;
 import org.springframework.dao.DataAccessException;
@@ -8,6 +10,7 @@ import java.time.Duration;
 import java.util.*;
 import java.util.concurrent.Semaphore;
 import java.util.function.LongSupplier;
+import com.example.recommend.chat.service.ChatDiagnostics;
 import static com.example.recommend.chat.tmdb.TmdbHttpClient.Status;
 
 /** Internal read-only tool, not an endpoint. Caller must supply server-validated, public eligible IDs. */
@@ -19,6 +22,12 @@ public class TmdbCatalogTool {
     }
     private record Key(TmdbMetadata.Media media, long id) { }
     private record Cached(TmdbMetadata data, long storedAt) { }
+    public record TrendingResult(Status status,List<TmdbMetadata> candidates,java.time.Instant fetchedAt,boolean cacheHit){
+        public TrendingResult{candidates=List.copyOf(candidates);}
+    }
+    private record TrendKey(ChatIntent.Media media,TrendingDiscovery.Window window){}
+    private record CachedTrend(TmdbHttpClient.Trends data,long storedAt){}
+    private final Map<TrendKey,CachedTrend> trends=new HashMap<>(); // Exactly six possible keys.
     private final TmdbProperties properties;
     private final TmdbHttpClient client;
     private final TmdbSourceRepository sources;
@@ -43,6 +52,11 @@ public class TmdbCatalogTool {
     }
     /** Only caller-owned persisted external identities may reach this path; not a model/public ID lookup tool. */
     public ExternalResult getExternal(ExternalWorkReference reference,TurnBudget budget,Duration completionReserve){
+        var result = ChatDiagnostics.span(ChatDiagnostics.Stage.TMDB, () -> getExternalObserved(reference,budget,completionReserve));
+        ChatDiagnostics.tmdb(ChatDiagnostics.Tool.TMDB_EXTERNAL, result.status(), result.cacheHit());
+        return result;
+    }
+    private ExternalResult getExternalObserved(ExternalWorkReference reference,TurnBudget budget,Duration completionReserve){
         if(reference==null||completionReserve==null||completionReserve.isNegative()||completionReserve.compareTo(Duration.ofSeconds(10))>0)throw new IllegalArgumentException("Invalid external metadata scope");
         if(!properties.isEnabled())return new ExternalResult(Status.DISABLED,null,false);
         try{
@@ -69,11 +83,24 @@ public class TmdbCatalogTool {
     }
     /** External title-search hints only: no internal Content IDs, DB insertion or recommendation certification. */
     public List<TmdbMetadata> discover(String publicTerm,TurnBudget budget,Duration reserve){
-        if(!properties.isEnabled()||publicTerm==null||!publicTerm.matches("[\\p{L}\\p{Zs}]{2,30}"))return List.of();
-        return searchExternal(publicTerm,budget,reserve).candidates();
+        return ChatDiagnostics.span(ChatDiagnostics.Stage.TMDB, () -> discoverObserved(publicTerm,budget,reserve));
+    }
+    private List<TmdbMetadata> discoverObserved(String publicTerm,TurnBudget budget,Duration reserve){
+        if(!properties.isEnabled()||publicTerm==null||!publicTerm.matches("[\\p{L}\\p{Zs}]{2,30}")){
+            ChatDiagnostics.tmdb(ChatDiagnostics.Tool.TMDB_DISCOVERY,properties.isEnabled()?Status.NOT_ALLOWED:Status.DISABLED,null);
+            return List.of();
+        }
+        var result=searchExternal(publicTerm,budget,reserve);
+        ChatDiagnostics.tmdb(ChatDiagnostics.Tool.TMDB_DISCOVERY,result.status(),null);
+        return result.candidates();
     }
     /** Caller verifies that this public title appears in the current question. Same three-request budget. */
     public TitleSearch findTitle(String publicTitle,TurnBudget budget,Duration reserve){
+        var result = ChatDiagnostics.span(ChatDiagnostics.Stage.TMDB, () -> findTitleObserved(publicTitle,budget,reserve));
+        ChatDiagnostics.tmdb(ChatDiagnostics.Tool.TMDB_TITLE, result.status(), null);
+        return result;
+    }
+    private TitleSearch findTitleObserved(String publicTitle,TurnBudget budget,Duration reserve){
         if(!TmdbTitleQuery.permits(publicTitle))return new TitleSearch(Status.NOT_ALLOWED,List.of());
         return searchExternal(publicTitle,budget,reserve);
     }
@@ -104,6 +131,70 @@ public class TmdbCatalogTool {
         return new TitleSearch(status,result);
     }
 
+    /** One feed plus at most two details within the existing shared three-request turn budget. */
+    public TrendingResult trending(ChatIntent.Media media,TrendingDiscovery.Window window,TurnBudget budget,Duration completionReserve){
+        var result = ChatDiagnostics.span(ChatDiagnostics.Stage.TMDB, () -> trendingObserved(media,window,budget,completionReserve));
+        ChatDiagnostics.tmdb(ChatDiagnostics.Tool.TMDB_TRENDING, result.status(), result.cacheHit());
+        return result;
+    }
+    private TrendingResult trendingObserved(ChatIntent.Media media,TrendingDiscovery.Window window,TurnBudget budget,Duration completionReserve){
+        if(media==null||window==null||budget==null||completionReserve==null||completionReserve.isNegative()||completionReserve.compareTo(Duration.ofSeconds(10))>0)throw new IllegalArgumentException("Invalid trend scope");
+        if(!properties.isEnabled())return new TrendingResult(Status.DISABLED,List.of(),null,false);
+        if(!concurrent.tryAcquire())return new TrendingResult(Status.BUSY,List.of(),null,false);
+        var candidates=new ArrayList<TmdbMetadata>();TmdbHttpClient.Trends feed=null;boolean hit=false;Status status=Status.FOUND;
+        try{
+            if(budget.remainingTime().compareTo(completionReserve)<=0)return new TrendingResult(Status.TIMEOUT,List.of(),null,false);
+            var key=new TrendKey(media,window);feed=cachedTrend(key);hit=feed!=null;
+            if(feed==null){
+                budget.claimTmdbTrending();if(!reserve())return new TrendingResult(Status.BUSY,List.of(),null,false);
+                feed=client.trending(media,window,budget.remainingTime().minus(completionReserve));budget.remainingTime();
+                if(feed==null||feed.status()!=Status.FOUND)return new TrendingResult(feed==null?Status.INVALID_RESPONSE:feed.status(),List.of(),null,false);
+                if(feed.fetchedAt()==null||feed.references().size()>20)return new TrendingResult(Status.INVALID_RESPONSE,List.of(),null,false);
+                synchronized(this){trends.put(key,new CachedTrend(feed,clock.getAsLong()));}
+            }
+            int checked=0;var seen=new HashSet<Key>();
+            for(var reference:feed.references()){
+                if(reference==null||reference.media()==null||reference.id()<1||reference.id()>Integer.MAX_VALUE||reference.title()==null
+                        ||media!=ChatIntent.Media.ANY&&!media.name().equals(reference.media().name())){status=Status.INVALID_RESPONSE;break;}
+                var dataKey=new Key(reference.media(),reference.id());if(!seen.add(dataKey))continue;if(++checked>2)break;
+                var data=cached(dataKey);
+                if(data==null){
+                    if(budget.remainingTime().compareTo(completionReserve)<=0){status=Status.TIMEOUT;break;}
+                    budget.claimTmdbRequest(reference.media().name()+":"+reference.id());if(!reserve()){status=Status.BUSY;break;}
+                    var fetched=client.fetch(reference.media(),reference.id(),budget.remainingTime().minus(completionReserve));budget.remainingTime();
+                    if(fetched==null||fetched.status()!=Status.FOUND){status=fetched==null?Status.INVALID_RESPONSE:fetched.status();continue;}
+                    data=fetched.metadata();
+                    if(data==null||data.media()!=reference.media()||data.tmdbId()!=reference.id()||!reference.title().equals(data.title())){status=Status.CHANGED;continue;}
+                    if(data.fetchedAt()!=null)put(dataKey,data);
+                }
+                if(data.media()==reference.media()&&data.tmdbId()==reference.id()&&reference.title().equals(data.title())
+                        &&data.releaseDate()!=null&&data.fetchedAt()!=null){
+                    try{ExternalWorkReference.from(data);candidates.add(data);}catch(ChatException e){status=Status.INVALID_RESPONSE;}
+                }else status=Status.CHANGED;
+            }
+        }catch(ChatException e){status=e.status()==504?Status.TIMEOUT:Status.LIMIT_REACHED;}
+        finally{concurrent.release();}
+        return new TrendingResult(status,candidates,feed==null?null:feed.fetchedAt(),hit);
+    }
+    private synchronized TmdbHttpClient.Trends cachedTrend(TrendKey key){
+        var value=trends.get(key);if(value==null)return null;
+        if(clock.getAsLong()-value.storedAt()>=Duration.ofSeconds(Math.min(900,properties.getCacheTtlSeconds())).toNanos()){trends.remove(key);return null;}
+        return value.data();
+    }
+
+    /** Public importer identity only. Missing optional table/mapping never invents a Content ID. */
+    public Optional<TmdbSourceRepository.Mapping> registered(TmdbMetadata data,TurnBudget budget){
+        budget.remainingTime();
+        try{
+            var found=sources.findExternal(data.media(),data.tmdbId());budget.remainingTime();
+            if(found==null||found.isEmpty())return Optional.empty();
+            var mapping=found.get();
+            if(mapping.contentId()<1||mapping.media()!=data.media()||mapping.tmdbId()!=data.tmdbId()||!data.title().equals(mapping.title())||!Objects.equals(data.releaseDate(),mapping.releaseDate()))return Optional.empty();
+            var current=sources.find(mapping.contentId());budget.remainingTime();
+            return found.equals(current)?found:Optional.empty();
+        }catch(DataAccessException e){return Optional.empty();}
+    }
+
     public final class Session {
         private final Set<Long> eligible;
         private final TurnBudget budget;
@@ -115,6 +206,11 @@ public class TmdbCatalogTool {
 
         /** Leave time for caller's final source/catalog validation and atomic history save. */
         public Result getMetadata(long contentId, Duration completionReserve) {
+            var result = ChatDiagnostics.span(ChatDiagnostics.Stage.TMDB, () -> getMetadataObserved(contentId,completionReserve));
+            ChatDiagnostics.tmdb(ChatDiagnostics.Tool.TMDB_METADATA, result.status(), result.cacheHit());
+            return result;
+        }
+        private Result getMetadataObserved(long contentId, Duration completionReserve) {
             if (completionReserve == null || completionReserve.isNegative() || completionReserve.compareTo(Duration.ofSeconds(10)) > 0)
                 throw new IllegalArgumentException("Invalid metadata completion reserve");
             if (!eligible.contains(contentId)) return result(Status.NOT_ALLOWED, contentId);
@@ -166,6 +262,25 @@ public class TmdbCatalogTool {
     }
 
     private Result result(Status status, long id) { return new Result(status, id, null, false); }
+    public enum CacheState { FRESH, EXPIRED, MISS, DISABLED, IDENTITY_UNVERIFIED, NOT_CHECKED }
+    public record CacheInspection(CacheState state,TmdbMetadata metadata){}
+    /** No fetch, SQL, budget claim, LRU touch, TTL renewal or eviction. Operator diagnostics only. */
+    public synchronized CacheInspection inspectCached(TmdbSourceRepository.Mapping mapping){
+        if(!properties.isEnabled())return new CacheInspection(CacheState.DISABLED,null);
+        if(mapping==null||mapping.contentId()<1||mapping.media()==null||mapping.tmdbId()<1||mapping.tmdbId()>Integer.MAX_VALUE)
+            return new CacheInspection(CacheState.IDENTITY_UNVERIFIED,null);
+        var key=new Key(mapping.media(),mapping.tmdbId());Cached stored=null;
+        for(var entry:cache.entrySet())if(entry.getKey().equals(key)){stored=entry.getValue();break;}
+        if(stored==null)return new CacheInspection(CacheState.MISS,null);
+        long age=clock.getAsLong()-stored.storedAt();
+        if(age<0)return new CacheInspection(CacheState.IDENTITY_UNVERIFIED,null);
+        if(age>=Duration.ofSeconds(properties.getCacheTtlSeconds()).toNanos())return new CacheInspection(CacheState.EXPIRED,null);
+        var data=stored.data();
+        if(data==null||data.media()!=mapping.media()||data.tmdbId()!=mapping.tmdbId()
+                ||!data.matchesCatalogIdentity(mapping.media().name(),mapping.title(),mapping.releaseDate()))
+            return new CacheInspection(CacheState.IDENTITY_UNVERIFIED,null);
+        return new CacheInspection(CacheState.FRESH,data);
+    }
     private synchronized TmdbMetadata cached(Key key) {
         var value = cache.get(key);
         if (value == null) return null;

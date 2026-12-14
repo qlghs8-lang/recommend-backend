@@ -90,7 +90,7 @@ class QualityPolicyAuditTest {
             assertTrue(original.get("history").isEmpty());
             var trace = sample.get("providerTrace").get(0);
             assertEquals("completed", trace.get("status").asString());
-            var recorded = ClassifierPlan.parseProvider(trace.get("syntheticOutput").asString(), context(id));
+            var recorded = ClassifierPlan.parseRecorded(trace.get("syntheticOutput").asString(), context(id));
             assertEquals(ChatPlan.parse(sample.get("recordedActualPlan").toString()), recorded);
             assertNotEquals(plan(id, true), recorded);
         }
@@ -117,7 +117,7 @@ class QualityPolicyAuditTest {
             assertTrue(answer.contains("회당 러닝타임(대표값): 90분"));
             verify(client).recommendWithTools(anyList(), any(), any());
         } else {
-            assertTrue(answer.contains("제목·카탈로그 ID"));
+            assertTrue(answer.contains("어떤 도움이")); // Recorded plan is frozen; current recovery wording asks for the goal.
             verify(client, never()).recommendWithTools(anyList(), any(), any());
         }
         record("rec-tv/" + variant(oracle), "rec-tv", plan, turn,
@@ -161,7 +161,7 @@ class QualityPolicyAuditTest {
         String answer = turn.messages().get(1).text();
         assertFalse(turn.catalogGrounded());
         assertFalse(answer.contains("카탈로그 줄거리:"));
-        assertTrue(answer.contains(oracle ? "제목·카탈로그 ID" : "실시간 뉴스·순위"));
+        assertTrue(answer.contains(oracle ? "어떤 도움이" : "실시간 뉴스·순위"));
         verify(client, never()).recommendWithTools(anyList(), any(), any());
         record("clarify-ranking/" + variant(oracle), "clarify-ranking", plan, turn, List.of());
     }
@@ -175,7 +175,7 @@ class QualityPolicyAuditTest {
         String condition = total
                 ? "{\"kind\":\"UNVERIFIABLE\",\"value\":\"series total\",\"source\":\"전체 시청 시간이 20분 이하\",\"terms\":[]}"
                 : "{\"kind\":\"EPISODE_MINUTES_MAX\",\"value\":\"20\",\"source\":\"회당 20분 이하\",\"terms\":[]}";
-        String wire = "{\"composition\":{\"requests\":[{\"route\":\"RECOMMEND\",\"media\":\"TV\",\"mediaSource\":\"시리즈\"}],\"comparison\":false,\"splitAfter\":null},\"constraints\":[" + condition + "]}";
+        String wire = "{\"composition\":{\"requests\":[{\"route\":\"RECOMMEND\",\"mode\":\"NEW\",\"media\":\"TV\",\"mediaSource\":\"시리즈\"}],\"comparison\":false,\"splitAfter\":null},\"constraints\":[" + condition + "]}";
         var plan = ClassifierPlan.parseProvider(wire, List.of(new AiMessage(AiMessage.Role.USER, question)));
         usePlan(plan);
         if (!total) when(client.recommendWithTools(anyList(), any(), any())).thenAnswer(call -> {
@@ -224,7 +224,7 @@ class QualityPolicyAuditTest {
     private static String variant(boolean oracle) { return oracle ? "original-oracle" : "recorded-model"; }
     private static ChatPlan plan(String id, boolean oracle) throws Exception {
         return oracle ? ChatPlan.parse(row(CORPUS, id).get("expected").toString())
-                : ClassifierPlan.parseProvider(row(REPLAYS, id).get("providerTrace").get(0).get("syntheticOutput").asString(), context(id));
+                : ClassifierPlan.parseRecorded(row(REPLAYS, id).get("providerTrace").get(0).get("syntheticOutput").asString(), context(id));
     }
     private static List<AiMessage> context(String id) throws Exception {
         return List.of(new AiMessage(AiMessage.Role.USER, row(CORPUS, id).get("question").asString()));

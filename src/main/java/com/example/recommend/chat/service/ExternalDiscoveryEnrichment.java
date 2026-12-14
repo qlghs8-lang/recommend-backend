@@ -3,6 +3,7 @@ package com.example.recommend.chat.service;
 import com.example.recommend.chat.client.*;
 import com.example.recommend.chat.dto.ChatResponse;
 import com.example.recommend.chat.domain.ExternalWorkReference;
+import com.example.recommend.chat.domain.RecommendationProvenance;
 import com.example.recommend.chat.tmdb.*;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,6 +24,59 @@ public class ExternalDiscoveryEnrichment {
     public ExternalDiscoveryEnrichment(TmdbCatalogTool tool,ObjectProvider<OttDetailEnrichment> ott,ObjectProvider<WebResearchDetailEnrichment> research){this.tool=tool;this.ott=ott;this.research=research;}
     public ExternalDiscoveryEnrichment(TmdbCatalogTool tool,ObjectProvider<OttDetailEnrichment> ott){this(tool,ott,null);}
     public ExternalDiscoveryEnrichment(TmdbCatalogTool tool){this(tool,null);}
+    /** Bounded TMDB trends, distinct from catalog popularity, national box office and availability. */
+    @Transactional(propagation=Propagation.NOT_SUPPORTED)
+    public ChatResponse trending(TrendingDiscovery request,RecommendationCriteria criteria,ResponsePresentation presentation,TurnBudget budget){
+        return trending(request,criteria,presentation,budget,null);
+    }
+    /** Only the router's source-validated current request may create a condition checkpoint. */
+    @Transactional(propagation=Propagation.NOT_SUPPORTED)
+    public ChatResponse trending(TrendingDiscovery request,RecommendationCriteria criteria,ResponsePresentation presentation,TurnBudget budget,String currentQuestion){
+        if(currentQuestion!=null){
+            request.validate(currentQuestion);
+            if(!criteria.planned()||criteria.clarification()!=null)throw ChatException.invalidResponse();
+        }
+        var supported=Set.of(RecommendationConstraint.Kind.MEDIA,RecommendationConstraint.Kind.GENRE_ALL,RecommendationConstraint.Kind.GENRE_ANY,
+                RecommendationConstraint.Kind.GENRE_EXCLUDE,RecommendationConstraint.Kind.YEAR_MIN,RecommendationConstraint.Kind.YEAR_MAX,
+                RecommendationConstraint.Kind.MINUTES_MIN,RecommendationConstraint.Kind.MINUTES_MAX,
+                RecommendationConstraint.Kind.EPISODE_MINUTES_MIN,RecommendationConstraint.Kind.EPISODE_MINUTES_MAX);
+        if(criteria.constraints().stream().anyMatch(c->!supported.contains(c.kind()))||!criteria.onlyIds().isEmpty()||!criteria.excludedIds().isEmpty())
+            return trendAnswer("TMDB 트렌드 탐색에서는 유형·장르·공개 연도·길이 조건을 대조할 수 있어요. 요청한 추가 조건은 이 탐색에서 확인할 수 없어 조건을 바꾸거나 조회를 실행하지 않았어요. 확인 가능한 조건으로 탐색할지 알려 주세요.",budget);
+        var state=currentQuestion==null?null:RecommendationProvenance.conditionState(currentQuestion,criteria.constraints());
+        var media=criteria.constraints().stream().filter(c->c.kind()==RecommendationConstraint.Kind.MEDIA).map(c->ChatIntent.Media.valueOf(c.value())).findFirst().orElse(ChatIntent.Media.ANY);
+        var result=tool.trending(media,request.window(),budget,Duration.ofSeconds(5));
+        String period=request.window()==TrendingDiscovery.Window.DAY?"day(일간)":"week(주간)";
+        String basis="TMDB 트렌드 "+period+" · "+(media==ChatIntent.Media.ANY?"영화·TV":media==ChatIntent.Media.MOVIE?"영화":"TV")+" · 표시 언어 ko-KR";
+        if(result.fetchedAt()==null)return trendAnswer(basis+"\n"+(result.status()==TmdbHttpClient.Status.DISABLED?"TMDB 최신 탐색이 비활성 상태예요.":"TMDB 최신 탐색을 지금 완료하지 못했어요.")
+                +" 실시간 순위나 한국 흥행 순위로 대신 안내하지 않아요. 나중에 다시 요청하거나 최신 유행 조건을 뺀 카탈로그 추천을 요청할 수 있어요. 동의 전 대체 추천은 실행하지 않아요.",budget,state);
+        var eligible=result.candidates().stream().filter(d->{
+            Integer episode=d.episodeRuntimeMinutes().stream().max(Integer::compareTo).orElse(null);
+            return criteria.matches(new CatalogCandidate(0,d.title(),d.media().name(),String.join(",",d.genres()),d.releaseDate().toString(),d.overview(),d.runtimeMinutes(),episode));
+        }).limit(Math.min(2,presentation.count())).toList();
+        var text=new StringBuilder(basis).append("\n트렌드 수집: ").append(trendTime(result.fetchedAt())).append(result.cacheHit()?" · 캐시":" · 새 조회");
+        if(criteria.active())text.append("\n").append(criteria.summary());
+        if(result.status()!=TmdbHttpClient.Status.FOUND)text.append("\n일부 상세 확인을 완료하지 못한 제한된 결과예요.");
+        if(eligible.isEmpty())text.append("\n확인한 상위 후보 중 요청 조건을 모두 대조할 수 있는 작품이 없어요. 전체 트렌드에 작품이 없다는 뜻은 아니며 조건을 자동 완화하지 않았어요.");
+        int position=0;
+        for(var data:eligible){
+            var reference=ExternalWorkReference.from(data);var registered=tool.registered(data,budget);
+            text.append("\n\n").append(++position).append(". ").append(reference.title()).append(" (").append(data.releaseDate().getYear()).append(", ")
+                    .append(data.media()==TmdbMetadata.Media.MOVIE?"영화":"TV").append(")\n")
+                    .append(registered.isPresent()?"카탈로그 등록 연결 확인 · Content ID "+registered.get().contentId():"TMDB 외부 후보 · 카탈로그 ID 연결 미확인");
+            if(presentation.focus()!=ResponsePresentation.Focus.PLOT)text.append("\nTMDB 장르: ").append(safeTrend(String.join(", ",data.genres()),160));
+            if(presentation.focus()!=ResponsePresentation.Focus.REASONS)text.append("\nTMDB 줄거리: ").append(safeTrend(presentation.plot(data.overview()),presentation.brief()?180:400));
+            text.append("\n상세 자료 수집: ").append(trendTime(data.fetchedAt())).append("\nTMDB 출처: ").append(reference.sourceUrl());
+        }
+        text.append("\n\nTMDB 이용 관심에 따른 상위 후보 일부로, 카탈로그 평점·한국 흥행·플랫폼 순위가 아니에요. ko-KR는 표시 언어이며 현재 시청 가능 여부·작품 적합성은 보장하지 않아요. 최대 두 작품의 외부 출처 탐색이며 앱 추천 카드·반응 저장과는 분리돼요.");
+        return new ChatResponse(text.toString(),budget.usage(),false,List.of(),state,eligible.stream().map(ExternalWorkReference::from).toList());
+    }
+    private static ChatResponse trendAnswer(String text,TurnBudget budget){return new ChatResponse(text,budget.usage(),false);}
+    private static ChatResponse trendAnswer(String text,TurnBudget budget,RecommendationProvenance state){return new ChatResponse(text,budget.usage(),false,List.of(),state);}
+    private static String trendTime(java.time.Instant time){return time.atZone(java.time.ZoneId.of("Asia/Seoul")).format(java.time.format.DateTimeFormatter.ofPattern("uuuu-MM-dd HH:mm:ss 'KST'"));}
+    private static String safeTrend(String value,int max){
+        if(value.matches("(?is).*(?:https?://|www\\.|[<>\\[\\]{}]).*"))return "안전하게 표시할 자료가 없어 생략했어요.";
+        return safe(value,max);
+    }
     /** A false catalog result is a miss only after its separate title-boundary rejection is excluded. */
     @Transactional(propagation=Propagation.NOT_SUPPORTED)
     public ChatResponse lookupTitle(ChatResponse original,ChatIntent intent,String question,TurnBudget budget){
@@ -42,9 +96,16 @@ public class ExternalDiscoveryEnrichment {
         }
         var found=eligible.values().stream().limit(2).toList();
         if(found.isEmpty()){
-            String reason=search.status()==TmdbHttpClient.Status.FOUND
-                    ?"TMDB 검색 상위 후보에서도 제목·공개 연도·유형을 함께 대조할 수 있는 작품을 찾지 못했어요. 정확한 원제나 공개 연도를 알려 주세요."
-                    :"TMDB 외부 조회를 지금 완료하지 못했어요. 잠시 후 다시 요청해 주세요.";
+            var status=search.status()==null?TmdbHttpClient.Status.UNAVAILABLE:search.status();
+            String reason=switch(status){
+                case FOUND -> "TMDB 검색 상위 후보에서도 제목·공개 연도·유형을 함께 대조할 수 있는 작품을 찾지 못했어요. 정확한 원제나 공개 연도를 알려 주세요.";
+                case NOT_FOUND -> "TMDB 외부 조회에서 확인할 수 있는 일치 작품을 찾지 못했어요. 정확한 원제나 공개 연도를 알려 주세요.";
+                case BUSY -> "외부 자료 확인이 혼잡해 완료하지 못했어요. 잠시 후 다시 요청해 주세요.";
+                case TIMEOUT -> "외부 자료 확인 시간이 초과됐어요. 나중에 다시 요청해 주세요.";
+                case LIMIT_REACHED -> "이번 답변의 외부 자료 확인 한도에 도달했어요. 나중에 다시 요청해 주세요.";
+                case INVALID_RESPONSE, CHANGED -> "TMDB 외부 자료의 형식이나 식별 정보를 확인하지 못했어요. 나중에 다시 요청하거나 정확한 원제·공개 연도를 알려 주세요.";
+                default -> "TMDB 외부 조회를 지금 완료하지 못했어요. 잠시 후 다시 요청해 주세요.";
+            };
             return new ChatResponse("현재 카탈로그에는 일치하는 작품이 없어요. "+reason,budget.usage(),false);
         }
         if(found.size()==1)return renderDetail(ExternalWorkReference.from(found.get(0)),found.get(0),question.toLowerCase(Locale.ROOT).replace(intent.title().toLowerCase(Locale.ROOT)," "),budget);
@@ -58,6 +119,11 @@ public class ExternalDiscoveryEnrichment {
     @Transactional(propagation=Propagation.NOT_SUPPORTED)
     public ChatResponse supplement(ChatResponse original,RecommendationCriteria criteria,String currentQuestion,TurnBudget budget){
         if(currentQuestion==null||!original.contentIds().isEmpty()||!criteria.onlyIds().isEmpty()||!criteria.excludedIds().isEmpty()||criteria.missingReference())return original;
+        var state=original.provenance();
+        // Carry only the current validated request checkpoint, never catalog/taste evidence or stale state.
+        if(state!=null&&(!state.conditionOnly()||!criteria.planned()||criteria.clarification()!=null
+                ||!state.request().equals(currentQuestion)||!state.conditions().equals(criteria.constraints())))
+            throw ChatException.invalidResponse();
         String term=criteria.constraints().stream().filter(c->c.kind()==RecommendationConstraint.Kind.TOPIC||c.kind()==RecommendationConstraint.Kind.SETTING)
                 .filter(c->currentQuestion.contains(c.source())).flatMap(c->c.terms().stream()).filter(t->currentQuestion.contains(t)&&t.matches("[\\p{L}\\p{Zs}]{2,30}")).findFirst().orElse(null);
         if(term==null)return original;
@@ -71,18 +137,34 @@ public class ExternalDiscoveryEnrichment {
             }
         }
         if(eligible.isEmpty())return original;
+        var presentation=budget.presentation();
+        // Filter first; output count cannot relax criteria or create hidden followup slots.
+        var shown=eligible.stream().limit(Math.min(2,presentation.count())).toList();
         var text=new StringBuilder("TMDB 외부 검색 결과예요. 요청한 조건으로 아래 제목을 찾았어요.");
         if(criteria.active())text.append("\n").append(criteria.summary());
         int position=0;
-        for(var data:eligible){
+        for(var data:shown){
             text.append("\n\n").append(++position).append(". ").append(data.title()).append(" (").append(data.releaseDate().getYear()).append(", ")
                     .append(data.media()==TmdbMetadata.Media.TV?"TV 프로그램":"영화").append(")");
-            String evidence=connectionEvidence(data,criteria);
-            if(evidence!=null)text.append("\n").append(evidence);
+            if(presentation==ResponsePresentation.DEFAULT){
+                String evidence=connectionEvidence(data,criteria);
+                if(evidence!=null)text.append("\n").append(evidence);
+            }else{
+                if(presentation.focus()!=ResponsePresentation.Focus.PLOT)
+                    text.append("\nTMDB 장르: ").append(data.genres().isEmpty()?"정보 없음":safeTrend(String.join(", ",data.genres()),160));
+                if(presentation.focus()!=ResponsePresentation.Focus.REASONS)
+                    text.append("\nTMDB 줄거리: ").append(safeTrend(presentation.plot(data.overview()),presentation.brief()?180:400));
+                else if(!presentation.spoilerFree()){
+                    String evidence=connectionEvidence(data,criteria);
+                    if(evidence!=null)text.append("\n").append(evidence);
+                }
+            }
             text.append("\nTMDB 출처: ").append(data.sourceUrl());
         }
+        if(presentation!=ResponsePresentation.DEFAULT&&shown.size()<presentation.count())
+            text.append("\n\n외부 검색에서 확인한 조건 일치 후보는 ").append(shown.size()).append("편이에요. 요청 편수를 채우려고 조건을 완화하지 않았어요.");
         text.append("\n\n카탈로그 밖의 검색 결과로, 주제 적합성·현재 시청 가능 여부는 미확인이에요.");
-        return new ChatResponse(text.toString(),original.usage(),false,List.of(),null,eligible.stream().map(ExternalWorkReference::from).toList());
+        return new ChatResponse(text.toString(),original.usage(),false,List.of(),state,shown.stream().map(ExternalWorkReference::from).toList());
     }
 
     @Transactional(propagation=Propagation.NOT_SUPPORTED)
@@ -93,6 +175,9 @@ public class ExternalDiscoveryEnrichment {
         return renderDetail(reference,result.metadata(),question,budget);
     }
     private ChatResponse renderDetail(ExternalWorkReference reference,TmdbMetadata data,String question,TurnBudget budget){
+        // The owner-resolved external DETAIL path shares the same explicit output choices as catalog detail.
+        // These choices do not authorize web research or turn external facts into catalog recommendations.
+        if(budget.presentation()!=ResponsePresentation.DEFAULT)return presentedDetail(reference,data,budget);
         var text=new StringBuilder("TMDB 외부 작품 상세예요.\n\n").append(data.title()).append(" (").append(data.releaseDate().getYear()).append(", ")
                 .append(data.media()==TmdbMetadata.Media.TV?"TV 프로그램":"영화").append(")\n공개일: ").append(data.releaseDate());
         if(!data.originalTitle().isBlank()&&!data.originalTitle().equals(data.title()))text.append("\n원제: ").append(safe(data.originalTitle(),200));
@@ -132,6 +217,27 @@ public class ExternalDiscoveryEnrichment {
         if(addition.requiresRecheck()&&!tool.isExternalCurrent(reference,data,budget))
             return new ChatResponse("OTT 조회 후 외부 작품 자료의 동일성을 다시 확인하지 못했어요. 나중에 다시 요청해 주세요.\nTMDB 출처: "+reference.sourceUrl(),budget.usage(),false,List.of(),null,List.of(reference));
         return addition.answer();
+    }
+    private static ChatResponse presentedDetail(ExternalWorkReference reference,TmdbMetadata data,TurnBudget budget){
+        var presentation=budget.presentation();
+        var text=new StringBuilder("TMDB 외부 작품 상세예요.\n\n").append(reference.title()).append(" (").append(reference.releaseDate().getYear()).append(", ")
+                .append(reference.media()==TmdbMetadata.Media.MOVIE?"영화":"TV 프로그램").append(")");
+        if(presentation.focus()!=ResponsePresentation.Focus.PLOT){
+            text.append("\nTMDB 장르: ").append(data.genres().isEmpty()?"정보 없음":safeTrend(String.join(", ",data.genres()),160));
+            if(data.media()==TmdbMetadata.Media.MOVIE&&data.runtimeMinutes()!=null)text.append("\n러닝타임: ").append(data.runtimeMinutes()).append("분");
+            if(data.media()==TmdbMetadata.Media.TV&&!data.episodeRuntimeMinutes().isEmpty())text.append("\n회당 시간(전체 시청 시간 아님): ").append(data.episodeRuntimeMinutes()).append("분");
+        }
+        if(presentation.focus()!=ResponsePresentation.Focus.REASONS)
+            text.append("\nTMDB 줄거리: ").append(safeTrend(presentation.plot(data.overview()),presentation.brief()?180:500));
+        else text.append("\n외부 작품의 개인별 추천 이유·적합성을 확인한 결과는 아니에요.");
+        if(presentation.focus()==ResponsePresentation.Focus.FULL&&data.creditsAvailable()){
+            text.append("\nTMDB 출연진(일부): ").append(people(data.cast(),presentation.brief()?2:5));
+            text.append(data.media()==TmdbMetadata.Media.MOVIE?"\nTMDB 감독: ":"\nTMDB 회차 참여 감독(일부): ").append(people(data.directors(),presentation.brief()?1:3));
+            if(data.media()==TmdbMetadata.Media.TV)text.append("\nTMDB 기획·창작자: ").append(people(data.creators(),presentation.brief()?1:3));
+        }
+        text.append("\nTMDB 출처: ").append(reference.sourceUrl()).append("\n자료 수집: ").append(trendTime(data.fetchedAt())).append(" · 캐시 자료일 수 있어요.")
+                .append("\n카탈로그 밖의 자료예요. 현재 시청 가능 여부는 확인하지 않았으며 앱 내 작품 카드·반응 저장과는 연결되지 않아요.");
+        return new ChatResponse(text.toString(),budget.usage(),false,List.of(),null,List.of(reference));
     }
     private static String people(List<TmdbMetadata.Person> people,int max){return people.isEmpty()?"정보 없음":String.join(", ",people.stream().limit(max).map(p->safe(p.name(),80)).toList());}
     private static String safe(String value,int max){String s=value.replaceAll("[\\p{Cc}\\p{Cf}\\p{Z}\\s]+"," ").strip();return s.substring(0,s.offsetByCodePoints(0,Math.min(max,s.codePointCount(0,s.length()))));}

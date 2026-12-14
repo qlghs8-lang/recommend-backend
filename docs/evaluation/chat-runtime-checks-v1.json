@@ -1,0 +1,94 @@
+{
+  "actualBilling": "UNKNOWN",
+  "actualExternalCalls": 0,
+  "countBilling": "UNKNOWN",
+  "credentialsPersisted": false,
+  "evidence": {
+    "ECLIPSE": {
+      "authenticationCases": 6,
+      "checks": "target/chat-runtime-checks-20261211/checks-1796949765571518500.json",
+      "checksSha256": "f49cc361b5844d3ac36d473644e1f5288e6f393a874af852acab9ecb5fd24065",
+      "currentPinnedInputs": 142,
+      "harnessClasses": 6,
+      "historicalModelInputSetMatchesCurrentCheckout": false,
+      "historicalSourceDifferenceNames": [
+        "src/main/java/com/example/recommend/admin/service/AdminRecommendService.java",
+        "src/main/java/com/example/recommend/config/JwtFilter.java",
+        "src/main/java/com/example/recommend/config/SecurityConfig.java",
+        "src/main/java/com/example/recommend/config/WebConfig.java",
+        "src/main/java/com/example/recommend/controller/RecommendController.java",
+        "src/main/java/com/example/recommend/controller/UserController.java",
+        "src/main/java/com/example/recommend/controller/dto/UserInfoResponse.java",
+        "src/main/java/com/example/recommend/domain/Content.java",
+        "src/main/java/com/example/recommend/domain/RecommendLog.java",
+        "src/main/java/com/example/recommend/domain/TermsAgreement.java",
+        "src/main/java/com/example/recommend/domain/User.java",
+        "src/main/java/com/example/recommend/exception/GlobalExceptionHandler.java",
+        "src/main/java/com/example/recommend/repository/ContentRepository.java",
+        "src/main/java/com/example/recommend/repository/RecommendClickLogRepository.java",
+        "src/main/java/com/example/recommend/repository/RecommendLogRepository.java",
+        "src/main/java/com/example/recommend/repository/UserContentInteractionRepository.java",
+        "src/main/java/com/example/recommend/service/ContentService.java",
+        "src/main/java/com/example/recommend/service/RecommendService.java",
+        "src/main/java/com/example/recommend/service/UserService.java"
+      ],
+      "httpRequests": 26,
+      "httpResultSha256": "6248f8d25db77e6aff8cf41de6835c7647ccf65860ca665de5af9316321fbaf4",
+      "httpRun": "target/isolated-http-chat-20261211/runs/cf1c21afa98249efba2dd41963309d09",
+      "runtimeResultSha256": "d7fc7704f96f8cf61a3d8393dddd9c58136cd2702a0af8d1236caabddd98a793",
+      "runtimeRun": "target/chat-runtime-checks-20261211/runs/631c18b98b7542f6ad652f133c9fe33a",
+      "seconds": 106.071,
+      "tests": 32
+    },
+    "WORKING": {
+      "authenticationCases": 6,
+      "checks": "target/chat-runtime-checks-20261211/checks-1796949764045202500.json",
+      "checksSha256": "19ca9d1dac8c3cdea5921cc1e36dca9da00b3be6edb54e83c2ed398e382e8d62",
+      "currentPinnedInputs": 142,
+      "harnessClasses": 6,
+      "historicalModelInputSetMatchesCurrentCheckout": true,
+      "historicalSourceDifferenceNames": [],
+      "httpRequests": 26,
+      "httpResultSha256": "bdfc7eed11e1b2d8000f1e1149f983b2e56ae0e953bf7fdab79621da952578fc",
+      "httpRun": "target/isolated-http-chat-20261211/runs/17d5bd4e17a14c62ac030b2694f923f5",
+      "runtimeResultSha256": "1be757687d049aa2f070662d6db03f452c066dcb8331b4fe81012bdb855f3b8c",
+      "runtimeRun": "target/chat-runtime-checks-20261211/runs/23f1a22028744fff94c82139e2d8278b",
+      "seconds": 105.497,
+      "tests": 32
+    }
+  },
+  "executionAuthority": "NONE",
+  "historicalLiveModelScope": {
+    "countAttempts": 7,
+    "generationAttempts": 7,
+    "selectedCases": 3,
+    "selectedTurns": 4,
+    "source": "WORKING_CHECKOUT",
+    "unselectedTurns": 17
+  },
+  "humanReview": "PENDING_USER",
+  "humanReviewBlocksDevelopment": false,
+  "limitations": [
+    "LOCAL_HTTP_USES_H2_AND_FAKE_AI",
+    "HISTORICAL_MODEL_RUN_COVERS_WORKING_SOURCES_ONLY",
+    "PRODUCTION_ENVIRONMENT_NOT_TESTED"
+  ],
+  "liveReady": false,
+  "nextSingleFeature": "SSE_STREAMING_AND_CANCELLATION",
+  "paidExecutionApproved": false,
+  "protocol": "CHAT_RUNTIME_CHECK_SUMMARY_V1",
+  "qualitySha256": "0ee58c420d921211c1e24b9b0192118ee308ebaf6a5564ba7f8151c88d53656a",
+  "semanticQuality": "UNJUDGED",
+  "serviceDatabaseAccessed": false,
+  "sourceSha256": {
+    "docs/AI_CHAT_RUNTIME_CHECKS_2026-12-11.md": "e16c0032a3e0e99ffd06e12e0e8fdf00c3597351e2ab607a8c7f99621de77f95",
+    "scripts/check_chat_runtime.py": "56642b3ed8a4caef76962a158971885d9344dcb5251f2f63c83879cece6f1a1b",
+    "scripts/test_check_chat_runtime.py": "e44de1eae26cb485b182445486763703ca2064b813a5ee8e948dd18039ef46e9"
+  },
+  "status": "TECHNICAL_CHECKS_PASSED",
+  "userTasks": {
+    "billingConfirmation": "USER",
+    "manualAcceptance": "USER",
+    "qualityReview": "USER"
+  }
+}

@@ -21,6 +21,7 @@ public class CatalogDetails {
 
     @Transactional(readOnly = true)
     public ChatResponse reply(ChatIntent intent, String question, TurnBudget budget) {
+        ChatDiagnostics.phase(ChatDiagnostics.Stage.DETAIL);
         if (intent.route() != ChatIntent.Route.DETAIL || intent.referenceTurn() != null) throw ChatException.invalidResponse();
         // A well-formed model locator still needs evidence in this turn, not model memory or hidden history.
         if (intent.title() != null && !question.toLowerCase(Locale.ROOT).contains(intent.title().toLowerCase(Locale.ROOT)))
@@ -50,16 +51,31 @@ public class CatalogDetails {
                 .where(filters.toArray(Predicate[]::new)).orderBy(cb.asc(c.get("id")));
         var matches = em.createQuery(query).setMaxResults(6).setHint("jakarta.persistence.query.timeout", 2000)
                 .setHint("org.hibernate.cacheable", false).getResultList();
+        ChatDiagnostics.retrieval(0, 0, matches.size());
         budget.remainingTime();
-        if (matches.isEmpty()) return answer("지정한 제목 또는 ID와 조건에 일치하는 작품을 현재 카탈로그에서 찾지 못했어요. "
-                + "정확한 등록 제목이나 카탈로그 ID를 알려 주세요. 카탈로그 밖의 줄거리나 상세 정보는 확인하지 않았어요.", false);
+        if (matches.isEmpty()) { ChatDiagnostics.reason(ChatDiagnostics.Reason.DETAIL_NOT_FOUND); return answer("지정한 제목 또는 ID와 조건에 일치하는 작품을 현재 카탈로그에서 찾지 못했어요. "
+                + "정확한 등록 제목이나 카탈로그 ID를 알려 주세요. 카탈로그 밖의 줄거리나 상세 정보는 확인하지 않았어요.", false); }
         if (matches.size() > 1) {
-            var text = new StringBuilder("같은 제목의 작품이 여러 개예요. 원하는 작품의 ID를 명시해서 다시 질문해 주세요.");
-            matches.stream().limit(5).forEach(work -> text.append("\n").append(label(work)));
+            ChatDiagnostics.reason(ChatDiagnostics.Reason.AMBIGUOUS_WORK);
+            var shown = matches.stream().limit(5).toList();
+            var text = new StringBuilder("같은 제목의 작품이 여러 개예요. 아래 1~" + shown.size()
+                    + "번째 중 하나를 골라 주세요. 공개 연도나 영화·시리즈 유형, 카탈로그 ID로 좁혀도 좋아요.");
+            for (int i = 0; i < shown.size(); i++) text.append("\n[").append(i + 1).append("] ").append(label(shown.get(i)));
             if (matches.size() > 5) text.append("\n후보가 더 있어요. 영화/시리즈 또는 공개 연도로 범위를 좁혀 주세요.");
-            return answer(text.toString(), true, matches.stream().limit(5).map(Content::getId).toList());
+            return answer(text.toString(), true, shown.stream().map(Content::getId).toList());
         }
+        ChatDiagnostics.phase(ChatDiagnostics.Stage.RENDER);
         var work = matches.get(0);
+        var presentation=budget.presentation();
+        if(presentation!=ResponsePresentation.DEFAULT) {
+            String body=switch(presentation.focus()) {
+                case PLOT -> presentation.plot(work.getOverview());
+                case FULL -> "장르: "+field(work.getGenres())+(presentation.spoilerFree()?"":"\n줄거리: "+presentation.plot(work.getOverview()));
+                case REASONS -> "카탈로그 장르: "+field(work.getGenres())+"\n카탈로그 상세 조회만으로 개인별 추천 이유를 확인한 것은 아니에요.";
+            };
+            if(presentation.spoilerFree()&&presentation.focus()==ResponsePresentation.Focus.FULL)body+="\n"+presentation.plot(work.getOverview());
+            return answer(label(work)+"\n"+body,true,List.of(work.getId()));
+        }
         return answer("현재 카탈로그에 저장된 작품 정보예요.\n\n" + label(work)
                 + "\n장르: " + field(work.getGenres())
                 + "\n" + duration(work)

@@ -9,6 +9,19 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 class ExternalDiscoveryRouterTest {
+    @Test void presentationReachesOrdinaryDiscoveryWithTheSameValidatedPlanButDoesNotEnablePrivateFallback(){
+        var client=mock(AiClient.class);var rec=mock(CatalogRecommendations.class);var reader=mock(ChatInteractionReader.class);var details=mock(CatalogDetails.class);var discovery=mock(ExternalDiscoveryEnrichment.class);
+        @SuppressWarnings("unchecked") ObjectProvider<ExternalDiscoveryEnrichment> provider=mock(ObjectProvider.class);when(provider.getIfAvailable()).thenReturn(discovery);
+        var router=new ChatRouter(client,rec,reader,details,new AiProperties(),null,null,null,provider);String question="요리 한 편만 추천";
+        var topic=new RecommendationConstraint(RecommendationConstraint.Kind.TOPIC,"요리","요리",List.of("요리"));var presentation=new ResponsePresentation(1,ResponsePresentation.Focus.FULL,true,false,"한 편만");
+        var base=new ChatResponse("카탈로그 부족",null,false);var added=new ChatResponse("외부 표시",null,false);
+        when(rec.reply(anyLong(),anyList(),anyBoolean(),any(),any())).thenAnswer(call->{assertSame(presentation,((TurnBudget)call.getArgument(3)).presentation());return base;});
+        when(discovery.supplement(eq(base),any(),eq(question),any())).thenAnswer(call->{assertSame(presentation,((TurnBudget)call.getArgument(3)).presentation());assertEquals(List.of(topic),((RecommendationCriteria)call.getArgument(1)).constraints());return added;});
+        when(client.classify(anyList(),any())).thenReturn(new ChatPlan(List.of(new ChatIntent(ChatIntent.Route.RECOMMEND,ChatIntent.Media.ANY)),false,List.of(topic),null,ChatPlan.RecommendationMode.NEW,null,presentation));
+        assertEquals("외부 표시",router.reply(7,List.of(new AiMessage(AiMessage.Role.USER,question))).message());verify(discovery,times(1)).supplement(eq(base),any(),eq(question),any());clearInvocations(discovery);
+        when(client.classify(anyList(),any())).thenReturn(new ChatPlan(List.of(new ChatIntent(ChatIntent.Route.PERSONALIZED,ChatIntent.Media.ANY)),false,List.of(topic),null,ChatPlan.RecommendationMode.NEW,null,presentation));
+        assertEquals("카탈로그 부족",router.reply(7,List.of(new AiMessage(AiMessage.Role.USER,question))).message());verifyNoInteractions(discovery,reader,details);
+    }
     @Test void onlyOrdinaryRecommendationsCanUseExplicitExternalDiscovery(){
         var client=mock(AiClient.class);var rec=mock(CatalogRecommendations.class);var reader=mock(ChatInteractionReader.class);var details=mock(CatalogDetails.class);var discovery=mock(ExternalDiscoveryEnrichment.class);
         @SuppressWarnings("unchecked") ObjectProvider<ExternalDiscoveryEnrichment> provider=mock(ObjectProvider.class);when(provider.getIfAvailable()).thenReturn(discovery);

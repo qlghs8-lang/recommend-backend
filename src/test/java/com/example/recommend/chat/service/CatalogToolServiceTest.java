@@ -103,7 +103,7 @@ class CatalogToolServiceTest {
         assertEquals(List.of(winter), session.candidates());
         when(retriever.refine(anyList(), eq(criteria))).thenReturn(List.of(second, winter));
         assertFalse(session.execute("search_catalog", "{\"query\":\"가족 작품\"}").contains(second.title()));
-        when(retriever.detail(1)).thenReturn(Optional.of(first));
+        when(retriever.detail(1, criteria)).thenReturn(Optional.of(first));
         assertEquals("{\"found\":false}", session.execute("get_content", "{\"contentId\":1}"));
         assertEquals(List.of(winter), session.candidates());
         verify(retriever, never()).retrieve(anyList());

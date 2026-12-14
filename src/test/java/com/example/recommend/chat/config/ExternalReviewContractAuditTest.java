@@ -63,7 +63,11 @@ class ExternalReviewContractAuditTest {
                 boolean schemaAccepted, boolean parsed, boolean dispatched, String guardReason) { }
 
     static String question(String scenario) throws Exception {
-        var fixture = JSON.readTree(Files.readString(Path.of("src/test/resources/chat/external-integration-v2.json")));
+        tools.jackson.databind.JsonNode fixture;
+        try (var stream = ExternalReviewContractAuditTest.class.getResourceAsStream("/chat/external-integration-v2.json")) {
+            if (stream == null) throw new IllegalStateException("Missing fixed external integration fixture");
+            fixture = JSON.readTree(stream);
+        }
         for (var item : fixture.get("scenarios"))
             if (item.get("id").asString().equals(scenario)) return item.get("question").asString();
         throw new AssertionError("Missing fixed scenario: " + scenario);

@@ -19,6 +19,100 @@ import static org.junit.jupiter.api.Assertions.*;
 class CatalogRetrieverTest {
     @Autowired CatalogRetriever retriever;
     @Autowired ContentRepository contents;
+    @Autowired jakarta.persistence.EntityManager em;
+
+    @Test void lateRequiredEvidenceSurvivesTheSameSqlPoolAndDetailProjectionWithoutFilterRelaxation() {
+        String raw="평범한 소개다. ".repeat(70)+"요리사가 식당을 준비한다.";
+        var wanted=contents.saveAndFlush(Content.builder().title("별도 작품").type("MOVIE").genres("Drama").overview(raw)
+                .releaseDate(LocalDate.of(2020,1,1)).runtimeMinutes(85).build());
+        contents.saveAndFlush(Content.builder().title("긴 작품").type("MOVIE").genres("Drama").overview(raw)
+                .releaseDate(LocalDate.of(2020,1,1)).runtimeMinutes(150).build());
+        var topic=new RecommendationConstraint(TOPIC,"요리","요리",List.of("요리"));
+        var max=new RecommendationConstraint(MINUTES_MAX,"90","90분 이하",List.of());
+        var requested=new RecommendationCriteria(List.of(topic,max),Set.of(),Set.of(),false,ChatPlan.RecommendationMode.NEW);
+        assertFalse(requested.matches(CatalogCandidate.from(wanted)));
+        assertEquals(1L,em.createQuery("select count(c) from Content c where c.overview like '%요리%' and c.runtimeMinutes<=90",Long.class).getSingleResult());
+        assertEquals(0L,em.createQuery("select count(c) from Content c where substring(c.overview,1,400) like '%요리%' and c.runtimeMinutes<=90",Long.class).getSingleResult());
+        var found=retriever.retrieve(List.of(new AiMessage(AiMessage.Role.USER,"90분 이하 요리 추천")),requested);
+        assertEquals(List.of(wanted.getId()),found.stream().map(CatalogCandidate::id).toList());assertTrue(raw.contains(found.get(0).overview()));
+        assertTrue(found.get(0).overview().contains("요리사가 식당을 준비한다."));assertTrue(found.size()<=CatalogRetriever.MAX_CANDIDATES);
+        assertEquals(found.get(0),retriever.detail(wanted.getId(),requested).orElseThrow());
+        assertFalse(retriever.detail(wanted.getId()).orElseThrow().overview().contains("요리"));
+    }
+
+    private List<Content> diversitySlate(){
+        return List.of(timed("우주 모험1","MOVIE","Action",2020,85,null,"은하 영웅들의 전투",10),
+                timed("우주 모험2","MOVIE","Action",2020,85,null,"은하 영웅들의 전투",9),
+                timed("우주 모험3","MOVIE","Action",2020,85,null,"은하 영웅들의 전투",8),
+                timed("웃음 선물","MOVIE","Comedy",2020,85,null,"이웃들의 즐거운 일상",7),
+                timed("작은 가족","MOVIE","Family",2020,85,null,"부모와 아이들의 성장",6),
+                timed("자연 관찰","MOVIE","Documentary",2020,85,null,"야생 동물의 생태",5));
+    }
+    @Test void equalRelevanceSqlPoolIsDiversifiedWithinTheOriginalTwelveCandidateCap(){
+        var slate=diversitySlate();var criteria=new RecommendationCriteria(List.of(c(MEDIA,"MOVIE")),Set.of(),Set.of(),false,ChatPlan.RecommendationMode.NEW);
+        var baseline=em.createQuery("select c from Content c where c.type='MOVIE' order by c.rating desc,c.id asc",Content.class).setMaxResults(12).getResultList();
+        assertEquals(List.of(slate.get(0),slate.get(1),slate.get(2)),baseline.subList(0,3));
+        var result=retriever.retrieve(List.of(new AiMessage(AiMessage.Role.USER,"영화 추천")),criteria);
+        assertEquals(List.of(slate.get(0).getId(),slate.get(3).getId(),slate.get(4).getId()),result.subList(0,3).stream().map(CatalogCandidate::id).toList());
+        assertEquals(3,result.subList(0,3).stream().map(CatalogCandidate::genres).distinct().count());assertEquals(6,result.size());
+    }
+    @Test void publicRecentSlotsAndExplicitExcludeOrOnlyLastScopesStaySeparate(){
+        var slate=diversitySlate();var recent=slate.subList(0,3).stream().map(Content::getId).toList();
+        var context=List.of(new AiMessage(AiMessage.Role.USER,"영화 추천"),new AiMessage(AiMessage.Role.ASSISTANT,"public slots",recent),new AiMessage(AiMessage.Role.USER,"새 영화 추천"));
+        var criteria=new RecommendationCriteria(List.of(c(MEDIA,"MOVIE")),Set.of(),Set.of(),false,ChatPlan.RecommendationMode.NEW);
+        assertTrue(retriever.retrieve(context,criteria).subList(0,3).stream().noneMatch(c->recent.contains(c.id())));
+        var excluded=new RecommendationCriteria(List.of(c(MEDIA,"MOVIE")),Set.of(),Set.copyOf(recent),false);
+        assertTrue(retriever.retrieve(context,excluded).stream().noneMatch(c->recent.contains(c.id())));
+        var only=new RecommendationCriteria(List.of(c(MEDIA,"MOVIE")),Set.copyOf(recent),Set.of(),false);
+        assertEquals(recent,retriever.retrieve(context,only).stream().map(CatalogCandidate::id).toList());
+        assertEquals(slate.get(0).getId(),retriever.retrieve(List.of(new AiMessage(AiMessage.Role.USER,"새 영화 추천")),criteria).get(0).id());
+    }
+    @Test void sqlRelevanceAndTasteScoresRemainAheadOfDiversity(){
+        var first=save("코미디 모험1","MOVIE","Drama","우주 이야기",10);
+        var second=save("코미디 모험2","MOVIE","Drama","우주 이야기",9);
+        save("새 웃음","MOVIE","Comedy","이웃의 하루",8);
+        assertEquals(List.of(first.getId(),second.getId()),find(c(MOOD,"cheerful","코미디")).subList(0,2).stream().map(CatalogCandidate::id).toList());
+        var criteria=new RecommendationCriteria(List.of(c(MEDIA,"MOVIE")),Set.of(),Set.of(),false,ChatPlan.RecommendationMode.NEW);
+        assertEquals(List.of(first.getId(),second.getId()),retriever.retrievePersonalized(7,List.of(new AiMessage(AiMessage.Role.USER,"영화 추천")),
+                new ChatTaste(java.util.Map.of("drama",2,"comedy",1)),criteria).subList(0,2).stream().map(CatalogCandidate::id).toList());
+    }
+
+    @Test void rewrittenOptionalHintsRecoverLowRatedCandidateOutsideLiteralTopTwelve(){
+        for(int i=0;i<14;i++)timed("고평점 배경"+i,"MOVIE","Action",2020,85,null,"모험 이야기",10);
+        var wanted=timed("작은 웃음","MOVIE","Comedy",2020,85,null,"일상을 담은 이야기",1);
+        var original=List.of(new RecommendationConstraint(MOOD,"undemanding","감정 소모 적은",List.of("코미디를")),
+                new RecommendationConstraint(MEDIA,"MOVIE","영화",List.of()),new RecommendationConstraint(MINUTES_MAX,"90","90분 이하",List.of()));
+        // Fixed pre-rewrite score with the original literal term; same public catalog and cap.
+        var baseline=em.createQuery("""
+                select c from Content c where c.type='MOVIE' and c.runtimeMinutes<=90
+                order by case when lower(c.title) like :term then 6 when lower(c.genres) like :term then 3
+                when lower(c.overview) like :term then 1 else 0 end desc, c.rating desc, c.viewCount desc, c.id asc
+                """,Content.class).setParameter("term","%코미디를%").setMaxResults(12).getResultList();
+        assertEquals(12,baseline.size());assertTrue(baseline.stream().noneMatch(c->c.getId().equals(wanted.getId())));
+        var found=retriever.retrieve(List.of(new AiMessage(AiMessage.Role.USER,"감정 소모 적은 영화 90분 이하")),
+                new RecommendationCriteria(original,Set.of(),Set.of(),false,ChatPlan.RecommendationMode.NEW));
+        assertEquals(12,found.size());assertEquals(wanted.getId(),found.get(0).id());
+    }
+    @Test void synonymCountCannotOutvoteOneTitleMatch(){
+        var title=save("코미디 선물","MOVIE","Drama","",1);
+        save("반복 단어","MOVIE","Comedy","코미디 comedy funny laugh",10);
+        assertEquals(title.getId(),find(c(MOOD,"light","코미디","comedy","funny","laugh")).get(0).id());
+    }
+    @Test void optionalExpansionNeverRelaxesHardTypeRuntimeGenreOrRequiredTopic(){
+        var wanted=timed("주방 이야기","MOVIE","Comedy",2020,85,null,"요리 수업의 하루",1);
+        timed("긴 주방","MOVIE","Comedy",2020,120,null,"요리 수업",10);
+        timed("무서운 주방","MOVIE","Comedy,Horror",2020,85,null,"요리 수업",10);
+        timed("주방 시리즈","TV","Comedy",2020,null,20,"요리 수업",10);
+        timed("다른 주제","MOVIE","Comedy",2020,85,null,"운전 이야기",10);
+        var found=find(c(MOOD,"light","코미디를"),c(MEDIA,"MOVIE"),c(MINUTES_MAX,"90"),c(GENRE_EXCLUDE,"horror"),c(TOPIC,"cooking","요리"));
+        assertEquals(List.of(wanted.getId()),found.stream().map(CatalogCandidate::id).toList());
+        assertTrue(find(c(MOOD,"light","코미디를"),c(TOPIC,"cooking","요리를")).isEmpty());
+    }
+    @Test void rewrittenHintsKeepSqlWildcardCharactersLiteral(){
+        for(int i=0;i<14;i++)save("배경"+i,"MOVIE","Drama","일반 이야기",10);
+        var literal=save("표시 %_ 기호","MOVIE","Drama","공개 합성 자료",1);
+        assertEquals(literal.getId(),find(c(MOOD,"symbol","%_")).get(0).id());
+    }
 
     Content save(String title, String type, String genres, String overview, double rating) {
         return contents.saveAndFlush(Content.builder().title(title).type(type).genres(genres).overview(overview)

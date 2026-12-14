@@ -18,7 +18,71 @@ class ResearchClassifierInstructionsTest {
     static final String OTT = "Enabled Korean OTT/where-to-watch exception:";
     static final String REVIEW = "Enabled Korean review-keyword exception:";
     static final String TREND = "Enabled Korean box-office/attention exception:";
+    @Test void carriedFilterMarkerDoesNotHideInterveningPreferencesOrSerializeInternalFlags() throws Exception {
+        try(var fixture=new Fixture()) {
+            var p=ExternalReviewContractAuditTest.properties(List.of());
+            for(boolean carried:List.of(true,false)) {
+                var context=List.of(new AiMessage(AiMessage.Role.USER,"90분 이하가 좋아"),
+                        new AiMessage(AiMessage.Role.ASSISTANT,"감상 반영",List.of(),List.of(),List.of(),carried),
+                        new AiMessage(AiMessage.Role.USER,"그 취향으로 추천"));
+                try(var client=new OpenAiClient(AiConfig.createSdk(p,fixture.url()),p)) {
+                    var budget=new TurnBudget(p);client.classify(context,budget);
+                    var wire=ExternalReviewContractAuditTest.JSON.readTree(fixture.request.get());String instructions=wire.get("instructions").asString();
+                    assertEquals(carried,instructions.contains("conditionState=CARRIED_UNCHANGED"));
+                    assertEquals(carried,instructions.contains("does not confirm or discard preferences in intervening USER turns"));
+                    assertTrue(instructions.contains("Never resurrect a removed condition"));assertTrue(instructions.contains("effectiveRequestConditions=[]"));
+                    assertFalse(fixture.request.get().contains("carriedConditions"));assertFalse(wire.has("tools"));assertFalse(wire.get("store").asBoolean());
+                    assertEquals("90분 이하가 좋아",wire.get("input").get(0).get("content").asString());assertEquals(13,budget.usage().totalTokens());
+                }
+            }
+            assertEquals(2,fixture.calls.get());
+        }
+    }
     record Sources(List<String> domains, boolean ott, boolean review, boolean trend) { }
+    @Test void fiveCatalogDisambiguationSlotsAndCarriedFiltersRemainSeparateInActualSdkInput() throws Exception {
+        try(var fixture=new Fixture()) {
+            var p=ExternalReviewContractAuditTest.properties(List.of());var genre=new RecommendationConstraint(RecommendationConstraint.Kind.GENRE_ALL,"sf","SF",List.of());
+            var context=List.of(new AiMessage(AiMessage.Role.USER,"동명 후보 상세"),new AiMessage(AiMessage.Role.ASSISTANT,"공개 동명 후보",List.of(42L,7L,31L,4L,9L),List.of(),List.of(genre),true),new AiMessage(AiMessage.Role.USER,"첫 번째 상세"));
+            try(var client=new OpenAiClient(AiConfig.createSdk(p,fixture.url()),p)) {
+                var budget=new TurnBudget(p);client.classify(context,budget);var wire=ExternalReviewContractAuditTest.JSON.readTree(fixture.request.get());String text=wire.get("instructions").asString();
+                assertTrue(text.contains("turn=1 positions=1..5"));assertTrue(text.contains("conditionState=CARRIED_UNCHANGED"));assertTrue(text.contains("effectiveRequestConditions="));
+                assertFalse(text.contains("turn=1 positions=1..6"));assertFalse(wire.has("tools"));assertFalse(wire.get("store").asBoolean());assertFalse(fixture.request.get().contains("carriedConditions"));assertEquals(13,budget.usage().totalTokens());
+            }
+            assertEquals(1,fixture.calls.get());
+        }
+    }
+    @Test void carriedFiltersAndCheckedExternalSlotRemainSeparateInActualSdkClassificationInput() throws Exception {
+        try(var fixture=new Fixture()) {
+            var p=ExternalReviewContractAuditTest.properties(List.of());
+            var ref=new com.example.recommend.chat.domain.ExternalWorkReference(com.example.recommend.chat.tmdb.TmdbMetadata.Media.MOVIE,7,"외부 공개",java.time.LocalDate.of(2020,1,1));
+            var genre=new RecommendationConstraint(RecommendationConstraint.Kind.GENRE_ALL,"comedy","코미디",List.of());
+            var context=List.of(new AiMessage(AiMessage.Role.USER,"외부 제목 상세"),new AiMessage(AiMessage.Role.ASSISTANT,"외부 공개 자료",List.of(),List.of(ref),List.of(genre),true),new AiMessage(AiMessage.Role.USER,"첫 번째 상세"));
+            try(var client=new OpenAiClient(AiConfig.createSdk(p,fixture.url()),p)) {
+                var budget=new TurnBudget(p);client.classify(context,budget);var wire=ExternalReviewContractAuditTest.JSON.readTree(fixture.request.get());String text=wire.get("instructions").asString();
+                assertTrue(text.contains("conditionState=CARRIED_UNCHANGED"));assertTrue(text.contains("turn=1 positions=1..1 source=TMDB_EXTERNAL"));
+                assertTrue(text.contains("TMDB_EXTERNAL server slots support DETAIL follow-ups"));assertTrue(text.contains("effectiveRequestConditions="));
+                assertFalse(wire.has("tools"));assertFalse(wire.get("store").asBoolean());assertFalse(fixture.request.get().contains("carriedConditions"));assertFalse(fixture.request.get().contains("positiveHistory"));assertEquals(13,budget.usage().totalTokens());
+            }
+            assertEquals(1,fixture.calls.get());
+        }
+    }
+    @Test void independentCatalogSlotAndCarriedFiltersReachTheClassifierAsSeparateServerData() throws Exception {
+        try(var fixture=new Fixture()) {
+            var p=ExternalReviewContractAuditTest.properties(List.of());
+            var genre=new RecommendationConstraint(RecommendationConstraint.Kind.GENRE_ALL,"sf","SF",List.of());
+            var context=List.of(new AiMessage(AiMessage.Role.USER,"ID 42 상세"),
+                    new AiMessage(AiMessage.Role.ASSISTANT,"공개 상세",List.of(42L),List.of(),List.of(genre),true),
+                    new AiMessage(AiMessage.Role.USER,"첫 번째 상세"));
+            try(var client=new OpenAiClient(AiConfig.createSdk(p,fixture.url()),p)) {
+                var budget=new TurnBudget(p);client.classify(context,budget);
+                var wire=ExternalReviewContractAuditTest.JSON.readTree(fixture.request.get());String text=wire.get("instructions").asString();
+                assertTrue(text.contains("conditionState=CARRIED_UNCHANGED"));assertTrue(text.contains("turn=1 positions=1..1"));
+                assertTrue(text.contains("effectiveRequestConditions="));assertFalse(wire.has("tools"));assertFalse(wire.get("store").asBoolean());
+                assertFalse(fixture.request.get().contains("carriedConditions"));assertFalse(fixture.request.get().contains("positiveHistory"));assertEquals(13,budget.usage().totalTokens());
+            }
+            assertEquals(1,fixture.calls.get());
+        }
+    }
     static Stream<Sources> sources() {
         return Stream.of(
                 new Sources(List.of("pedia.watcha.com"), false, true, false),
@@ -93,7 +157,7 @@ class ResearchClassifierInstructionsTest {
                 assertFalse(text.contains(OTT)); assertFalse(text.contains(REVIEW)); assertFalse(text.contains(TREND));
                 assertFalse(text.contains("turn=1 positions="));
                 assertFalse(text.contains("TMDB_EXTERNAL server slots support DETAIL follow-ups"));
-                assertTrue(text.contains("current streaming availability, rankings or prices"));
+                assertTrue(text.contains("current streaming availability"));
                 assertFalse(text.contains(question));
                 assertEquals(question, wire.get("input").get(0).get("content").asString());
                 assertEquals(1, fixture.calls.get());

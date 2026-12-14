@@ -10,6 +10,43 @@ import java.util.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 class RecommendationProvenanceTest {
+    @Test void publicConditionBoundaryRoundTripsWithoutRelaxingLegacyReferencesOrRevealingMetadata() {
+        var state=RecommendationProvenance.publicConditionState("상세와 새 추천",List.of());
+        assertTrue(state.conditionOnly());assertTrue(state.publicConditionBoundary());assertFalse(state.carriedConditions());
+        assertEquals(state,RecommendationProvenance.decode(state.encode()));assertTrue(state.encode().contains("\"version\":5"));
+        var ids=List.of(9L,7L,5L,3L,1L);var saved=new ChatMessage(null,"공개 복합",ids,state);
+        assertEquals(ids,saved.referencedIds());assertEquals(state,saved.provenance());
+        assertThrows(ChatException.class,()->state.select(List.of(9L)));
+        assertFalse(RecommendationProvenance.conditionState("기존 v3",List.of()).permitsPublicReferences(ids));
+        assertTrue(RecommendationProvenance.carryConditions("기존 v4",List.of()).permitsPublicReferences(ids));
+        var mapper=JsonMapper.builder().build();String json=mapper.writeValueAsString(new ChatResponse("공개 복합",null,true,ids,state));
+        assertEquals(3,mapper.readTree(json).size());assertFalse(json.contains("Condition"));assertFalse(json.contains(state.request()));
+        assertThrows(ChatException.class,()->new ChatMessage(null,"불일치",List.of(7L),sample()));
+    }
+
+    @Test void publicConditionBoundaryRejectsMixedEvidenceMalformedStorageAndInvalidPublicSlots() {
+        var state=RecommendationProvenance.publicConditionState("새 추천",List.of());
+        for(var ids:List.of(List.of(1L,1L),List.of(0L),List.of(-1L),List.of(1L,2L,3L,4L,5L,6L)))
+            assertFalse(state.permitsPublicReferences(ids));
+        assertFalse(state.permitsPublicReferences(Arrays.asList(1L,null)));assertFalse(state.permitsPublicReferences(null));
+        assertThrows(ChatException.class,()->new RecommendationProvenance("새",null,sample().works(),List.of(),false,true));
+        assertThrows(ChatException.class,()->new RecommendationProvenance("새",null,List.of(),List.of(),true,true));
+        assertThrows(ChatException.class,()->new RecommendationProvenance("새",null,List.of(),null,false,true));
+        for(String bad:List.of(state.encode().replace("\"positiveHistory\":null","\"positiveHistory\":true"),
+                state.encode().replace("\"works\":[]","\"works\":[{\"contentId\":1,\"score\":null,\"positiveGenres\":[]}]"),
+                state.encode().replace("\"version\":5","\"version\":6"),state.encode()+" {}",
+                state.encode().replace("\"version\":5","\"version\":5,\"version\":5"),state.encode().replace("\"conditions\":[]","\"conditions\":null")))
+            assertThrows(ChatException.class,()->RecommendationProvenance.decode(bad));
+        for(String corrupt:List.of("bad","1,1","1,","-1","1,2,3,4,5,6")) {
+            var message=new ChatMessage(null,"공개 복합",List.of(1L),state);
+            org.springframework.test.util.ReflectionTestUtils.setField(message,"contentReferences",corrupt);
+            assertThrows(ChatException.class,message::provenance);
+        }
+        var userMessage=new ChatMessage(null,ChatMessage.Role.USER,"질문");
+        org.springframework.test.util.ReflectionTestUtils.setField(userMessage,"recommendationProvenance",state.encode());
+        assertThrows(ChatException.class,userMessage::provenance);
+    }
+
     private RecommendationProvenance sample() {
         return new RecommendationProvenance("내 취향에 맞는 영화 추천", true,
                 List.of(new RecommendationProvenance.Basis(7, 3, List.of("sf")),

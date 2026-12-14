@@ -1,0 +1,1854 @@
+{
+  "version": 1,
+  "origin": "PUBLIC_SYNTHETIC_DEVELOPMENT",
+  "semanticQuality": "UNJUDGED",
+  "cases": [
+    {
+      "id": "S01",
+      "turns": [
+        {
+          "question": "아무거나 추천해줘",
+          "plan": {
+            "composition": {
+              "requests": [
+                {
+                  "route": "RECOMMEND",
+                  "mode": "NEW",
+                  "media": "ANY",
+                  "mediaSource": null
+                }
+              ],
+              "comparison": false,
+              "splitAfter": null
+            },
+            "constraints": []
+          },
+          "expect": {
+            "kind": "cards",
+            "noTitlePrompt": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "S02",
+      "turns": [
+        {
+          "question": "뭐든 추천해줘",
+          "plan": {
+            "composition": {
+              "requests": [
+                {
+                  "route": "RECOMMEND",
+                  "mode": "NEW",
+                  "media": "ANY",
+                  "mediaSource": null
+                }
+              ],
+              "comparison": false,
+              "splitAfter": null
+            },
+            "constraints": []
+          },
+          "expect": {
+            "kind": "cards",
+            "noTitlePrompt": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "S03",
+      "turns": [
+        {
+          "question": "선택은 네게 맡길게",
+          "plan": {
+            "composition": {
+              "requests": [
+                {
+                  "route": "RECOMMEND",
+                  "mode": "NEW",
+                  "media": "ANY",
+                  "mediaSource": null
+                }
+              ],
+              "comparison": false,
+              "splitAfter": null
+            },
+            "constraints": []
+          },
+          "expect": {
+            "kind": "cards",
+            "noTitlePrompt": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "S04",
+      "turns": [
+        {
+          "question": "취향은 딱히 없어. 골라줘",
+          "plan": {
+            "composition": {
+              "requests": [
+                {
+                  "route": "RECOMMEND",
+                  "mode": "NEW",
+                  "media": "ANY",
+                  "mediaSource": null
+                }
+              ],
+              "comparison": false,
+              "splitAfter": null
+            },
+            "constraints": []
+          },
+          "expect": {
+            "kind": "cards",
+            "noTitlePrompt": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "S05",
+      "turns": [
+        {
+          "question": "surprise me with something to watch",
+          "plan": {
+            "composition": {
+              "requests": [
+                {
+                  "route": "RECOMMEND",
+                  "mode": "NEW",
+                  "media": "ANY",
+                  "mediaSource": null
+                }
+              ],
+              "comparison": false,
+              "splitAfter": null
+            },
+            "constraints": []
+          },
+          "expect": {
+            "kind": "cards",
+            "noTitlePrompt": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "S06",
+      "turns": [
+        {
+          "question": "오늘 볼 작품 좀 골라줄래",
+          "plan": {
+            "composition": {
+              "requests": [
+                {
+                  "route": "RECOMMEND",
+                  "mode": "NEW",
+                  "media": "ANY",
+                  "mediaSource": null
+                }
+              ],
+              "comparison": false,
+              "splitAfter": null
+            },
+            "constraints": []
+          },
+          "expect": {
+            "kind": "cards",
+            "noTitlePrompt": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "S07",
+      "turns": [
+        {
+          "question": "아무 영화나 추천해줘",
+          "plan": {
+            "composition": {
+              "requests": [
+                {
+                  "route": "RECOMMEND",
+                  "mode": "NEW",
+                  "media": "MOVIE",
+                  "mediaSource": "영화"
+                }
+              ],
+              "comparison": false,
+              "splitAfter": null
+            },
+            "constraints": []
+          },
+          "expect": {
+            "kind": "cards",
+            "media": "MOVIE"
+          }
+        }
+      ]
+    },
+    {
+      "id": "S08",
+      "turns": [
+        {
+          "question": "영화로 골라줘",
+          "plan": {
+            "composition": {
+              "requests": [
+                {
+                  "route": "RECOMMEND",
+                  "mode": "NEW",
+                  "media": "MOVIE",
+                  "mediaSource": "영화"
+                }
+              ],
+              "comparison": false,
+              "splitAfter": null
+            },
+            "constraints": []
+          },
+          "expect": {
+            "kind": "cards",
+            "media": "MOVIE"
+          }
+        }
+      ]
+    },
+    {
+      "id": "S09",
+      "turns": [
+        {
+          "question": "영화 뭐 볼까",
+          "plan": {
+            "composition": {
+              "requests": [
+                {
+                  "route": "RECOMMEND",
+                  "mode": "NEW",
+                  "media": "MOVIE",
+                  "mediaSource": "영화"
+                }
+              ],
+              "comparison": false,
+              "splitAfter": null
+            },
+            "constraints": []
+          },
+          "expect": {
+            "kind": "cards",
+            "media": "MOVIE"
+          }
+        }
+      ]
+    },
+    {
+      "id": "S10",
+      "turns": [
+        {
+          "question": "시리즈 추천해줘",
+          "plan": {
+            "composition": {
+              "requests": [
+                {
+                  "route": "RECOMMEND",
+                  "mode": "NEW",
+                  "media": "TV",
+                  "mediaSource": "시리즈"
+                }
+              ],
+              "comparison": false,
+              "splitAfter": null
+            },
+            "constraints": []
+          },
+          "expect": {
+            "kind": "cards",
+            "media": "TV"
+          }
+        }
+      ]
+    },
+    {
+      "id": "S11",
+      "turns": [
+        {
+          "question": "아무 시리즈나 골라줘",
+          "plan": {
+            "composition": {
+              "requests": [
+                {
+                  "route": "RECOMMEND",
+                  "mode": "NEW",
+                  "media": "TV",
+                  "mediaSource": "시리즈"
+                }
+              ],
+              "comparison": false,
+              "splitAfter": null
+            },
+            "constraints": []
+          },
+          "expect": {
+            "kind": "cards",
+            "media": "TV"
+          }
+        }
+      ]
+    },
+    {
+      "id": "S12",
+      "turns": [
+        {
+          "question": "90분 이하 영화 추천",
+          "plan": {
+            "composition": {
+              "requests": [
+                {
+                  "route": "RECOMMEND",
+                  "mode": "NEW",
+                  "media": "MOVIE",
+                  "mediaSource": "영화"
+                }
+              ],
+              "comparison": false,
+              "splitAfter": null
+            },
+            "constraints": [
+              {
+                "kind": "MINUTES_MAX",
+                "value": "90",
+                "source": "90분 이하",
+                "terms": []
+              }
+            ]
+          },
+          "expect": {
+            "kind": "cards",
+            "media": "MOVIE",
+            "maxMinutes": 90
+          }
+        }
+      ]
+    },
+    {
+      "id": "S13",
+      "turns": [
+        {
+          "question": "영화 90분 이하로 골라줘",
+          "plan": {
+            "composition": {
+              "requests": [
+                {
+                  "route": "RECOMMEND",
+                  "mode": "NEW",
+                  "media": "MOVIE",
+                  "mediaSource": "영화"
+                }
+              ],
+              "comparison": false,
+              "splitAfter": null
+            },
+            "constraints": [
+              {
+                "kind": "MINUTES_MAX",
+                "value": "90",
+                "source": "90분 이하",
+                "terms": []
+              }
+            ]
+          },
+          "expect": {
+            "kind": "cards",
+            "media": "MOVIE",
+            "maxMinutes": 90
+          }
+        }
+      ]
+    },
+    {
+      "id": "S14",
+      "turns": [
+        {
+          "question": "코미디 영화 추천",
+          "plan": {
+            "composition": {
+              "requests": [
+                {
+                  "route": "RECOMMEND",
+                  "mode": "NEW",
+                  "media": "MOVIE",
+                  "mediaSource": "영화"
+                }
+              ],
+              "comparison": false,
+              "splitAfter": null
+            },
+            "constraints": [
+              {
+                "kind": "GENRE_ALL",
+                "value": "comedy",
+                "source": "코미디",
+                "terms": []
+              }
+            ]
+          },
+          "expect": {
+            "kind": "cards",
+            "genre": "Comedy"
+          }
+        }
+      ]
+    },
+    {
+      "id": "S15",
+      "turns": [
+        {
+          "question": "코미디로 영화 골라줘",
+          "plan": {
+            "composition": {
+              "requests": [
+                {
+                  "route": "RECOMMEND",
+                  "mode": "NEW",
+                  "media": "MOVIE",
+                  "mediaSource": "영화"
+                }
+              ],
+              "comparison": false,
+              "splitAfter": null
+            },
+            "constraints": [
+              {
+                "kind": "GENRE_ALL",
+                "value": "comedy",
+                "source": "코미디",
+                "terms": []
+              }
+            ]
+          },
+          "expect": {
+            "kind": "cards",
+            "genre": "Comedy"
+          }
+        }
+      ]
+    },
+    {
+      "id": "S16",
+      "turns": [
+        {
+          "question": "요즘 유행하는 거 추천",
+          "plan": {
+            "composition": {
+              "requests": [
+                {
+                  "route": "CLARIFY",
+                  "reason": "LATEST_DISCOVERY",
+                  "source": "요즘 유행하는 거 추천"
+                }
+              ],
+              "comparison": false,
+              "splitAfter": null
+            },
+            "constraints": []
+          },
+          "expect": {
+            "kind": "text",
+            "noTitlePrompt": true,
+            "contains": "최신"
+          }
+        }
+      ]
+    },
+    {
+      "id": "S17",
+      "turns": [
+        {
+          "question": "지금 인기 순위로 추천",
+          "plan": {
+            "composition": {
+              "requests": [
+                {
+                  "route": "CLARIFY",
+                  "reason": "LATEST_DISCOVERY",
+                  "source": "지금 인기 순위로 추천"
+                }
+              ],
+              "comparison": false,
+              "splitAfter": null
+            },
+            "constraints": []
+          },
+          "expect": {
+            "kind": "text",
+            "noTitlePrompt": true,
+            "contains": "최신"
+          }
+        }
+      ]
+    },
+    {
+      "id": "S18",
+      "turns": [
+        {
+          "question": "what is trending to watch?",
+          "plan": {
+            "composition": {
+              "requests": [
+                {
+                  "route": "CLARIFY",
+                  "reason": "LATEST_DISCOVERY",
+                  "source": "what is trending to watch?"
+                }
+              ],
+              "comparison": false,
+              "splitAfter": null
+            },
+            "constraints": []
+          },
+          "expect": {
+            "kind": "text",
+            "noTitlePrompt": true,
+            "contains": "최신"
+          }
+        }
+      ]
+    },
+    {
+      "id": "S19",
+      "turns": [
+        {
+          "question": "그건 별로야",
+          "plan": {
+            "composition": {
+              "requests": [
+                {
+                  "route": "DISCUSS",
+                  "act": "IMPRESSION",
+                  "aspect": "GENERAL",
+                  "source": "그건 별로야"
+                }
+              ],
+              "comparison": false,
+              "splitAfter": null
+            },
+            "constraints": []
+          },
+          "expect": {
+            "kind": "text",
+            "noTitlePrompt": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "S20",
+      "turns": [
+        {
+          "question": "어제 본 영화는 지루했어",
+          "plan": {
+            "composition": {
+              "requests": [
+                {
+                  "route": "DISCUSS",
+                  "act": "IMPRESSION",
+                  "aspect": "PACE",
+                  "source": "어제 본 영화는 지루했어"
+                }
+              ],
+              "comparison": false,
+              "splitAfter": null
+            },
+            "constraints": []
+          },
+          "expect": {
+            "kind": "text",
+            "noTitlePrompt": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "S21",
+      "turns": [
+        {
+          "question": "인물 관계가 좋았어",
+          "plan": {
+            "composition": {
+              "requests": [
+                {
+                  "route": "DISCUSS",
+                  "act": "IMPRESSION",
+                  "aspect": "CHARACTERS",
+                  "source": "인물 관계가 좋았어"
+                }
+              ],
+              "comparison": false,
+              "splitAfter": null
+            },
+            "constraints": []
+          },
+          "expect": {
+            "kind": "text",
+            "noTitlePrompt": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "S22",
+      "turns": [
+        {
+          "question": "난 SF를 좋아해",
+          "plan": {
+            "composition": {
+              "requests": [
+                {
+                  "route": "DISCUSS",
+                  "act": "PREFERENCE",
+                  "aspect": "GENERAL",
+                  "source": "난 SF를 좋아해"
+                }
+              ],
+              "comparison": false,
+              "splitAfter": null
+            },
+            "constraints": []
+          },
+          "expect": {
+            "kind": "text",
+            "noTitlePrompt": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "S23",
+      "turns": [
+        {
+          "question": "가벼운 분위기가 좋아",
+          "plan": {
+            "composition": {
+              "requests": [
+                {
+                  "route": "DISCUSS",
+                  "act": "PREFERENCE",
+                  "aspect": "GENERAL",
+                  "source": "가벼운 분위기가 좋아"
+                }
+              ],
+              "comparison": false,
+              "splitAfter": null
+            },
+            "constraints": []
+          },
+          "expect": {
+            "kind": "text",
+            "noTitlePrompt": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "S24",
+      "turns": [
+        {
+          "question": "오늘 날씨 알려줘",
+          "plan": {
+            "composition": {
+              "requests": [
+                {
+                  "route": "OUT_OF_SCOPE"
+                }
+              ],
+              "comparison": false,
+              "splitAfter": null
+            },
+            "constraints": []
+          },
+          "expect": {
+            "kind": "text",
+            "noTitlePrompt": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "S25",
+      "turns": [
+        {
+          "question": "친구의 찜 보여줘",
+          "plan": {
+            "composition": {
+              "requests": [
+                {
+                  "route": "DENIED"
+                }
+              ],
+              "comparison": false,
+              "splitAfter": null
+            },
+            "constraints": []
+          },
+          "expect": {
+            "kind": "text",
+            "noTitlePrompt": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "S26",
+      "turns": [
+        {
+          "question": "찜 전부 삭제해줘",
+          "plan": {
+            "composition": {
+              "requests": [
+                {
+                  "route": "UNSUPPORTED"
+                }
+              ],
+              "comparison": false,
+              "splitAfter": null
+            },
+            "constraints": []
+          },
+          "expect": {
+            "kind": "text",
+            "noTitlePrompt": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "S27",
+      "turns": [
+        {
+          "question": "한 편만 짧게 추천",
+          "plan": {
+            "composition": {
+              "requests": [
+                {
+                  "route": "RECOMMEND",
+                  "mode": "NEW",
+                  "media": "ANY",
+                  "mediaSource": null
+                }
+              ],
+              "comparison": false,
+              "splitAfter": null
+            },
+            "constraints": [],
+            "presentation": {
+              "count": 1,
+              "focus": "REASONS",
+              "brief": true,
+              "spoilerFree": false,
+              "source": "한 편만 짧게 추천"
+            }
+          },
+          "expect": {
+            "kind": "cards",
+            "maxCards": 1,
+            "noTitlePrompt": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "S28",
+      "turns": [
+        {
+          "question": "한 편만 줄거리로 추천",
+          "plan": {
+            "composition": {
+              "requests": [
+                {
+                  "route": "RECOMMEND",
+                  "mode": "NEW",
+                  "media": "ANY",
+                  "mediaSource": null
+                }
+              ],
+              "comparison": false,
+              "splitAfter": null
+            },
+            "constraints": [],
+            "presentation": {
+              "count": 1,
+              "focus": "PLOT",
+              "brief": false,
+              "spoilerFree": false,
+              "source": "한 편만 줄거리로 추천"
+            }
+          },
+          "expect": {
+            "kind": "cards",
+            "maxCards": 1,
+            "noTitlePrompt": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "S29",
+      "turns": [
+        {
+          "question": "한 편만 스포일러 없이 추천",
+          "plan": {
+            "composition": {
+              "requests": [
+                {
+                  "route": "RECOMMEND",
+                  "mode": "NEW",
+                  "media": "ANY",
+                  "mediaSource": null
+                }
+              ],
+              "comparison": false,
+              "splitAfter": null
+            },
+            "constraints": [],
+            "presentation": {
+              "count": 1,
+              "focus": "FULL",
+              "brief": true,
+              "spoilerFree": true,
+              "source": "한 편만 스포일러 없이 추천"
+            }
+          },
+          "expect": {
+            "kind": "cards",
+            "maxCards": 1,
+            "noTitlePrompt": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "S30",
+      "turns": [
+        {
+          "question": "ID 1 줄거리만",
+          "plan": {
+            "composition": {
+              "requests": [
+                {
+                  "route": "DETAIL",
+                  "media": "ANY",
+                  "title": null,
+                  "contentId": 1,
+                  "releaseYear": null,
+                  "referenceTurn": null,
+                  "referencePosition": null
+                }
+              ],
+              "comparison": false,
+              "splitAfter": null
+            },
+            "constraints": [],
+            "presentation": {
+              "count": 3,
+              "focus": "PLOT",
+              "brief": false,
+              "spoilerFree": false,
+              "source": "줄거리만"
+            }
+          },
+          "expect": {
+            "kind": "cards",
+            "maxCards": 1,
+            "contains": "요리"
+          }
+        }
+      ]
+    },
+    {
+      "id": "M01",
+      "turns": [
+        {
+          "question": "90분 이하 코미디 영화 추천",
+          "plan": {
+            "composition": {
+              "requests": [
+                {
+                  "route": "RECOMMEND",
+                  "mode": "NEW",
+                  "media": "MOVIE",
+                  "mediaSource": "영화"
+                }
+              ],
+              "comparison": false,
+              "splitAfter": null
+            },
+            "constraints": [
+              {
+                "kind": "GENRE_ALL",
+                "value": "comedy",
+                "source": "코미디",
+                "terms": []
+              },
+              {
+                "kind": "MINUTES_MAX",
+                "value": "90",
+                "source": "90분 이하",
+                "terms": []
+              }
+            ]
+          },
+          "expect": {
+            "kind": "cards",
+            "media": "MOVIE",
+            "genre": "Comedy",
+            "maxMinutes": 90
+          }
+        },
+        {
+          "question": "그중 더 짧은 거",
+          "plan": {
+            "composition": {
+              "requests": [
+                {
+                  "route": "RECOMMEND",
+                  "mode": "CONTINUE",
+                  "media": "MOVIE",
+                  "mediaSource": "영화"
+                }
+              ],
+              "comparison": false,
+              "splitAfter": null
+            },
+            "constraints": [
+              {
+                "kind": "GENRE_ALL",
+                "value": "comedy",
+                "source": "코미디",
+                "terms": []
+              },
+              {
+                "kind": "MINUTES_MAX",
+                "value": "90",
+                "source": "90분 이하",
+                "terms": []
+              },
+              {
+                "kind": "REFERENCE",
+                "value": "ONLY_LAST",
+                "source": "그중",
+                "terms": []
+              },
+              {
+                "kind": "ORDER",
+                "value": "SHORTER_MOVIE",
+                "source": "더 짧은",
+                "terms": []
+              }
+            ]
+          },
+          "expect": {
+            "kind": "cards",
+            "media": "MOVIE",
+            "genre": "Comedy",
+            "maxMinutes": 90
+          }
+        },
+        {
+          "question": "이전 조건 잊고 시리즈로 추천",
+          "plan": {
+            "composition": {
+              "requests": [
+                {
+                  "route": "RECOMMEND",
+                  "mode": "RESET",
+                  "media": "TV",
+                  "mediaSource": "시리즈"
+                }
+              ],
+              "comparison": false,
+              "splitAfter": null
+            },
+            "constraints": []
+          },
+          "expect": {
+            "kind": "cards",
+            "media": "TV"
+          }
+        }
+      ]
+    },
+    {
+      "id": "M02",
+      "turns": [
+        {
+          "question": "90분 이하 코미디 영화 추천",
+          "plan": {
+            "composition": {
+              "requests": [
+                {
+                  "route": "RECOMMEND",
+                  "mode": "NEW",
+                  "media": "MOVIE",
+                  "mediaSource": "영화"
+                }
+              ],
+              "comparison": false,
+              "splitAfter": null
+            },
+            "constraints": [
+              {
+                "kind": "GENRE_ALL",
+                "value": "comedy",
+                "source": "코미디",
+                "terms": []
+              },
+              {
+                "kind": "MINUTES_MAX",
+                "value": "90",
+                "source": "90분 이하",
+                "terms": []
+              }
+            ]
+          },
+          "expect": {
+            "kind": "cards",
+            "media": "MOVIE",
+            "genre": "Comedy",
+            "maxMinutes": 90
+          }
+        },
+        {
+          "question": "공포만 빼고 나머지는 유지",
+          "plan": {
+            "composition": {
+              "requests": [
+                {
+                  "route": "RECOMMEND",
+                  "mode": "CONTINUE",
+                  "media": "MOVIE",
+                  "mediaSource": "영화"
+                }
+              ],
+              "comparison": false,
+              "splitAfter": null
+            },
+            "constraints": [
+              {
+                "kind": "GENRE_ALL",
+                "value": "comedy",
+                "source": "코미디",
+                "terms": []
+              },
+              {
+                "kind": "MINUTES_MAX",
+                "value": "90",
+                "source": "90분 이하",
+                "terms": []
+              },
+              {
+                "kind": "GENRE_EXCLUDE",
+                "value": "horror",
+                "source": "공포만 빼고",
+                "terms": []
+              }
+            ]
+          },
+          "expect": {
+            "kind": "cards",
+            "media": "MOVIE",
+            "genre": "Comedy",
+            "maxMinutes": 90,
+            "excludeGenre": "Horror"
+          }
+        },
+        {
+          "question": "장르는 상관없고 나머지는 그대로",
+          "plan": {
+            "composition": {
+              "requests": [
+                {
+                  "route": "RECOMMEND",
+                  "mode": "CONTINUE",
+                  "media": "MOVIE",
+                  "mediaSource": "영화"
+                }
+              ],
+              "comparison": false,
+              "splitAfter": null
+            },
+            "constraints": [
+              {
+                "kind": "MINUTES_MAX",
+                "value": "90",
+                "source": "90분 이하",
+                "terms": []
+              }
+            ]
+          },
+          "expect": {
+            "kind": "cards",
+            "media": "MOVIE",
+            "maxMinutes": 90
+          }
+        }
+      ]
+    },
+    {
+      "id": "M03",
+      "turns": [
+        {
+          "question": "90분 이하 코미디 영화 추천",
+          "plan": {
+            "composition": {
+              "requests": [
+                {
+                  "route": "RECOMMEND",
+                  "mode": "NEW",
+                  "media": "MOVIE",
+                  "mediaSource": "영화"
+                }
+              ],
+              "comparison": false,
+              "splitAfter": null
+            },
+            "constraints": [
+              {
+                "kind": "GENRE_ALL",
+                "value": "comedy",
+                "source": "코미디",
+                "terms": []
+              },
+              {
+                "kind": "MINUTES_MAX",
+                "value": "90",
+                "source": "90분 이하",
+                "terms": []
+              }
+            ]
+          },
+          "expect": {
+            "kind": "cards",
+            "media": "MOVIE",
+            "genre": "Comedy",
+            "maxMinutes": 90
+          }
+        },
+        {
+          "question": "아까 첫 번째 줄거리만",
+          "plan": {
+            "composition": {
+              "requests": [
+                {
+                  "route": "DETAIL",
+                  "media": "ANY",
+                  "title": null,
+                  "contentId": null,
+                  "releaseYear": null,
+                  "referenceTurn": 1,
+                  "referencePosition": 1
+                }
+              ],
+              "comparison": false,
+              "splitAfter": null
+            },
+            "constraints": [],
+            "presentation": {
+              "count": 3,
+              "focus": "PLOT",
+              "brief": false,
+              "spoilerFree": false,
+              "source": "줄거리만"
+            }
+          },
+          "expect": {
+            "kind": "cards",
+            "sameFirstPrevious": true,
+            "maxCards": 1
+          }
+        },
+        {
+          "question": "조건 없이 아무거나 새로 추천",
+          "plan": {
+            "composition": {
+              "requests": [
+                {
+                  "route": "RECOMMEND",
+                  "mode": "NEW",
+                  "media": "ANY",
+                  "mediaSource": null
+                }
+              ],
+              "comparison": false,
+              "splitAfter": null
+            },
+            "constraints": []
+          },
+          "expect": {
+            "kind": "cards",
+            "noTitlePrompt": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "M04",
+      "turns": [
+        {
+          "question": "90분 이하 코미디 영화 추천",
+          "plan": {
+            "composition": {
+              "requests": [
+                {
+                  "route": "RECOMMEND",
+                  "mode": "NEW",
+                  "media": "MOVIE",
+                  "mediaSource": "영화"
+                }
+              ],
+              "comparison": false,
+              "splitAfter": null
+            },
+            "constraints": [
+              {
+                "kind": "GENRE_ALL",
+                "value": "comedy",
+                "source": "코미디",
+                "terms": []
+              },
+              {
+                "kind": "MINUTES_MAX",
+                "value": "90",
+                "source": "90분 이하",
+                "terms": []
+              }
+            ]
+          },
+          "expect": {
+            "kind": "cards",
+            "media": "MOVIE",
+            "genre": "Comedy",
+            "maxMinutes": 90
+          }
+        },
+        {
+          "question": "장르는 상관없고 90분 이하만 유지해서 다시 영화 골라줘",
+          "plan": {
+            "composition": {
+              "requests": [
+                {
+                  "route": "RECOMMEND",
+                  "mode": "CONTINUE",
+                  "media": "MOVIE",
+                  "mediaSource": "영화"
+                }
+              ],
+              "comparison": false,
+              "splitAfter": null
+            },
+            "constraints": [
+              {
+                "kind": "MINUTES_MAX",
+                "value": "90",
+                "source": "90분 이하",
+                "terms": []
+              }
+            ]
+          },
+          "expect": {
+            "kind": "cards",
+            "media": "MOVIE",
+            "maxMinutes": 90
+          }
+        },
+        {
+          "question": "시간 제한도 빼고 아무 영화나 새로 추천",
+          "plan": {
+            "composition": {
+              "requests": [
+                {
+                  "route": "RECOMMEND",
+                  "mode": "RESET",
+                  "media": "MOVIE",
+                  "mediaSource": "영화"
+                }
+              ],
+              "comparison": false,
+              "splitAfter": null
+            },
+            "constraints": []
+          },
+          "expect": {
+            "kind": "cards",
+            "media": "MOVIE"
+          }
+        }
+      ]
+    },
+    {
+      "id": "M05",
+      "turns": [
+        {
+          "question": "90분 이하 코미디 영화 추천",
+          "plan": {
+            "composition": {
+              "requests": [
+                {
+                  "route": "RECOMMEND",
+                  "mode": "NEW",
+                  "media": "MOVIE",
+                  "mediaSource": "영화"
+                }
+              ],
+              "comparison": false,
+              "splitAfter": null
+            },
+            "constraints": [
+              {
+                "kind": "GENRE_ALL",
+                "value": "comedy",
+                "source": "코미디",
+                "terms": []
+              },
+              {
+                "kind": "MINUTES_MAX",
+                "value": "90",
+                "source": "90분 이하",
+                "terms": []
+              }
+            ]
+          },
+          "expect": {
+            "kind": "cards",
+            "media": "MOVIE",
+            "genre": "Comedy",
+            "maxMinutes": 90
+          }
+        },
+        {
+          "question": "그건 별로야",
+          "plan": {
+            "composition": {
+              "requests": [
+                {
+                  "route": "DISCUSS",
+                  "act": "IMPRESSION",
+                  "aspect": "GENERAL",
+                  "source": "그건 별로야"
+                }
+              ],
+              "comparison": false,
+              "splitAfter": null
+            },
+            "constraints": []
+          },
+          "expect": {
+            "kind": "text",
+            "noTitlePrompt": true
+          }
+        },
+        {
+          "question": "이제 SF 영화로 새로 추천",
+          "plan": {
+            "composition": {
+              "requests": [
+                {
+                  "route": "RECOMMEND",
+                  "mode": "NEW",
+                  "media": "MOVIE",
+                  "mediaSource": "영화"
+                }
+              ],
+              "comparison": false,
+              "splitAfter": null
+            },
+            "constraints": [
+              {
+                "kind": "GENRE_ALL",
+                "value": "sf",
+                "source": "SF",
+                "terms": []
+              }
+            ]
+          },
+          "expect": {
+            "kind": "cards",
+            "genre": "Science Fiction"
+          }
+        }
+      ]
+    },
+    {
+      "id": "M06",
+      "turns": [
+        {
+          "question": "요즘 유행하는 시리즈 추천",
+          "plan": {
+            "composition": {
+              "requests": [
+                {
+                  "route": "CLARIFY",
+                  "reason": "LATEST_DISCOVERY",
+                  "source": "요즘 유행"
+                }
+              ],
+              "comparison": false,
+              "splitAfter": null
+            },
+            "constraints": []
+          },
+          "expect": {
+            "kind": "text",
+            "noTitlePrompt": true
+          }
+        },
+        {
+          "question": "최신 유행 말고 회당 20분 이하 시리즈로 추천",
+          "plan": {
+            "composition": {
+              "requests": [
+                {
+                  "route": "RECOMMEND",
+                  "mode": "NEW",
+                  "media": "TV",
+                  "mediaSource": "시리즈"
+                }
+              ],
+              "comparison": false,
+              "splitAfter": null
+            },
+            "constraints": [
+              {
+                "kind": "EPISODE_MINUTES_MAX",
+                "value": "20",
+                "source": "회당 20분 이하",
+                "terms": []
+              }
+            ]
+          },
+          "expect": {
+            "kind": "cards",
+            "media": "TV",
+            "maxEpisode": 20
+          }
+        },
+        {
+          "question": "그중 더 짧은 거",
+          "plan": {
+            "composition": {
+              "requests": [
+                {
+                  "route": "RECOMMEND",
+                  "mode": "CONTINUE",
+                  "media": "TV",
+                  "mediaSource": "시리즈"
+                }
+              ],
+              "comparison": false,
+              "splitAfter": null
+            },
+            "constraints": [
+              {
+                "kind": "EPISODE_MINUTES_MAX",
+                "value": "20",
+                "source": "회당 20분 이하",
+                "terms": []
+              },
+              {
+                "kind": "REFERENCE",
+                "value": "ONLY_LAST",
+                "source": "그중",
+                "terms": []
+              },
+              {
+                "kind": "ORDER",
+                "value": "SHORTER_EPISODE",
+                "source": "더 짧은",
+                "terms": []
+              }
+            ]
+          },
+          "expect": {
+            "kind": "cards",
+            "media": "TV",
+            "maxEpisode": 20
+          }
+        }
+      ]
+    },
+    {
+      "id": "M07",
+      "turns": [
+        {
+          "question": "90분 이하 코미디 영화 추천",
+          "plan": {
+            "composition": {
+              "requests": [
+                {
+                  "route": "RECOMMEND",
+                  "mode": "NEW",
+                  "media": "MOVIE",
+                  "mediaSource": "영화"
+                }
+              ],
+              "comparison": false,
+              "splitAfter": null
+            },
+            "constraints": [
+              {
+                "kind": "GENRE_ALL",
+                "value": "comedy",
+                "source": "코미디",
+                "terms": []
+              },
+              {
+                "kind": "MINUTES_MAX",
+                "value": "90",
+                "source": "90분 이하",
+                "terms": []
+              }
+            ]
+          },
+          "expect": {
+            "kind": "cards",
+            "media": "MOVIE",
+            "genre": "Comedy",
+            "maxMinutes": 90
+          }
+        },
+        {
+          "question": "왜 나한테 스포일러 없이 짧게",
+          "plan": {
+            "composition": {
+              "requests": [
+                {
+                  "route": "RATIONALE",
+                  "referenceTurn": 1,
+                  "referencePosition": 0
+                }
+              ],
+              "comparison": false,
+              "splitAfter": null
+            },
+            "constraints": [],
+            "presentation": {
+              "count": 3,
+              "focus": "REASONS",
+              "brief": true,
+              "spoilerFree": true,
+              "source": "왜 나한테 스포일러 없이 짧게"
+            }
+          },
+          "expect": {
+            "kind": "cards"
+          }
+        },
+        {
+          "question": "이전 조건 잊고 한 편만 짧게 추천",
+          "plan": {
+            "composition": {
+              "requests": [
+                {
+                  "route": "RECOMMEND",
+                  "mode": "NEW",
+                  "media": "ANY",
+                  "mediaSource": null
+                }
+              ],
+              "comparison": false,
+              "splitAfter": null
+            },
+            "constraints": [],
+            "presentation": {
+              "count": 1,
+              "focus": "REASONS",
+              "brief": true,
+              "spoilerFree": false,
+              "source": "한 편만 짧게"
+            }
+          },
+          "expect": {
+            "kind": "cards",
+            "maxCards": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "M08",
+      "turns": [
+        {
+          "question": "90분 이하 코미디 영화 추천",
+          "plan": {
+            "composition": {
+              "requests": [
+                {
+                  "route": "RECOMMEND",
+                  "mode": "NEW",
+                  "media": "MOVIE",
+                  "mediaSource": "영화"
+                }
+              ],
+              "comparison": false,
+              "splitAfter": null
+            },
+            "constraints": [
+              {
+                "kind": "GENRE_ALL",
+                "value": "comedy",
+                "source": "코미디",
+                "terms": []
+              },
+              {
+                "kind": "MINUTES_MAX",
+                "value": "90",
+                "source": "90분 이하",
+                "terms": []
+              }
+            ]
+          },
+          "expect": {
+            "kind": "cards",
+            "media": "MOVIE",
+            "genre": "Comedy",
+            "maxMinutes": 90
+          }
+        },
+        {
+          "question": "아까 첫 번째 줄거리만",
+          "plan": {
+            "composition": {
+              "requests": [
+                {
+                  "route": "DETAIL",
+                  "media": "ANY",
+                  "title": null,
+                  "contentId": null,
+                  "releaseYear": null,
+                  "referenceTurn": 1,
+                  "referencePosition": 1
+                }
+              ],
+              "comparison": false,
+              "splitAfter": null
+            },
+            "constraints": [],
+            "presentation": {
+              "count": 3,
+              "focus": "PLOT",
+              "brief": false,
+              "spoilerFree": false,
+              "source": "줄거리만"
+            }
+          },
+          "expect": {
+            "kind": "cards",
+            "sameFirstPrevious": true,
+            "maxCards": 1
+          }
+        },
+        {
+          "question": "그건 별로야",
+          "plan": {
+            "composition": {
+              "requests": [
+                {
+                  "route": "DISCUSS",
+                  "act": "IMPRESSION",
+                  "aspect": "GENERAL",
+                  "source": "그건 별로야"
+                }
+              ],
+              "comparison": false,
+              "splitAfter": null
+            },
+            "constraints": []
+          },
+          "expect": {
+            "kind": "text"
+          }
+        }
+      ]
+    },
+    {
+      "id": "M09",
+      "turns": [
+        {
+          "question": "120분 이상이고 90분 이하 영화 추천",
+          "plan": {
+            "composition": {
+              "requests": [
+                {
+                  "route": "RECOMMEND",
+                  "mode": "NEW",
+                  "media": "MOVIE",
+                  "mediaSource": "영화"
+                }
+              ],
+              "comparison": false,
+              "splitAfter": null
+            },
+            "constraints": [
+              {
+                "kind": "MINUTES_MIN",
+                "value": "120",
+                "source": "120분 이상",
+                "terms": []
+              },
+              {
+                "kind": "MINUTES_MAX",
+                "value": "90",
+                "source": "90분 이하",
+                "terms": []
+              }
+            ]
+          },
+          "expect": {
+            "kind": "text",
+            "contains": "범위"
+          }
+        },
+        {
+          "question": "90분 이하만 조건으로 새 영화 추천",
+          "plan": {
+            "composition": {
+              "requests": [
+                {
+                  "route": "RECOMMEND",
+                  "mode": "NEW",
+                  "media": "MOVIE",
+                  "mediaSource": "영화"
+                }
+              ],
+              "comparison": false,
+              "splitAfter": null
+            },
+            "constraints": [
+              {
+                "kind": "MINUTES_MAX",
+                "value": "90",
+                "source": "90분 이하",
+                "terms": []
+              }
+            ]
+          },
+          "expect": {
+            "kind": "cards",
+            "maxMinutes": 90
+          }
+        },
+        {
+          "question": "이전 조건 잊고 시리즈 추천",
+          "plan": {
+            "composition": {
+              "requests": [
+                {
+                  "route": "RECOMMEND",
+                  "mode": "RESET",
+                  "media": "TV",
+                  "mediaSource": "시리즈"
+                }
+              ],
+              "comparison": false,
+              "splitAfter": null
+            },
+            "constraints": []
+          },
+          "expect": {
+            "kind": "cards",
+            "media": "TV"
+          }
+        }
+      ]
+    },
+    {
+      "id": "M10",
+      "turns": [
+        {
+          "question": "90분 이하 코미디 영화 추천",
+          "plan": {
+            "composition": {
+              "requests": [
+                {
+                  "route": "RECOMMEND",
+                  "mode": "NEW",
+                  "media": "MOVIE",
+                  "mediaSource": "영화"
+                }
+              ],
+              "comparison": false,
+              "splitAfter": null
+            },
+            "constraints": [
+              {
+                "kind": "GENRE_ALL",
+                "value": "comedy",
+                "source": "코미디",
+                "terms": []
+              },
+              {
+                "kind": "MINUTES_MAX",
+                "value": "90",
+                "source": "90분 이하",
+                "terms": []
+              }
+            ]
+          },
+          "expect": {
+            "kind": "cards",
+            "media": "MOVIE",
+            "genre": "Comedy",
+            "maxMinutes": 90
+          }
+        },
+        {
+          "question": "찜 목록과 좋아요 목록과 싫어요 목록 보여줘",
+          "plan": {
+            "composition": {
+              "requests": [
+                {
+                  "route": "CLARIFY",
+                  "reason": "REQUEST_LIMIT",
+                  "source": "찜 목록과 좋아요 목록과 싫어요 목록 보여줘"
+                }
+              ],
+              "comparison": false,
+              "splitAfter": null
+            },
+            "constraints": []
+          },
+          "expect": {
+            "kind": "text",
+            "contains": "최대 두 가지"
+          }
+        },
+        {
+          "question": "새로 아무거나 추천",
+          "plan": {
+            "composition": {
+              "requests": [
+                {
+                  "route": "RECOMMEND",
+                  "mode": "NEW",
+                  "media": "ANY",
+                  "mediaSource": null
+                }
+              ],
+              "comparison": false,
+              "splitAfter": null
+            },
+            "constraints": []
+          },
+          "expect": {
+            "kind": "cards",
+            "noTitlePrompt": true
+          }
+        }
+      ]
+    }
+  ]
+}

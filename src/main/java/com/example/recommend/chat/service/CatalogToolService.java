@@ -22,8 +22,12 @@ public class CatalogToolService {
     }
 
     public CatalogTools session(long userId, List<CatalogCandidate> initial, RecommendationCriteria criteria) {
+        return session(userId,initial,criteria,ResponsePresentation.DEFAULT);
+    }
+    public CatalogTools session(long userId,List<CatalogCandidate> initial,RecommendationCriteria criteria,ResponsePresentation presentation) {
         if (userId <= 0 || initial.size() > CatalogRetriever.MAX_CANDIDATES) throw new IllegalArgumentException();
         return new CatalogTools() {
+            @Override public ResponsePresentation presentation() { return presentation; }
             private final Map<Long, CatalogCandidate> seen = new LinkedHashMap<>();
             private final Set<Long> reactionIds = new HashSet<>();
             private int calls;
@@ -33,6 +37,7 @@ public class CatalogToolService {
             @Override public List<CatalogCandidate> candidates() { return List.copyOf(seen.values()); }
             @Override public boolean privateDataRead() { return privateDataRead; }
             @Override public List<RecommendationConstraint> constraints() { return criteria.constraints(); }
+            @Override public ChatPlan.RecommendationMode recommendationMode() { return criteria.recommendationMode(); }
             @Override public Map<String, List<Long>> referenceScope() {
                 return criteria.onlyIds().isEmpty() && criteria.excludedIds().isEmpty() ? Map.of()
                         : Map.of("onlyContentIds", criteria.onlyIds().stream().sorted().toList(),
@@ -40,6 +45,15 @@ public class CatalogToolService {
             }
 
             @Override public String execute(String name, String arguments) {
+                var tool = ChatDiagnostics.catalogTool(name);
+                try {
+                    var result = ChatDiagnostics.span(ChatDiagnostics.Stage.TOOL, () -> executeObserved(name, arguments));
+                    ChatDiagnostics.tool(tool, true); return result;
+                } catch (RuntimeException error) { ChatDiagnostics.tool(tool, false); throw error; }
+            }
+
+            private String executeObserved(String name, String arguments) {
+                ChatTurnControl.checkCurrent();
                 if (++calls > 3 || arguments == null || arguments.length() > 2048) throw ChatException.invalidResponse();
                 try {
                     var args = JSON.readTree(arguments);
@@ -52,7 +66,7 @@ public class CatalogToolService {
                                     || query.asString().length() > 200) throw ChatException.invalidResponse();
                             var context = List.of(new AiMessage(AiMessage.Role.USER, query.asString()));
                             // Refinement may narrow the query but never replace the original hard constraints.
-                            var found = (criteria.active() ? retriever.refine(context, criteria) : retriever.retrieve(context))
+                            var found = (criteria.active() || criteria.planned() ? retriever.refine(context, criteria) : retriever.retrieve(context))
                                     .stream().filter(criteria::matches).toList();
                             found.forEach(c -> seen.put(c.id(), c));
                             result = found;
@@ -61,7 +75,8 @@ public class CatalogToolService {
                             var value = args.get("contentId");
                             if (value == null || !value.isIntegralNumber() || !value.canConvertToLong() || value.asLong() <= 0)
                                 throw ChatException.invalidResponse();
-                            var found = retriever.detail(value.asLong()).filter(criteria::matches);
+                            var found = (CatalogExcerpt.enabled(criteria) ? retriever.detail(value.asLong(), criteria) : retriever.detail(value.asLong()))
+                                    .filter(criteria::matches);
                             found.ifPresent(c -> seen.put(c.id(), c));
                             result = found.<Object>map(c -> Map.of("content", c)).orElse(Map.of("found", false));
                         }

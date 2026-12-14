@@ -65,7 +65,8 @@ class TopicRecommendationLiveTest {
                 constraints.add(Map.of("kind","MINUTES_MAX","value","90","source","90분 이하","terms",List.of()));
                 constraints.add(Map.of("kind","REFERENCE","value","ONLY_LAST","source","그중","terms",List.of()));
             }
-            String wire=JSON.writeValueAsString(Map.of("composition",Map.of("requests",List.of(Map.of("route","RECOMMEND","media","MOVIE","mediaSource","영화")),"comparison",false),"constraints",constraints));
+            String mode=test.get("id").asString().equals("topic-reset")?"RESET":test.get("prior").isNull()?"NEW":"CONTINUE";
+            String wire=JSON.writeValueAsString(Map.of("composition",Map.of("requests",List.of(Map.of("route","RECOMMEND","mode",mode,"media","MOVIE","mediaSource","영화")),"comparison",false),"constraints",constraints));
             // composition requires an explicit null boundary, including for one operation.
             wire=wire.replace("\"comparison\":false","\"comparison\":false,\"splitAfter\":null");
             var plan=ClassifierPlan.parseProvider(wire,context(test)); assertEquals(List.of(),issues(test,plan),test.get("id").asString());

@@ -169,5 +169,37 @@ class ProviderJournalTests(unittest.TestCase):
         with patch.object(A,'provider_preflight',side_effect=ValueError('MISSING_CONSENT')),patch.dict(A.os.environ,{},clear=True),patch.object(A.V,'review',side_effect=AssertionError()):
             with self.assertRaises(ValueError):A.execute_provider('unused','0'*64,'0'*64,'0'*64,enabled=True)
 
+    def test_unknown_billing_requires_explicit_risk_and_pinned_successful_probe(self):
+        if A.ROOT!=Path('C:/Users/jaehyeon/recommend-backend'):
+            with self.assertRaises(ValueError):A.provider_preflight('unused','0'*64,'0'*64,'0'*64,now_millis=1500)
+            return
+        directory,_,_,_,_=self.authorization_fixture()
+        fixed=(A.ROOT/A.WORK/directory.name).resolve();self.assertTrue(fixed.is_relative_to(A.ROOT/A.WORK))
+        shutil.copytree(directory,fixed);self.addCleanup(shutil.rmtree,fixed)
+        plan=Q.decode((fixed/'execution-plan.json').read_bytes());plan['connectivityReservationUsd']='0.00035200'
+        raw=Q.encode(plan);pin=Q.sha(raw)
+        for name in ('execution-plan.json','binding.json'):(fixed/name).write_bytes(raw)
+        clearance=dict(planSha256=pin,accountAccess='VERIFIED',countBilling='UNKNOWN',pricing='VERIFIED',checkedAtMillis=1000)
+        c_raw=Q.encode(clearance);(fixed/'clearance.json').write_bytes(c_raw);c_pin=Q.sha(c_raw)
+        receipt=dict(protocol='CHAT_QUALITY_CONNECTION_V1',origin='PROVIDER',status='PASS_CONNECTION_PROBE',planSha256=pin,
+            model='gpt-6-luna',serviceTier='default',countAttempts=1,generationAttempts=1,countedInput=8,
+            usage=dict(input_tokens=8,output_tokens=1,total_tokens=9),text='OK',reservationUsd='0.00035200',
+            countBilling='UNKNOWN',actualBilling='UNKNOWN',finishedAtMillis=1400)
+        approval=dict(decision='APPROVE_SINGLE_RUN',planSha256=pin,clearanceSha256=c_pin,issuedAtMillis=1400,expiresAtMillis=2000,
+            countBillingRiskAccepted=True,connectivityReportSha256='')
+        def save(report,changes=None):
+            data=Q.encode(report);(fixed/'connectivity-report.json').write_bytes(data)
+            actual=dict(approval,connectivityReportSha256=Q.sha(data));actual.update(changes or {})
+            data=Q.encode(actual);(fixed/'approval.json').write_bytes(data);return Q.sha(data)
+        with patch.object(A,'verify_dry_run',return_value={}):
+            a_pin=save(receipt);A.provider_preflight(fixed.relative_to(A.ROOT),pin,c_pin,a_pin,now_millis=1500)
+            for changes in ({'countBillingRiskAccepted':False},{'countBillingRiskAccepted':1},{'connectivityReportSha256':'0'*64}):
+                a_pin=save(receipt,changes)
+                with self.subTest(changes=changes),self.assertRaises(ValueError):A.provider_preflight(fixed.relative_to(A.ROOT),pin,c_pin,a_pin,now_millis=1500)
+            for key,value in (('origin','MOCK_HTTP'),('status','FAILED'),('model','wrong'),('serviceTier','priority'),
+                ('countAttempts',True),('finishedAtMillis',1600),('planSha256','0'*64),('text','wrong'),('countBilling','VERIFIED')):
+                a_pin=save(dict(receipt,**{key:value}))
+                with self.subTest(key=key),self.assertRaises(ValueError):A.provider_preflight(fixed.relative_to(A.ROOT),pin,c_pin,a_pin,now_millis=1500)
+
 
 if __name__=='__main__':unittest.main()

@@ -39,6 +39,10 @@ public class CatalogRetriever {
     private final ObjectProvider<ReviewedMetadataSearch> reviewedMetadata;
 
     public Optional<CatalogCandidate> detail(long id) {
+        return detail(id, RecommendationCriteria.NONE);
+    }
+
+    public Optional<CatalogCandidate> detail(long id, RecommendationCriteria criteria) {
         // Detached constructor results avoid OSIV reusing the entity read before generation.
         return em.createQuery("""
                 select new com.example.recommend.domain.Content(
@@ -49,7 +53,7 @@ public class CatalogRetriever {
                 """, Content.class)
                 .setParameter("id", id).setMaxResults(1).setHint("jakarta.persistence.query.timeout", 2000)
                 .setHint("org.hibernate.cacheable", false)
-                .getResultList().stream().findFirst().map(CatalogCandidate::from);
+                .getResultList().stream().findFirst().map(content -> CatalogExcerpt.project(content, criteria));
     }
 
     public List<CatalogCandidate> retrieve(List<AiMessage> context) {
@@ -98,28 +102,32 @@ public class CatalogRetriever {
         var excluded = new LinkedHashSet<>(criteria.excludedIds());
         metadata.exclusions(names).forEach(w -> excluded.add(w.id()));
         return excluded.equals(criteria.excludedIds()) ? criteria
-                : new RecommendationCriteria(criteria.constraints(), criteria.onlyIds(), excluded, criteria.missingReference());
+                : new RecommendationCriteria(criteria.constraints(), criteria.onlyIds(), excluded, criteria.missingReference(), criteria.recommendationMode());
     }
 
     private List<CatalogCandidate> retrieve(List<AiMessage> context, Long userId, ChatTaste taste, RecommendationCriteria requestedCriteria, boolean refinement) {
+        ChatDiagnostics.phase(ChatDiagnostics.Stage.RETRIEVAL);
         var criteria = withReviewedAliasExclusions(requestedCriteria);
-        String current = effectiveQuestion(context);
+        // A live semantic plan is authoritative even when empty. Request wording is not a catalog keyword.
+        String current = criteria.planned() && !refinement ? String.join(" ", criteria.rankingTerms()) : effectiveQuestion(context);
         if (criteria.clarification() != null) return List.of();
-        var terms = criteria.active() && !refinement ? new LinkedHashSet<>(criteria.rankingTerms()) : terms(current);
-        String type = criteria.active() ? null : type(context.get(context.size() - 1).text());
-        if (type == null && !criteria.active()) type = type(current);
+        var search=(criteria.active()||criteria.planned())&&!refinement?CatalogSearchQuery.from(criteria):CatalogSearchQuery.literal(terms(current));
+        var terms=search.terms();
+        if(criteria.planned()&&!refinement)current=search.text();
+        String type = criteria.active() || criteria.planned() ? null : type(context.get(context.size() - 1).text());
+        if (type == null && !criteria.active() && !criteria.planned()) type = type(current);
         var cb = em.getCriteriaBuilder();
-        var query = cb.createQuery(Content.class);
+        var query = cb.createTupleQuery();
         var content = query.from(Content.class);
         var filters = new ArrayList<Predicate>();
         if (type != null) filters.add(cb.equal(cb.upper(content.get("type")), type));
         filters.addAll(criteria.predicates(cb, content));
         var matches = new ArrayList<Predicate>();
         jakarta.persistence.criteria.Expression<Integer> score = cb.literal(0);
-        for (String term : terms) {
-            var title = cb.like(cb.lower(content.get("title")), like(term), '\\');
-            var genre = cb.like(cb.lower(content.get("genres")), like(term), '\\');
-            var overview = cb.like(cb.lower(content.get("overview")), like(term), '\\');
+        for (var alternatives : search.groups()) {
+            var title = cb.or(alternatives.stream().map(term->cb.like(cb.lower(content.get("title")),like(term),'\\')).toArray(Predicate[]::new));
+            var genre = cb.or(alternatives.stream().map(term->cb.like(cb.lower(content.get("genres")),like(term),'\\')).toArray(Predicate[]::new));
+            var overview = cb.or(alternatives.stream().map(term->cb.like(cb.lower(content.get("overview")),like(term),'\\')).toArray(Predicate[]::new));
             matches.add(cb.or(title, genre, overview));
             score = cb.sum(score, cb.<Integer>selectCase().when(title, 6).when(genre, 3).when(overview, 1).otherwise(0));
         }
@@ -140,6 +148,7 @@ public class CatalogRetriever {
         if ((!criteria.active() || refinement) && !matches.isEmpty()) filters.add(cb.or(matches.toArray(Predicate[]::new)));
         var order = new ArrayList<>(criteria.ordering(cb, content));
         if (criteria.active() && scored) order.add(cb.desc(score));
+        jakarta.persistence.criteria.Expression<Integer> preference = cb.literal(0);
         if (taste != null) {
             // Exclude all saved reactions, including records older than the bounded taste window.
             var excluded = query.subquery(Long.class);
@@ -151,7 +160,6 @@ public class CatalogRetriever {
             filters.add(cb.not(cb.exists(excluded)));
             var csv = cb.concat(cb.concat(",", cb.function("replace", String.class,
                     cb.lower(cb.coalesce(content.<String>get("genres"), "")), cb.literal(" "), cb.literal(""))), ",");
-            jakarta.persistence.criteria.Expression<Integer> preference = cb.literal(0);
             for (var entry : taste.weights().entrySet()) {
                 var genreMatches = genreAliases(entry.getKey()).stream()
                         .map(alias -> cb.like(csv, like("," + alias.replace(" ", "") + ","), '\\'))
@@ -165,9 +173,13 @@ public class CatalogRetriever {
         order.add(cb.desc(cb.coalesce(content.<Double>get("rating"), 0.0)));
         order.add(cb.desc(cb.coalesce(content.<Long>get("viewCount"), 0L)));
         order.add(cb.asc(content.get("id")));
-        query.select(content).where(filters.toArray(Predicate[]::new)).orderBy(order);
-        return em.createQuery(query).setMaxResults(MAX_CANDIDATES).setHint("jakarta.persistence.query.timeout", 2000)
-                .getResultList().stream().map(CatalogCandidate::from).toList();
+        query.select(cb.tuple(content,score,preference)).where(filters.toArray(Predicate[]::new)).orderBy(order);
+        var ranked=em.createQuery(query).setMaxResults(MAX_CANDIDATES).setHint("jakarta.persistence.query.timeout", 2000)
+                .getResultList().stream().map(row->new CatalogReranker.Ranked(CatalogExcerpt.project(row.get(0,Content.class),criteria),
+                        row.get(1,Number.class).intValue(),row.get(2,Number.class).intValue())).toList();
+        var result = CatalogReranker.rerank(ranked,context,criteria);
+        ChatDiagnostics.retrieval(search.groups().size(), terms.size(), result.size());
+        return result;
     }
 
     private static String like(String term) {
@@ -183,7 +195,7 @@ public class CatalogRetriever {
         return genreAliases(value).get(0);
     }
 
-    private static LinkedHashSet<String> terms(String text) {
+    static LinkedHashSet<String> terms(String text) {
         var result = new LinkedHashSet<String>();
         var matcher = WORD.matcher(text.toLowerCase(Locale.ROOT));
         int words = 0;
