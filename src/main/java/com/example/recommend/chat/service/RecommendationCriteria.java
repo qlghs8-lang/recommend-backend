@@ -105,6 +105,7 @@ public record RecommendationCriteria(List<RecommendationConstraint> constraints,
         if (!any.isEmpty() && any.stream().noneMatch(g -> genre(work.genres(), g))) return false;
         for (var c : constraints) {
             boolean match = switch (c.kind()) {
+                case STUDIO -> false; // Catalog records do not carry production credits.
                 case MEDIA -> work.type().equalsIgnoreCase(c.value());
                 case GENRE_ALL -> genre(work.genres(), c.value());
                 case GENRE_EXCLUDE -> !work.genres().isBlank() && !genre(work.genres(), c.value());
@@ -145,6 +146,7 @@ public record RecommendationCriteria(List<RecommendationConstraint> constraints,
         var any = values(Kind.GENRE_ANY);
         if (!any.isEmpty()) result.add(cb.or(any.stream().map(g -> genre(cb, work, g)).toArray(Predicate[]::new)));
         for (var c : constraints) switch (c.kind()) {
+            case STUDIO -> result.add(cb.disjunction());
             case MEDIA -> result.add(cb.equal(cb.upper(work.get("type")), c.value()));
             case GENRE_ALL -> result.add(genre(cb, work, c.value()));
             case GENRE_EXCLUDE -> result.add(cb.and(cb.notEqual(cb.trim(cb.coalesce(work.<String>get("genres"), "")), ""), cb.not(genre(cb, work, c.value()))));
@@ -215,6 +217,7 @@ public record RecommendationCriteria(List<RecommendationConstraint> constraints,
                 case EPISODE_MINUTES_MIN, EPISODE_MINUTES_MAX -> "회당 길이";
                 case SETTING -> "배경";
                 case TOPIC -> "주제";
+                case STUDIO -> "제작사";
                 case REFERENCE -> "이전 추천 범위";
                 case TITLE_EXCLUDE -> "제외 작품";
                 case ORDER -> condition.value().equals("SHORTER_MOVIE") ? "영화 길이" : "회당 길이";

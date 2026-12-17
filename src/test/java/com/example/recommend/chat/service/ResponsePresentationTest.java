@@ -4,6 +4,46 @@ import org.junit.jupiter.api.Test;
 import java.util.*;
 import static org.junit.jupiter.api.Assertions.*;
 class ResponsePresentationTest {
+    @Test void providerSchemaMakesPresentationNullableOnlyForSingleOperations() {
+        var json = tools.jackson.databind.json.JsonMapper.builder().build();
+        var branches = json.valueToTree(ClassifierPlan.compositionSchema("내 찜 목록을 보여 줘. 그리고 추천해 줘.")).path("anyOf");
+        assertEquals(3, branches.size());
+        for (var branch : branches) {
+            assertTrue(branch.path("required").valueStream().anyMatch(value -> value.asString().equals("presentation")));
+            var fields = branch.path("properties");
+            var presentation = fields.path("presentation");
+            if (fields.path("requests").path("maxItems").asInt() == 1) {
+                assertEquals("null", presentation.path("anyOf").get(0).path("type").asString());
+                assertEquals("object", presentation.path("anyOf").get(1).path("type").asString());
+            } else {
+                assertEquals("null", presentation.path("type").asString());
+                assertFalse(presentation.has("anyOf"));
+            }
+        }
+    }
+
+    @Test void liveWireAcceptsNestedSinglePresentationAndRejectsDuplicateOrCompoundSettings() {
+        String presentation = "{\"count\":1,\"focus\":\"FULL\",\"brief\":true,\"spoilerFree\":true,\"source\":\"스포일러 없이 한 편만 짧게\"}";
+        String wire = """
+                {"composition":{"requests":[{"route":"RECOMMEND","mode":"NEW","media":"ANY","mediaSource":null}],
+                "comparison":false,"splitAfter":null,"presentation":%s},"constraints":[]}
+                """.formatted(presentation);
+        var context = List.of(new AiMessage(AiMessage.Role.USER, "스포일러 없이 한 편만 짧게 추천해 줘."));
+        var plan = ClassifierPlan.parseProvider(wire, context);
+        assertEquals(1, plan.presentation().count());
+        assertTrue(plan.presentation().spoilerFree());
+        assertThrows(ChatException.class, () -> ClassifierPlan.parseProvider(wire.replace("\"constraints\":[]", "\"constraints\":[],\"presentation\":null"), context));
+        assertThrows(ChatException.class, () -> ClassifierPlan.parseProvider(wire.replace("스포일러 없이 한 편만 짧게", "현재 요청에 없는 출처"), context));
+
+        String compound = """
+                {"composition":{"requests":[{"route":"LIST_BOOKMARK","media":"ANY"},
+                {"route":"RECOMMEND","mode":"RESET","media":"ANY","mediaSource":null}],"comparison":false,
+                "splitAfter":"줘.","presentation":%s},"constraints":[]}
+                """.formatted(presentation);
+        var compoundContext = List.of(new AiMessage(AiMessage.Role.USER, "내 찜 목록 보여 줘. 그리고 스포일러 없이 한 편만 짧게 추천해 주세요."));
+        assertThrows(ChatException.class, () -> ClassifierPlan.parseProvider(compound, compoundContext));
+    }
+
     @Test void strictPlanChecksCurrentSourceBoundsAndDoesNotGrantOtherCapabilities() {
         var json=tools.jackson.databind.json.JsonMapper.builder().build();
         String wire="""

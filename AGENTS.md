@@ -47,6 +47,8 @@ Extend the existing Recommend movie/TV application with an AI chat assistant tha
 8. Optional embeddings/vector search
 
 ## Documentation and handoff
+Store detailed handoff context, reproduction steps, constraints, and acceptance criteria in the relevant Markdown document. Link it from `docs/AI_PROGRESS.md`. Keep any next-session prompt to one or two sentences naming the next task and pointing to the record. Do not repeat the handoff details in the prompt.
+
 Keep `docs/AI_PROGRESS.md` brief and factual. Use this template:
 
 - **Current phase / status:**
@@ -64,3 +66,10 @@ If documentation files do not exist, propose creating them and do so when author
 - Explain key LLM concepts (prompting, context, RAG, tool calling) briefly when implementing them.
 - State exactly what changed and what remains unverified.
 - Ask for missing files or credentials only when necessary; never request that a secret be pasted into chat.
+
+## Final AI closeout
+
+- Follow docs/AI_FINAL_ROADMAP.md and the newest AI_PROGRESS entry. Older next steps are historical. Start each final phase only on request.
+- Freeze phrase and ending variants in natural-language fast paths. A regex miss is not a failure. Trace routing, structured classification, validation and retrieval before changing behavior.
+- Keep meaning in the structured classifier and deterministic checks on the server. Preserve ownership, IDs, displayed slots and order, evidence, ambiguity handling and budgets.
+- Reopen only for reproduced semantic failures or safety regressions. Use the fixed meaning-level evaluation in the final roadmap and both isolated regression runs. Stop when all gates pass. Report live model quality separately.

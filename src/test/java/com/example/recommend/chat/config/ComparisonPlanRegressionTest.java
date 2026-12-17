@@ -46,6 +46,9 @@ class ComparisonPlanRegressionTest {
         var root = ConversationQualityCorpus.JSON.readTree(flat);
         var wire = ConversationQualityCorpus.JSON.createObjectNode();
         var composition = wire.putObject("composition");
+        // The recorded v1 comparisons all used ANY. Supply its explicit null evidence on the live wire.
+        for (var op : root.get("requests")) if (op.path("route").asString().equals("DETAIL"))
+            ((tools.jackson.databind.node.ObjectNode) op).putNull("mediaSource");
         composition.set("requests", root.get("requests"));
         composition.set("comparison", root.get("comparison"));
         composition.set("splitAfter", root.get("splitAfter"));

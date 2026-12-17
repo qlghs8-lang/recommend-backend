@@ -1,5 +1,7 @@
 package com.example.recommend.chat.tmdb;
 
+import com.example.recommend.chat.client.ProductionStudio;
+import com.example.recommend.chat.domain.FranchiseContext;
 import com.sun.net.httpserver.HttpServer;
 import org.junit.jupiter.api.*;
 import tools.jackson.databind.json.JsonMapper;
@@ -44,6 +46,66 @@ class TmdbHttpClientTest {
         client = new TmdbHttpClient(properties, URI.create("http://127.0.0.1:" + server.getAddress().getPort() + "/3/"));
     }
     @AfterEach void stop() { server.stop(0); workers.shutdownNow(); }
+
+    @Test void collectionSearchAndDetailsAcceptOnlyDatedMovieMembersFromTheRequestedCollection() {
+        var wait = Duration.ofSeconds(3);
+        body = """
+                {"results":[{"id":1241,"name":"Harry Potter Collection"},{"id":1241,"name":"Harry Potter Collection"}]}
+                """;
+        var search = client.searchCollections("Harry Potter", wait);
+        assertEquals(FOUND, search.status());
+        assertEquals(List.of(new FranchiseContext.Choice(1241, "Harry Potter Collection")), search.entries());
+        assertEquals("/3/search/collection?language=en-US&page=1&query=Harry+Potter", path.get());
+        body = """
+                {"id":1241,"parts":[{"id":671,"title":"첫 작품","release_date":"2001-01-02","poster_path":"/one.jpg"},
+                {"id":672,"title":"날짜 없음","release_date":""},
+                {"id":675,"title":"날짜 필드 누락"},
+                {"id":676,"title":"예정작","release_date":"2199-01-02"},
+                {"id":677,"title":"잘못된 날짜","release_date":"2199-02-31"},
+                {"id":673,"title":"다른 매체","release_date":"2004-01-01","media_type":"tv"},
+                {"id":674,"title":"성인 작품","release_date":"2001-01-01","adult":true}]}
+                """;
+        var parts = client.collectionParts(1241, wait);
+        assertEquals(FOUND, parts.status());
+        assertEquals(List.of(671L, 676L), parts.entries().stream().map(part -> part.reference().tmdbId()).toList());
+        assertEquals("/3/collection/1241?language=ko-KR", path.get());
+        assertEquals(INVALID_RESPONSE, client.collectionParts(999, wait).status());
+    }
+
+    @Test void companySearchUsesEncodedNameAndRejectsUnsafeQueriesBeforeDispatch() {
+        body = """
+                {"results":[{"id":34,"name":"Sony Pictures"},{"id":71,"name":"Sony Pictures Animation"}]}
+                """;
+        var response = client.searchCompanies("Sony Pictures", Duration.ofSeconds(3));
+        assertEquals(FOUND, response.status());
+        assertEquals(List.of(new TmdbHttpClient.Company(34, "Sony Pictures"),
+                new TmdbHttpClient.Company(71, "Sony Pictures Animation")), response.entries());
+        assertEquals("/3/search/company?page=1&query=Sony+Pictures", path.get());
+        assertEquals(NOT_ALLOWED, client.searchCompanies("x/?query=https://invalid.example", Duration.ofSeconds(3)).status());
+        assertEquals(1, calls.get());
+    }
+
+    @Test void studioDiscoveryUsesCompanyAndAnimationFiltersAndReadsOnlyNumericProductionCredits() {
+        body = """
+                {"results":[{"id":7,"title":"테스트 영화","adult":false},{"id":8,"title":"성인 작품","adult":true}]}
+                """;
+        var disney = client.discoverStudio(ProductionStudio.DISNEY, MOVIE, true, Duration.ofSeconds(3));
+        assertEquals(FOUND, disney.status());
+        assertEquals(List.of(new TmdbHttpClient.Reference(MOVIE, 7, "테스트 영화")), disney.references());
+        assertEquals("/3/discover/movie?language=ko-KR&include_adult=false&page=1&sort_by=popularity.desc"
+                + "&with_companies=2%7C3475%7C6125&with_genres=16", path.get());
+        body = """
+                {"results":[{"id":7,"name":"테스트 시리즈","adult":false}]}
+                """;
+        var marvel = client.discoverStudio(ProductionStudio.MARVEL, TV, false, Duration.ofSeconds(3));
+        assertEquals(List.of(new TmdbHttpClient.Reference(TV, 7, "테스트 시리즈")), marvel.references());
+        assertTrue(path.get().startsWith("/3/discover/tv?"));
+        assertTrue(path.get().endsWith("&with_companies=420"));
+        body = """
+                {"id":7,"title":"작품","production_companies":[{"id":420},{"id":420},{"id":"6125"}],"networks":[{"id":6125}]}
+                """;
+        assertEquals(Set.of(420), client.fetch(MOVIE, 7, Duration.ofSeconds(3)).metadata().productionCompanyIds());
+    }
 
     @Test void readsMovieWithFixedLanguageCreditsAndHeaderOnlyToken() {
         var result = client.fetch(MOVIE, 7, Duration.ofSeconds(3));

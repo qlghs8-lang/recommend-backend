@@ -1,5 +1,6 @@
 package com.example.recommend.chat.tmdb;
 
+import com.example.recommend.chat.client.ProductionStudio;
 import com.example.recommend.chat.client.TurnBudget;
 import com.example.recommend.chat.config.AiProperties;
 import org.junit.jupiter.api.*;
@@ -98,6 +99,42 @@ class TmdbCatalogToolTest {
         assertTrue(tool.discover("Public title 2",budget(),Duration.ofSeconds(5)).isEmpty());
         assertEquals(NOT_ALLOWED,tool.findTitle("https://evil.invalid",budget(),Duration.ofSeconds(5)).status());verify(client,times(1)).search(anyString(),any());
         properties.setEnabled(false);assertEquals(DISABLED,tool.findTitle("Public title",budget(),Duration.ofSeconds(5)).status());
+    }
+    @Test void namedStudioResolvesExactCompanyBeforeDiscoveryWithinThreeReads() {
+        var media = TmdbMetadata.Media.MOVIE;
+        when(client.searchCompanies(eq("Sony Pictures"), any())).thenReturn(new TmdbHttpClient.SearchResults<>(
+                FOUND, List.of(new TmdbHttpClient.Company(71, "Sony Pictures Animation"),
+                        new TmdbHttpClient.Company(72, "Sony Pictures"), new TmdbHttpClient.Company(73, "Sony Pictures Entertainment"),
+                        new TmdbHttpClient.Company(34, "Sony Pictures"))));
+        when(client.discoverStudio(eq(Set.of(34)), eq(media), eq(false), any())).thenReturn(new TmdbHttpClient.Search(FOUND,
+                List.of(new TmdbHttpClient.Reference(media, 101, "작품"), new TmdbHttpClient.Reference(media, 102, "작품"))));
+        when(client.fetch(eq(media), eq(101L), any())).thenReturn(new TmdbHttpClient.Fetch(FOUND,
+                new TmdbMetadata(media, 101, "작품", "", "", false, LocalDate.of(2020, 1, 1), List.of(), null,
+                        List.of(), null, List.of(), List.of(), List.of(), false, "FEATURE",
+                        "https://www.themoviedb.org/movie/101", "ko-KR", Instant.EPOCH, Set.of(34))));
+        var budget = budget();
+        var result = tool.discoverNamedStudio("소니", media, false, budget, Duration.ofSeconds(5));
+        assertEquals(FOUND, result.status());
+        assertEquals(Map.of(34, "Sony Pictures"), result.companies());
+        assertEquals(1, result.candidates().size());
+        assertEquals(LIMIT_REACHED, tool.findTitle("Public title",budget,Duration.ofSeconds(5)).status());
+        verify(client).fetch(eq(media), eq(101L), any());
+        verify(client, never()).fetch(eq(media), eq(102L), any());
+        verifyNoInteractions(sources);
+    }
+
+    @Test void companyNamesCanBeArbitraryButAmbiguousAndFuzzyMatchesNeverTriggerDiscovery() {
+        var media = TmdbMetadata.Media.MOVIE;
+        when(client.searchCompanies(eq("Orbit A24"), any())).thenReturn(
+                new TmdbHttpClient.SearchResults<>(FOUND, List.of(new TmdbHttpClient.Company(70, "Orbit A24 Films"))),
+                new TmdbHttpClient.SearchResults<>(FOUND, List.of(new TmdbHttpClient.Company(71, "Orbit A24"),
+                        new TmdbHttpClient.Company(72, "Orbit A24"))));
+        assertEquals(NOT_FOUND, tool.discoverNamedStudio("Orbit A24", media, false, budget(), Duration.ofSeconds(5)).status());
+        assertEquals(AMBIGUOUS, tool.discoverNamedStudio("Orbit A24", media, false, budget(), Duration.ofSeconds(5)).status());
+        verify(client, never()).discoverStudio(anySet(), any(), anyBoolean(), any());
+        verify(client, never()).discoverStudio(any(ProductionStudio.class), any(), anyBoolean(), any());
+        verify(client, never()).fetch(any(), anyLong(), any());
+        verifyNoInteractions(sources);
     }
     @Test void discoverySharesThreeRequestBudgetAndNeverReadsInternalMappings(){
         when(client.search(eq("요리"),any())).thenReturn(new TmdbHttpClient.Search(FOUND,List.of(new TmdbHttpClient.Reference(TmdbMetadata.Media.MOVIE,101,"작품"),new TmdbHttpClient.Reference(TmdbMetadata.Media.MOVIE,102,"작품"),new TmdbHttpClient.Reference(TmdbMetadata.Media.MOVIE,103,"작품"))));

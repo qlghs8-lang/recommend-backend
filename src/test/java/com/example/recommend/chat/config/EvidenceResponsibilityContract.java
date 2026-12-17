@@ -43,7 +43,7 @@ final class EvidenceResponsibilityContract {
                  REFERENCE, TITLE_EXCLUDE -> Owner.SERVER_PREDICATE;
             case TOPIC, SETTING, MOOD, SITUATION -> Owner.MODEL_SEMANTIC;
             case ORDER -> Owner.RANKING_ONLY;
-            case AVOID, UNVERIFIABLE -> Owner.BLOCKED;
+            case AVOID, STUDIO, UNVERIFIABLE -> Owner.BLOCKED;
         };
     }
     private static void need(boolean value) {

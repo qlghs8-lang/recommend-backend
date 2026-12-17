@@ -20,10 +20,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class SecurityFilterChainTest {
     @Configuration
     @EnableWebMvc
-    @Import({SecurityConfig.class, JwtFilter.class, com.example.recommend.controller.UserController.class, Probe.class, SmsConfig.class,
+    @Import({SecurityConfig.class, com.example.recommend.controller.ArtworkController.class, JwtFilter.class, com.example.recommend.controller.UserController.class, Probe.class, SmsConfig.class,
         com.example.recommend.controller.PublicPhoneController.class,
         com.example.recommend.service.PhoneVerificationService.class})
     static class TestConfig {
+        @Bean com.example.recommend.service.ContentService catalog() { return mock(com.example.recommend.service.ContentService.class); }
         @Bean JwtUtil jwtUtil() { return new JwtUtil("isolated-test-secret-at-least-32-bytes"); }
         @Bean com.example.recommend.service.UserService userService() { return mock(com.example.recommend.service.UserService.class); }
         @Bean com.example.recommend.service.ProfileImageStorage profileImages() { return mock(com.example.recommend.service.ProfileImageStorage.class); }
@@ -36,6 +37,8 @@ class SecurityFilterChainTest {
     @RestController
     static class Probe {
         @GetMapping("/api/admin/probe") String ok() { return "ok"; }
+        @GetMapping("/api/admin/async")
+        java.util.concurrent.Callable<String> async() { return () -> "done"; }
     }
 
     @Test void distinguishesUnauthenticatedForbiddenAndAuthorizedRequests() throws Exception {
@@ -49,6 +52,9 @@ class SecurityFilterChainTest {
             var jwt = context.getBean(JwtUtil.class);
             var mvc = MockMvcBuilders.webAppContextSetup(context)
                     .addFilters(context.getBean(FilterChainProxy.class)).build();
+            mvc.perform(get("/public/artwork")).andExpect(status().isOk()).andExpect(content().json("[]"));
+            mvc.perform(post("/public/artwork")).andExpect(status().isUnauthorized());
+            mvc.perform(get("/contents/trending")).andExpect(status().isUnauthorized());
             mvc.perform(post("/logout")).andExpect(status().isUnauthorized());
             mvc.perform(post("/logout").header("Authorization", "Bearer " + jwt.generateToken("user@example.com", 1L, 0L)))
                     .andExpect(status().isOk());
@@ -65,6 +71,11 @@ class SecurityFilterChainTest {
                     .andExpect(status().isForbidden());
             mvc.perform(get("/api/admin/probe").header("Authorization", "Bearer " + jwt.generateToken("admin@example.com", 1L, 0L)))
                     .andExpect(status().isOk());
+            var pending = mvc.perform(get("/api/admin/async").header("Authorization",
+                            "Bearer " + jwt.generateToken("admin@example.com", 1L, 0L)))
+                    .andExpect(request().asyncStarted()).andReturn();
+            mvc.perform(asyncDispatch(pending)).andExpect(status().isOk()).andExpect(content().string("done"));
+            mvc.perform(get("/api/admin/async")).andExpect(status().isUnauthorized());
             mvc.perform(get("/user/me").header("Authorization", "Bearer " + jwt.generateToken("deleted@example.com", 1L, 0L)))
                     .andExpect(status().isUnauthorized());
         }

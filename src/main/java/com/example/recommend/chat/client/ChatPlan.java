@@ -45,7 +45,8 @@ public record ChatPlan(List<ChatIntent> requests, boolean comparison, List<Recom
             throw ChatException.invalidResponse();
         requests = List.copyOf(requests);
         if(presentation!=null&&(requests.size()!=1||!Set.of(ChatIntent.Route.RECOMMEND,ChatIntent.Route.PERSONALIZED,
-                ChatIntent.Route.DETAIL,ChatIntent.Route.RATIONALE,ChatIntent.Route.EXPLAIN,ChatIntent.Route.TRENDING).contains(requests.get(0).route())))throw ChatException.invalidResponse();
+                ChatIntent.Route.DETAIL,ChatIntent.Route.RATIONALE,ChatIntent.Route.EXPLAIN,ChatIntent.Route.TRENDING,
+                ChatIntent.Route.COLLECTION).contains(requests.get(0).route())))throw ChatException.invalidResponse();
         if (constraints == null || constraints.size() > 8 || constraints.stream().anyMatch(Objects::isNull)
                 || new HashSet<>(constraints).size() != constraints.size()) throw ChatException.invalidResponse();
         constraints = List.copyOf(constraints);

@@ -37,6 +37,7 @@ public class ConversationService {
     }
 
     private Turn replyObserved(long userId, long roomId, Prepared prepared, ChatTurnControl control) {
+        control.mark(ChatDiagnostics.Signal.TURN);
         ChatDiagnostics.phase(ChatDiagnostics.Stage.LIMIT);
         control.check();
         var snapshot = prepared.snapshot();

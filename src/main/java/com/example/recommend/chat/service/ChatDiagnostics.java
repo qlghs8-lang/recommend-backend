@@ -16,8 +16,9 @@ public final class ChatDiagnostics {
         RENDER, TMDB, WEB, FINAL_VALIDATION, PERSIST, MODEL, TOOL }
     public enum Reason { NONE, NO_CANDIDATES, NO_SELECTION, WORK_TARGET, CONDITION_CLARIFICATION,
         TV_DURATION_UNIT, TITLE_BOUNDARY, QUALITATIVE_COMPARISON, LATEST_DISCOVERY, REQUEST_LIMIT, REQUEST_GOAL,
-        UNSUPPORTED, OUT_OF_SCOPE, DENIED, DETAIL_NOT_FOUND, AMBIGUOUS_WORK }
-    public enum Tool { SEARCH_CATALOG, GET_CONTENT, GET_MY_INTERACTIONS, UNKNOWN, TMDB_METADATA, TMDB_TRENDING, TMDB_TITLE, TMDB_DISCOVERY, TMDB_EXTERNAL, WEB }
+        UNSUPPORTED, OUT_OF_SCOPE, DENIED, DETAIL_NOT_FOUND, DETAIL_TITLE_MISSING, DETAIL_MEDIA_MISMATCH,
+        DETAIL_YEAR_MISMATCH, DETAIL_FILTER_CONFLICT, AMBIGUOUS_WORK }
+    public enum Tool { SEARCH_CATALOG, GET_CONTENT, GET_MY_INTERACTIONS, UNKNOWN, TMDB_METADATA, TMDB_TRENDING, TMDB_TITLE, TMDB_DISCOVERY, TMDB_EXTERNAL, TMDB_COLLECTION, WEB }
     public enum Failure { NONE, AI_BUSY, AI_TIMEOUT, AI_UNAVAILABLE, AI_INVALID_RESPONSE, CHAT_CHANGED,
         CHAT_ROOM_NOT_FOUND, CHAT_LIMIT, CANCELLED, INTERNAL_ERROR }
     public record Event(Stage stage, String kind, long elapsedMicros, Failure failure) { }
@@ -42,6 +43,24 @@ public final class ChatDiagnostics {
         });
     }
     private ChatDiagnostics() { }
+
+    enum Signal { ACCEPTED, STARTED_SENT, TURN, AI_TIMEOUT, SERVER_DEADLINE, EMITTER_TIMEOUT,
+        DISCONNECTED, DELETE_RECEIVED, SAVE_STARTED, SAVE_OK, SAVE_FAILED,
+        COMPLETED_SENT, COMPLETED_FAILED, COMPLETED_SKIPPED, TERMINAL_FAILED }
+
+    // Shared by the servlet, worker and deadline callbacks. Never use the client UUID as a trusted trace.
+    static final class Stream {
+        private final UUID requestId;
+        private final long start = System.nanoTime();
+        Stream(UUID requestId) { this.requestId = requestId; }
+
+        void mark(Signal signal) {
+            try {
+                LOG.info("CHAT_STREAM requestId={} event={} elapsedMs={} trace={}", requestId, signal,
+                        micros(start) / 1000, signal == Signal.TURN ? trace() : "NONE");
+            } catch (RuntimeException ignored) { /* Observability cannot change the turn. */ }
+        }
+    }
 
     public static <T> T turn(Supplier<T> work) {
         if (CURRENT.get() != null || !LOG.isInfoEnabled()) return work.get();

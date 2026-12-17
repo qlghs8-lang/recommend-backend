@@ -1,0 +1,75 @@
+name: recommend-demo
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: recommend_demo
+      MYSQL_USER: recommend_demo
+      MYSQL_PASSWORD_FILE: /run/secrets/db_password
+      MYSQL_ROOT_PASSWORD_FILE: /run/secrets/db_root_password
+    secrets: [db_password, db_root_password]
+    volumes: [demo-db:/var/lib/mysql]
+    healthcheck:
+      test: [CMD-SHELL, 'MYSQL_PWD="$$(cat /run/secrets/db_password)" mysql -h 127.0.0.1 -u recommend_demo recommend_demo -Nse "SELECT 1" >/dev/null 2>&1']
+      interval: 5s
+      timeout: 4s
+      retries: 30
+      start_period: 30s
+    restart: unless-stopped
+  api:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    environment:
+      SPRING_PROFILES_ACTIVE: demo
+      SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/recommend_demo?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&characterEncoding=UTF-8
+      SPRING_DATASOURCE_USERNAME: recommend_demo
+      AI_ENABLED: ${AI_ENABLED:-false}
+      AI_MODEL: ${AI_MODEL:-}
+      JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=75.0
+    secrets:
+      - source: db_password
+        target: spring.datasource.password
+      - source: jwt_secret
+        target: JWT_SECRET
+      - source: openai_api_key
+        target: app.ai.api-key
+      - source: demo_password
+        target: app.demo.password
+    volumes: [demo-uploads:/app/uploads]
+    depends_on:
+      db:
+        condition: service_healthy
+        restart: true
+    mem_limit: 768m
+    stop_grace_period: 15s
+    restart: unless-stopped
+  web:
+    build:
+      context: ${FRONTEND_CONTEXT:-../../recommend-front}
+      dockerfile: Dockerfile
+    ports: ["127.0.0.1:${DEMO_PORT:-8088}:8080"]
+    depends_on:
+      api:
+        condition: service_healthy
+        restart: true
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, http://127.0.0.1:8080/api/health/ready]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+secrets:
+  db_password:
+    file: ${DEMO_SECRETS_DIR:-./.demo-secrets}/spring.datasource.password
+  db_root_password:
+    file: ${DEMO_SECRETS_DIR:-./.demo-secrets}/mysql-root-password
+  jwt_secret:
+    file: ${DEMO_SECRETS_DIR:-./.demo-secrets}/JWT_SECRET
+  openai_api_key:
+    file: ${DEMO_SECRETS_DIR:-./.demo-secrets}/app.ai.api-key
+  demo_password:
+    file: ${DEMO_SECRETS_DIR:-./.demo-secrets}/app.demo.password
+volumes:
+  demo-db:
+  demo-uploads:

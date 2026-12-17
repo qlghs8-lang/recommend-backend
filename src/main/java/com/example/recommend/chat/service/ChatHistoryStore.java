@@ -80,10 +80,11 @@ public class ChatHistoryStore {
             var conditions = saved == null ? null : saved.conditions();
             var ids = privateList ? List.<Long>of() : answer.referencedIds();
             var external = privateList ? List.<ExternalWorkReference>of() : answer.externalWorks();
+            var franchise = privateList ? null : answer.franchise();
             String body = ChatTaste.withoutSnapshots(ReactionSummary.withoutSnapshots(ChatInteractionReader.providerHistory(answer.getText())));
             // Charge only model-visible state, not the private provenance retained for server validation.
             int metadataChars = (conditions == null ? 0 : JSON.writeValueAsString(conditions).length())
-                    + (conditions != null || !ids.isEmpty() || !external.isEmpty() ? 128 : 0);
+                    + (conditions != null || !ids.isEmpty() || !external.isEmpty() || franchise != null ? 128 : 0);
             int fixedChars = prompt.getText().length() + metadataChars;
             // Omit whole assistant prose rather than slicing a claim, negation or surrogate pair.
             // Original USER text and trusted metadata remain indivisible, within the same total budget.
@@ -93,7 +94,7 @@ public class ChatHistoryStore {
             chars += fixedChars + body.length();
             if (saved != null) provenance.put(context.size(), saved);
             context.add(new AiMessage(AiMessage.Role.ASSISTANT,
-                    body, ids, external, conditions, saved != null && saved.carriedConditions()));
+                    body, ids, external, conditions, saved != null && saved.carriedConditions(), franchise));
             context.add(new AiMessage(AiMessage.Role.USER, prompt.getText()));
         }
         Collections.reverse(context);
@@ -109,7 +110,8 @@ public class ChatHistoryStore {
         var room = rooms.findOwnedForUpdate(roomId, userId).orElseThrow(ChatException::notFound);
         if (room.getMessageCount() != snapshot.messageCount()) throw ChatException.conflict();
         var prompt = messages.save(new ChatMessage(room, ChatMessage.Role.USER, question));
-        var answer = messages.save(new ChatMessage(room, response.message(), response.contentIds(), response.provenance(),response.externalReferences()));
+        var answer = messages.save(new ChatMessage(room, response.message(), response.contentIds(), response.provenance(),
+                response.externalReferences(), response.recommendation(), response.franchise()));
         room.recordTurn(question);
         return new Turn(Room.from(room), publicMessages(List.of(prompt, answer)), response.usage(), response.catalogGrounded());
     }

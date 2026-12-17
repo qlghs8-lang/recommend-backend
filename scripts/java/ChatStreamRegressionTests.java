@@ -12,6 +12,13 @@ public final class ChatStreamRegressionTests {
     public static void main(String[] args) throws Exception {
         var builder=LauncherDiscoveryRequestBuilder.request();
         for(String name:List.of(
+                "service.ChatCompoundTest",
+                "service.CatalogRationaleTest", "service.CatalogRecommendationsTest",
+                "service.ChatContentLinksTest", "service.ChatInteractionReaderTest", "service.ChatPersonalizationTest",
+                "service.ExternalOttEnrichmentTest", "service.ExternalResearchEnrichmentTest",
+                "service.OttDetailEnrichmentTest", "service.OttDetailRouterTest", "service.RecommendationMediaTest",
+                "service.ReviewedMetadataSearchTest", "service.TitleBoundaryTest", "service.TopicRecommendationTest",
+                "service.WebResearchDetailEnrichmentTest",
                 "service.ChatDiagnosticsTest", "service.ConversationPersistenceTest", "service.GroundedConversationTest", "service.ChatRouterTest", "service.ConditionContextTest", "domain.RecommendationProvenanceTest", "domain.ExternalWorkReferenceTest", "service.ExternalDiscoveryEnrichmentTest", "service.ResponsePresentationTest",
                 "service.DialogueBoundaryTest", "service.RecoveryBoundaryTest", "service.TrendingDiscoveryTest", "service.TrendingConversationTest", "config.ResearchClassifierInstructionsTest",
                 "service.ExternalTitleRouterTest", "service.ExternalTitleLookupTest", "tmdb.TmdbTitleQueryTest", "service.ExternalDiscoveryRouterTest", "service.ExternalFollowupRouterTest", "service.ExternalConditionConversationTest",

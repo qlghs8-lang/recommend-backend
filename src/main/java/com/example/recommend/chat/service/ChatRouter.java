@@ -10,6 +10,7 @@ import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import java.util.*;
+import java.util.regex.Pattern;
 
 @Service
 public class ChatRouter {
@@ -54,6 +55,14 @@ public class ChatRouter {
     private static final String CLARIFY = "어떤 도움이 필요하신가요? 작품 추천·상세 정보·본인 반응 목록 중 원하는 일을 알려 주세요.";
     private static final String WORK_TARGET = "어떤 작품을 말씀하시나요? 제목이나 카탈로그 ID, 또는 최근 답변의 작품 순서를 알려 주세요. "
             + "비공개 반응 목록의 작품은 제목이나 ID를 직접 지정해 주세요.";
+    private static final java.util.regex.Pattern SIMPLE_STUDIO_RECOMMENDATION = java.util.regex.Pattern.compile(
+            "^(.{3,100}?)\\s*(애니메이션(?:\\s+영화|\\s+시리즈)?|영화|시리즈)\\s*추천(?:해\\s*줘|해\\s*주세요)?[.!?\\s]*$");
+    private static final Pattern BRAND_SERIES = Pattern.compile(
+            "(.{2,60}?)\\s*시리즈\\s*추천(?:해\\s*(?:줘|주세요))?[.!?]*");
+    private static final Pattern REPEATED_CATALOG_ID_COMPARISON = Pattern.compile(
+            "(?:카탈로그\\s+)?(?<targets>ID\\s*[:#]?\\s*(?<id>[1-9][0-9]{0,18})\\s*(?:와|과|및|,)\\s*"
+            + "(?:카탈로그\\s+)?ID\\s*[:#]?\\s*\\k<id>)(?:\\s*작품)?\\s*(?:을|를)?\\s*비교"
+            + "(?:\\s*해(?:\\s*(?:줘|주세요))?)?[.!?]*", Pattern.CASE_INSENSITIVE);
 
     public ChatResponse reply(long userId, List<AiMessage> context) {
         return reply(userId, context, Map.of());
@@ -65,16 +74,79 @@ public class ChatRouter {
 
     private ChatResponse replyObserved(long userId, List<AiMessage> context, Map<Integer, RecommendationProvenance> provenance) {
         var budget = new TurnBudget(properties);
-        ChatDiagnostics.phase(ChatDiagnostics.Stage.CLASSIFY);
-        var plan = client.classify(context, budget);
-        if (plan == null) throw ChatException.invalidResponse();
-        ChatDiagnostics.phase(ChatDiagnostics.Stage.PLAN_VALIDATION);
         String current = context.get(context.size() - 1).text();
+        ChatPlan comparison = null;
+        CatalogDetails.ChoicePair pendingPair = null;
+        if (context.size() >= 2) {
+            var previous = context.get(context.size() - 2);
+            if (CatalogDetails.offersChoices(previous)) {
+                var pair = CatalogDetails.comparison(current);
+                if (pair == null) pendingPair = CatalogDetails.menuPair(current);
+                var positions = pair != null ? pair : pendingPair;
+                var narrowed = positions == null ? details.narrow(previous, current, budget)
+                        : details.comparisonRetry(previous, positions);
+                if (narrowed != null) return withUsage(withCarriedConditions(narrowed, context, current), budget);
+                if (pair != null) comparison = pair.plan(current);
+            }
+            var franchise = context.get(context.size() - 2).franchise();
+            if (franchise != null) {
+                var discovery = externalDiscovery == null ? null : externalDiscovery.getIfAvailable();
+                if (discovery != null) {
+                    ChatResponse response = null;
+                    if (!franchise.choices().isEmpty()) {
+                        response = discovery.chooseCollection(franchise, current, budget);
+                    } else {
+                        var position = FranchiseDiscovery.plotPosition(current);
+                        if (position.isPresent()) {
+                            int number = position.getAsInt();
+                            if (number < 1 || number > franchise.works().size()) response = workTarget(franchise.works().size(), number, true);
+                            else {
+                                budget.presentation(new ResponsePresentation(1, ResponsePresentation.Focus.PLOT, false, false, "줄거리"));
+                                response = discovery.detail(franchise.works().get(number - 1), current, budget);
+                            }
+                        }
+                    }
+                    if (response != null) return withUsage(withCarriedConditions(response, context, current), budget);
+                }
+            }
+        }
+        ChatDiagnostics.phase(ChatDiagnostics.Stage.CLASSIFY);
+        var series = BRAND_SERIES.matcher(current.strip());
+        if (series.matches()) {
+            for (var studio : ProductionStudio.values()) {
+                if (!studio.matchesBrand(series.group(1))) continue;
+                ChatDiagnostics.reason(ChatDiagnostics.Reason.CONDITION_CLARIFICATION);
+                var prompt = answer("TV 시리즈를 찾으시나요, 영화 연작을 찾으시나요? 제작사 기준이라면 ‘"
+                        + studio.label() + "에서 만든 TV 시리즈 추천해줘’처럼, 영화 연작이라면 ‘스파이더맨 시리즈 개봉순으로 보여줘’처럼 알려 주세요.");
+                return withUsage(withCarriedConditions(prompt, context, current), budget);
+            }
+        }
+        var classified = comparison != null ? comparison : client.classify(context, budget);
+        if (classified == null) throw ChatException.invalidResponse();
+        ChatDiagnostics.phase(ChatDiagnostics.Stage.PLAN_VALIDATION);
         budget.remainingTime();
-        validateSpans(plan, current);
+        validateSpans(classified, current);
+        if (pendingPair != null && classified.clarification() == null && !pendingPair.matches(classified)) {
+            var retry = details.retryPosition(context.get(context.size() - 2));
+            return withUsage(withCarriedConditions(retry, context, current), budget);
+        }
+        var plan = recoverDuplicateCatalogComparison(classified, current);
         if(plan.presentation()!=null)plan.presentation().validate(current);
         budget.presentation(plan.presentation());
         ChatDiagnostics.plan(plan);
+        var selection = plan.requests().get(0);
+        if (selection.releaseOrder() != null) {
+            if (context.size() < 2 || plan.requests().size() != 1) throw ChatException.invalidResponse();
+            var result = details.selectRelease(context.get(context.size() - 2), selection, budget);
+            return withUsage(withCarriedConditions(result, context, current), budget);
+        }
+        if (plan.requests().get(0).route() == ChatIntent.Route.COLLECTION) {
+            var intent = plan.requests().get(0);
+            if (!FranchiseDiscovery.permitsRequest(current, intent.title())) throw ChatException.invalidResponse();
+            var discovery = externalDiscovery == null ? null : externalDiscovery.getIfAvailable();
+            if (discovery == null) return withUsage(answer("지금은 영화 시리즈를 조회할 수 없어요."), budget);
+            return withUsage(withCarriedConditions(discovery.collection(intent.title(), budget), context, current), budget);
+        }
         if(plan.trending()!=null){
             plan.trending().validate(current);
             var criteria=RecommendationCriteria.from(plan.constraints(),context,current,plan.recommendationMode());
@@ -88,7 +160,6 @@ public class ChatRouter {
             return withUsage(withCarriedConditions(answer(plan.dialogue().render()), context, current), budget);
         }
         if (plan.clarification() != null) {
-            plan.clarification().validate(current);
             ChatDiagnostics.clarification(plan.clarification().reason());
             var response=answer(switch (plan.clarification().reason()) {
                 case TV_DURATION_UNIT -> "회당 길이가 짧은 시리즈를 찾으시나요, 전체 시청 시간이 짧은 시리즈를 찾으시나요? "
@@ -117,7 +188,10 @@ public class ChatRouter {
             String question = intent.question() == null ? current : intent.question();
             if (!current.contains(question)) throw ChatException.invalidResponse();
             if (intent.referenceTurn() != null) {
-                var external=externalTurn(context,intent.referenceTurn());
+                var citedTurn = referencedAssistant(context, intent.referenceTurn());
+                if (intent.referencePosition() > 5 && (citedTurn == null || citedTurn.franchise() == null
+                        || citedTurn.franchise().works().isEmpty())) throw ChatException.invalidResponse();
+                var external = citedTurn == null ? List.<ExternalWorkReference>of() : citedTurn.workReferences();
                 if(!external.isEmpty()){
                     if(intent.route()!=ChatIntent.Route.DETAIL)
                         return finishRecovery(answer("TMDB 외부 검색 후보의 카탈로그 추천 이유·개인 반응은 조회하지 않아요. 작품의 줄거리·출연진 같은 상세 정보를 요청해 주세요."),
@@ -168,7 +242,19 @@ public class ChatRouter {
         // Validate all semantic criteria before any branch can read private data or start work.
         var criteria = RecommendationCriteria.NONE;
         for (var intent : resolved) if (intent.route() == ChatIntent.Route.RECOMMEND || intent.route() == ChatIntent.Route.PERSONALIZED) {
-            criteria = RecommendationCriteria.from(plan.constraints(), context, intent.question(), plan.recommendationMode());
+            var constraints = intent.route() == ChatIntent.Route.RECOMMEND
+                    ? explicitStudioConstraints(plan.constraints(), intent.question()) : plan.constraints();
+            criteria = RecommendationCriteria.from(constraints, context, intent.question(), plan.recommendationMode());
+            if (constraints.stream().anyMatch(c -> c.kind() == RecommendationConstraint.Kind.STUDIO)) {
+                var discovery = externalDiscovery == null ? null : externalDiscovery.getIfAvailable();
+                if (compound || intent.route() != ChatIntent.Route.RECOMMEND)
+                    return finishRecovery(answer("제작사를 조건으로 찾을 때는 일반 작품 추천을 따로 요청해 주세요."),
+                            context, current, budget, compound);
+                if (criteria.clarification() == null && discovery != null)
+                    return withUsage(discovery.byStudio(criteria, intent.question(), budget), budget);
+                if (criteria.clarification() == null)
+                    return withUsage(answer("지금은 외부 작품의 제작사 정보를 조회할 수 없어요."), budget);
+            }
             String clarification = criteria.clarification();
             if (clarification != null) {
                 ChatDiagnostics.reason(ChatDiagnostics.Reason.CONDITION_CLARIFICATION);
@@ -352,15 +438,15 @@ public class ChatRouter {
                         + "대신 카탈로그 추천·본인 반응 목록·카탈로그 상세·영화·시리즈 일반 설명·감상 대화 중 원하는 도움을 요청해 주세요.");
             case OUT_OF_SCOPE -> answer("저는 영화·시리즈와 사용자 취향을 돕는 도우미예요. 작품 추천, 본인 반응 목록, 작품 상세나 영화·시리즈 용어를 물어봐 주세요.");
             case GREETING -> answer("안녕하세요! 영화·시리즈 추천, 본인 반응 목록, 카탈로그 작품 상세와 영화·시리즈 일반 설명을 도와드릴게요.");
-            case DETAIL, RATIONALE, DISCUSS, TRENDING -> throw ChatException.invalidResponse();
+            case DETAIL, RATIONALE, DISCUSS, TRENDING, COLLECTION -> throw ChatException.invalidResponse();
         };
     }
 
     private record Reference(List<Long> ids, String request, RecommendationProvenance provenance) { }
-    private static List<ExternalWorkReference> externalTurn(List<AiMessage> context,int turn){
+    private static AiMessage referencedAssistant(List<AiMessage> context, int turn) {
         int seen=0;
-        for(int i=context.size()-2;i>=0;i--){var m=context.get(i);if(m.role()==AiMessage.Role.ASSISTANT&&++seen==turn)return m.externalReferences();}
-        return List.of();
+        for(int i=context.size()-2;i>=0;i--){var m=context.get(i);if(m.role()==AiMessage.Role.ASSISTANT&&++seen==turn)return m;}
+        return null;
     }
 
     private static Reference referencedWork(List<AiMessage> context, Map<Integer, RecommendationProvenance> provenance,
@@ -388,6 +474,25 @@ public class ChatRouter {
         return null;
     }
 
+    private static ChatPlan recoverDuplicateCatalogComparison(ChatPlan plan, String question) {
+        var clarification = plan.clarification();
+        if (clarification == null) return plan;
+        clarification.validate(question);
+        if (clarification.reason() != Clarification.Reason.TITLE_BOUNDARY) return plan;
+
+        // Match the whole request so quoted titles and additional operations retain their original route.
+        var comparison = REPEATED_CATALOG_ID_COMPARISON.matcher(question.strip());
+        if (!comparison.matches() || !clarification.source().contains(comparison.group("targets"))) return plan;
+        long id;
+        try {
+            id = Long.parseLong(comparison.group("id"));
+        } catch (NumberFormatException ignored) {
+            return plan;
+        }
+        var detail = new ChatIntent(ChatIntent.Route.DETAIL, ChatIntent.Media.ANY, null, id, null);
+        return new ChatPlan(List.of(detail, detail), true);
+    }
+
     private static void validateSpans(ChatPlan plan, String current) {
         if (plan.requests().size() == 1) {
             var question = plan.requests().get(0).question();
@@ -411,6 +516,35 @@ public class ChatRouter {
         if (!current.substring(end).isBlank()) throw ChatException.invalidResponse();
     }
 
+    private static List<RecommendationConstraint> explicitStudioConstraints(List<RecommendationConstraint> constraints, String question) {
+        // Recover the common unambiguous phrasing even when the classifier omitted the studio or treated it as a topic.
+        String questionStart = question.stripLeading();
+        var request = SIMPLE_STUDIO_RECOMMENDATION.matcher(questionStart);
+        if (!request.matches()) return constraints;
+        String source = request.group(1).stripTrailing();
+        var name = ProductionStudio.nameInClause(source).orElse(null);
+        if (name == null) return constraints;
+        var fixedStudio = ProductionStudio.fixedStudio(source);
+        String value = fixedStudio.map(Enum::name).orElse(name);
+        boolean recognized = fixedStudio.isPresent() || !ProductionStudio.searchName(name).equals(name)
+                || constraints.stream().anyMatch(c -> c.kind() == RecommendationConstraint.Kind.STUDIO && c.source().equals(source));
+        if (!recognized) return constraints;
+
+        String format = request.group(2);
+        String productionAndFormat = questionStart.substring(0, request.end(2));
+        var result = new ArrayList<>(constraints.stream().filter(c -> c.kind() != RecommendationConstraint.Kind.STUDIO
+                && !(Set.of(RecommendationConstraint.Kind.TOPIC, RecommendationConstraint.Kind.UNVERIFIABLE).contains(c.kind())
+                        && productionAndFormat.contains(c.source()))).toList());
+        result.add(new RecommendationConstraint(RecommendationConstraint.Kind.STUDIO, value, source, List.of()));
+        if (format.startsWith("애니메이션") && result.stream().noneMatch(c -> c.kind() == RecommendationConstraint.Kind.GENRE_ALL && c.value().equals("animation")))
+            result.add(new RecommendationConstraint(RecommendationConstraint.Kind.GENRE_ALL, "animation", "애니메이션", List.of()));
+        if ((format.endsWith("영화") || format.endsWith("시리즈")) && result.stream().noneMatch(c -> c.kind() == RecommendationConstraint.Kind.MEDIA)) {
+            boolean movie = format.endsWith("영화");
+            result.add(new RecommendationConstraint(RecommendationConstraint.Kind.MEDIA, movie ? "MOVIE" : "TV", movie ? "영화" : "시리즈", List.of()));
+        }
+        return result;
+    }
+
     private static boolean unreferencedRecovery(ChatResponse response) {
         return !response.catalogGrounded()&&response.contentIds().isEmpty()
                 &&response.externalReferences().isEmpty()&&response.provenance()==null;
@@ -422,7 +556,8 @@ public class ChatRouter {
             if(message.role()==AiMessage.Role.ASSISTANT&&message.recommendationConditions()!=null) {
                 // Carrying filters never changes them or creates work/rationale authority.
                 var state=RecommendationProvenance.carryConditions(current,message.recommendationConditions());
-                return new ChatResponse(response.message(),response.usage(),response.catalogGrounded(),response.contentIds(),state,response.externalReferences());
+                return new ChatResponse(response.message(), response.usage(), response.catalogGrounded(), response.contentIds(),
+                        state, response.externalReferences(), response.recommendation(), response.franchise());
             }
         }
         return response;
@@ -431,7 +566,8 @@ public class ChatRouter {
     private static ChatResponse withUsage(ChatResponse response, TurnBudget budget) {
         budget.remainingTime();
         ChatDiagnostics.phase(ChatDiagnostics.Stage.RENDER);
-        return new ChatResponse(response.message(), budget.usage(), response.catalogGrounded(), response.contentIds(), response.provenance(),response.externalReferences());
+        return new ChatResponse(response.message(), budget.usage(), response.catalogGrounded(), response.contentIds(),
+                response.provenance(), response.externalReferences(), response.recommendation(), response.franchise());
     }
     private static ChatResponse finishRecovery(ChatResponse response, List<AiMessage> context, String current,
             TurnBudget budget, boolean carryConditions) {

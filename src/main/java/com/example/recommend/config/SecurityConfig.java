@@ -42,6 +42,9 @@ public class SecurityConfig {
             )
             .authorizeHttpRequests(auth -> auth
 
+                .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/health/ready").permitAll()
+
+                .requestMatchers(org.springframework.http.HttpMethod.GET, "/public/artwork").permitAll()
                 // 정적 리소스
                 .requestMatchers("/uploads/**").permitAll()
 

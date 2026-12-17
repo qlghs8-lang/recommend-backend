@@ -21,6 +21,56 @@ class CatalogRetrieverTest {
     @Autowired ContentRepository contents;
     @Autowired jakarta.persistence.EntityManager em;
 
+    @Test void fixedPersonalRotationAcrossTwelveTurns() {
+        var pool = new java.util.HashSet<Long>();
+        for (int i=0; i<12; i++)
+            pool.add(timed("기록"+i,"MOVIE",i%2==0?"Drama":"Comedy",2020,85,null,"도시 생활",10-i*.2).getId());
+        timed("장편","MOVIE","Drama",2020,120,null,"도시 생활",10);
+        var max = new RecommendationConstraint(MINUTES_MAX,"90","90분 이하",List.of());
+        var criteria = new RecommendationCriteria(List.of(max),Set.of(),Set.of(),false,ChatPlan.RecommendationMode.NEW);
+        var question = new AiMessage(AiMessage.Role.USER,"90분 이하 영화 추천");
+        var coverage = new java.util.ArrayList<Integer>();
+        for (String profile : List.of("empty","balanced","drama","negative")) {
+            var taste = new ChatTaste(switch(profile) {
+                case "balanced" -> java.util.Map.of("drama",3,"코미디",3);
+                case "drama" -> java.util.Map.of("drama",3,"코미디",2);
+                case "negative" -> java.util.Map.of("코미디",-3);
+                default -> java.util.Map.of();
+            });
+            boolean mixed = profile.equals("empty") || profile.equals("balanced");
+            var context = new java.util.ArrayList<AiMessage>();
+            var seen = new java.util.HashSet<Long>();
+            var previous = List.<Long>of();
+            int repeats = 0, diverse = 0;
+            var recent = new java.util.ArrayDeque<List<Long>>();
+            for (int turn=0; turn<12; turn++) {
+                context.add(question);
+                var rows = retriever.retrievePersonalized(7,context,taste,criteria);
+                assertEquals(pool, new java.util.HashSet<>(rows.stream().map(CatalogCandidate::id).toList()));
+                var top = rows.subList(0,3);
+                var ids = top.stream().map(CatalogCandidate::id).toList();
+                assertEquals(3,Set.copyOf(ids).size());
+                assertTrue(java.util.Collections.disjoint(previous,ids));
+                assertTrue(top.stream().allMatch(criteria::matches));
+                if (!mixed) assertTrue(top.stream().allMatch(w -> w.genres().equals("Drama")));
+                if (top.stream().map(CatalogCandidate::genres).distinct().count()==2) diverse++;
+                for (long id : ids) if (recent.stream().anyMatch(s -> s.contains(id))) repeats++;
+                recent.add(ids);
+                if (recent.size()>3) recent.remove();
+                seen.addAll(ids);
+                previous = ids;
+                context.add(new AiMessage(AiMessage.Role.ASSISTANT,"추천",ids));
+            }
+            System.out.printf("rotation %s coverage=%d repeats=%d diverse=%d%n",profile,seen.size(),repeats,diverse);
+            coverage.add(seen.size());
+            if (mixed) {
+                assertTrue(diverse>=10);
+                assertTrue(repeats<=6);
+            } else assertEquals(30,repeats);
+        }
+        assertEquals(List.of(12,12,6,6),coverage);
+    }
+
     @Test void lateRequiredEvidenceSurvivesTheSameSqlPoolAndDetailProjectionWithoutFilterRelaxation() {
         String raw="평범한 소개다. ".repeat(70)+"요리사가 식당을 준비한다.";
         var wanted=contents.saveAndFlush(Content.builder().title("별도 작품").type("MOVIE").genres("Drama").overview(raw)
@@ -61,12 +111,32 @@ class CatalogRetrieverTest {
         var context=List.of(new AiMessage(AiMessage.Role.USER,"영화 추천"),new AiMessage(AiMessage.Role.ASSISTANT,"public slots",recent),new AiMessage(AiMessage.Role.USER,"새 영화 추천"));
         var criteria=new RecommendationCriteria(List.of(c(MEDIA,"MOVIE")),Set.of(),Set.of(),false,ChatPlan.RecommendationMode.NEW);
         assertTrue(retriever.retrieve(context,criteria).subList(0,3).stream().noneMatch(c->recent.contains(c.id())));
+        var personal=List.of(new AiMessage(AiMessage.Role.USER,"우주 TV 추천"),context.get(1),
+                new AiMessage(AiMessage.Role.USER,"내 취향 영화 추천"));
+        var ranked=retriever.retrievePersonalized(7,personal,new ChatTaste(java.util.Map.of()));
+        assertEquals(6,ranked.size());
+        assertTrue(ranked.subList(0,3).stream().noneMatch(c->recent.contains(c.id())));
         var excluded=new RecommendationCriteria(List.of(c(MEDIA,"MOVIE")),Set.of(),Set.copyOf(recent),false);
         assertTrue(retriever.retrieve(context,excluded).stream().noneMatch(c->recent.contains(c.id())));
         var only=new RecommendationCriteria(List.of(c(MEDIA,"MOVIE")),Set.copyOf(recent),Set.of(),false);
         assertEquals(recent,retriever.retrieve(context,only).stream().map(CatalogCandidate::id).toList());
         assertEquals(slate.get(0).getId(),retriever.retrieve(List.of(new AiMessage(AiMessage.Role.USER,"새 영화 추천")),criteria).get(0).id());
     }
+    @Test void strongestSingleGenreCompetesWithStackedMatchesWithoutPromotingWeakerScores(){
+        var both=save("두 장르","MOVIE","Comedy,Drama","가족 이야기",9);
+        var comedy=save("웃음","MOVIE","Comedy","학교 이야기",6);
+        var drama=save("일상","MOVIE","Drama","이웃 이야기",10);
+        var penalized=save("긴장","MOVIE","Comedy,Horror","밤 이야기",10);
+        var taste=new ChatTaste(java.util.Map.of("코미디",3,"drama",2,"공포",-3));
+        var question=new AiMessage(AiMessage.Role.USER,"내 취향 영화 추천");
+        var previous=new AiMessage(AiMessage.Role.ASSISTANT,"public slots",List.of(both.getId()));
+        assertEquals(both.getId(),retriever.retrievePersonalized(7,List.of(question),taste).get(0).id());
+        var next=retriever.retrievePersonalized(7,List.of(question,previous,question),taste);
+        assertEquals(List.of(comedy.getId(),both.getId(),drama.getId(),penalized.getId()),
+                next.stream().map(CatalogCandidate::id).toList());
+        assertTrue(taste.reason(both.getGenres()).contains("장르 점수 5"));
+    }
+
     @Test void sqlRelevanceAndTasteScoresRemainAheadOfDiversity(){
         var first=save("코미디 모험1","MOVIE","Drama","우주 이야기",10);
         var second=save("코미디 모험2","MOVIE","Drama","우주 이야기",9);

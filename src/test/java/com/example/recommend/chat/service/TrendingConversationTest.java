@@ -5,6 +5,8 @@ import com.example.recommend.chat.config.AiProperties;
 import com.example.recommend.chat.tmdb.*;
 import com.example.recommend.chat.dto.ChatResponse;
 import com.example.recommend.chat.domain.ExternalWorkReference;
+import com.example.recommend.chat.domain.FranchiseContext;
+import com.example.recommend.chat.domain.RecommendationDisplay;
 import com.example.recommend.domain.User;
 import com.example.recommend.repository.UserRepository;
 import org.junit.jupiter.api.*;
@@ -15,6 +17,8 @@ import org.springframework.context.annotation.*;
 import org.springframework.transaction.annotation.*;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.*;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -43,6 +47,120 @@ class TrendingConversationTest {
         when(tool.registered(any(),any())).thenReturn(Optional.empty());
     }
     @AfterEach void stop(){history.delete(owner,room);users.deleteById(owner);}
+    @Test void collectionChoiceAndSecondMoviePlotResolveThroughOwnedHistory() {
+        String wire = """
+                {"composition":{"requests":[{"route":"COLLECTION","title":"스파이더맨"}],"comparison":false,
+                "splitAfter":null,"presentation":null},"constraints":[]}
+                """;
+        doAnswer(call -> ClassifierPlan.parseProvider(wire, call.getArgument(0))).when(client).classify(anyList(), any());
+        var raimi = new FranchiseContext.Choice(556, "Spider-Man Collection");
+        var amazing = new FranchiseContext.Choice(125574, "The Amazing Spider-Man Collection");
+        when(tool.searchCollections(eq("Spider-Man"), any(), any())).thenReturn(
+                new TmdbHttpClient.SearchResults<>(TmdbHttpClient.Status.FOUND, List.of(amazing, raimi)));
+        var question = service.reply(owner, room, "스파이더맨 시리즈 개봉순으로 보여줘");
+        var choices = question.messages().get(1);
+        assertNull(choices.recommendation());
+        assertTrue(choices.text().contains("1. 스파이더맨 · 토비 맥과이어"));
+        assertTrue(choices.text().contains("2. 어메이징 스파이더맨 · 앤드류 가필드"));
+        verify(tool, never()).collectionParts(any(), any(), any());
+        assertTrue(service.reply(owner, room, "9번").messages().get(1).text().contains("그 번호의 시리즈는 없어요"));
+
+        var first = new ExternalWorkReference(TmdbMetadata.Media.MOVIE, 17, "첫 개봉", LocalDate.of(2012, 7, 1));
+        var second = new ExternalWorkReference(TmdbMetadata.Media.MOVIE, 12, "두 번째 개봉", LocalDate.of(2014, 4, 1));
+        var today = LocalDate.now(ZoneId.of("Asia/Seoul"));
+        var releasedToday = new ExternalWorkReference(TmdbMetadata.Media.MOVIE, 19, "오늘 개봉", today);
+        var tomorrow = new ExternalWorkReference(TmdbMetadata.Media.MOVIE, 20, "가까운 예정작", today.plusDays(1));
+        var future = new ExternalWorkReference(TmdbMetadata.Media.MOVIE, 18, "나중 예정작", today.plusDays(10));
+        when(tool.collectionParts(eq(amazing), any(), any())).thenReturn(new TmdbHttpClient.SearchResults<>(
+                TmdbHttpClient.Status.FOUND, List.of(new TmdbHttpClient.CollectionPart(second, "두 번째 요약", ""),
+                        new TmdbHttpClient.CollectionPart(future, "", ""), new TmdbHttpClient.CollectionPart(first, "첫 요약", "/first.jpg"),
+                        new TmdbHttpClient.CollectionPart(tomorrow, "", ""), new TmdbHttpClient.CollectionPart(releasedToday, "", ""))));
+        var list = service.reply(owner, room, "2번").messages().get(1);
+        assertTrue(list.recommendation().releaseOrdered());
+        assertEquals(List.of("첫 개봉", "두 번째 개봉", "오늘 개봉"),
+                list.recommendation().works().stream().map(RecommendationDisplay.Work::title).toList());
+        assertEquals(List.of(RecommendationDisplay.UpcomingWork.from(tomorrow), RecommendationDisplay.UpcomingWork.from(future)),
+                list.recommendation().upcoming());
+        assertTrue(list.text().contains("개봉 예정\n• " + tomorrow.title()));
+        assertTrue(list.recommendation().note().contains("예정 날짜는 변경될 수 있어요"));
+        assertEquals(list, history.history(owner, room, null).messages().get(5));
+        assertEquals(List.of(first, second, releasedToday),
+                history.prepare(owner, room, "두 번째 작품 줄거리").context().get(5).workReferences());
+        assertThrows(ChatException.class, () -> history.prepare(owner + 1000, room, "두 번째 작품 줄거리"));
+
+        var plot = new TmdbMetadata(TmdbMetadata.Media.MOVIE, second.tmdbId(), second.title(), "Part Two",
+                "상세에서 확인한 두 번째 줄거리", false, second.releaseDate(), List.of(), null, List.of(), null,
+                List.of(), List.of(), List.of(), false, "FEATURE", second.sourceUrl(), "ko-KR", Instant.EPOCH);
+        when(tool.getExternal(eq(second), any(), any())).thenReturn(new TmdbCatalogTool.ExternalResult(TmdbHttpClient.Status.FOUND, plot, false));
+        var followup = service.reply(owner, room, "두 번째 작품 줄거리 알려줘").messages().get(1);
+        assertTrue(followup.text().contains("상세에서 확인한 두 번째 줄거리"));
+        assertTrue(followup.text().contains(second.sourceUrl()));
+        verify(tool).searchCollections(eq("Spider-Man"), any(), any());
+        verify(tool).collectionParts(eq(amazing), any(), any());
+        verify(tool).getExternal(eq(second), any(), any());
+        verifyNoMoreInteractions(tool);
+        verify(client, times(1)).classify(anyList(), any());
+    }
+
+    @Test void futureOnlyCollectionPersistsCardsWithoutCreatingAnyWorkSlots() {
+        collectionPlan();
+        var choice = new FranchiseContext.Choice(55, "별빛 Collection");
+        var future = new ExternalWorkReference(TmdbMetadata.Media.MOVIE, 21, "별빛 새 편", LocalDate.of(2199, 1, 1));
+        when(tool.searchCollections(eq("별빛"), any(), any())).thenReturn(
+                new TmdbHttpClient.SearchResults<>(TmdbHttpClient.Status.FOUND, List.of(choice)));
+        when(tool.collectionParts(eq(choice), any(), any())).thenReturn(new TmdbHttpClient.SearchResults<>(
+                TmdbHttpClient.Status.FOUND, List.of(new TmdbHttpClient.CollectionPart(future, "", ""))));
+        var answer = service.reply(owner, room, "별빛 시리즈 개봉순").messages().get(1);
+        assertTrue(answer.recommendation().works().isEmpty());
+        assertEquals(List.of(RecommendationDisplay.UpcomingWork.from(future)), answer.recommendation().upcoming());
+        assertEquals(answer, history.history(owner, room, null).messages().get(1));
+        assertTrue(history.prepare(owner, room, "첫 번째 작품 줄거리").context().get(1).workReferences().isEmpty());
+        assertNull(service.reply(owner, room, "첫 번째 작품 줄거리 알려줘").messages().get(1).recommendation());
+        verify(client, times(1)).classify(anyList(), any());
+        verify(tool).searchCollections(eq("별빛"), any(), any());
+        verify(tool).collectionParts(eq(choice), any(), any());
+        verifyNoMoreInteractions(tool);
+    }
+
+    @Test void releasedCollectionLimitIsIndependentOfUpcomingCards() {
+        collectionPlan();
+        var choice = new FranchiseContext.Choice(55, "별빛 Collection");
+        var parts = new ArrayList<TmdbHttpClient.CollectionPart>();
+        for (int id = 14; id >= 1; id--) {
+            var work = new ExternalWorkReference(TmdbMetadata.Media.MOVIE, id, "별빛 " + id, LocalDate.of(2000, 1, 1));
+            parts.add(new TmdbHttpClient.CollectionPart(work, "", ""));
+        }
+        var future = new ExternalWorkReference(TmdbMetadata.Media.MOVIE, 21, "별빛 새 편", LocalDate.of(2199, 1, 1));
+        parts.add(new TmdbHttpClient.CollectionPart(future, "", ""));
+        when(tool.searchCollections(eq("별빛"), any(), any())).thenReturn(
+                new TmdbHttpClient.SearchResults<>(TmdbHttpClient.Status.FOUND, List.of(choice)));
+        when(tool.collectionParts(eq(choice), any(), any())).thenReturn(new TmdbHttpClient.SearchResults<>(
+                TmdbHttpClient.Status.FOUND, parts));
+        var display = service.reply(owner, room, "별빛 시리즈 개봉순").messages().get(1).recommendation();
+        assertEquals(java.util.stream.IntStream.rangeClosed(1, 12).mapToObj(id -> "별빛 " + id).toList(),
+                display.works().stream().map(RecommendationDisplay.Work::title).toList());
+        assertEquals(List.of(RecommendationDisplay.UpcomingWork.from(future)), display.upcoming());
+    }
+
+    @Test void legacyVersionOneCardsAndFranchiseContextRestoreWithoutUpcomingField() {
+        var display = RecommendationDisplay.decode("""
+                {"version":1,"display":{"summary":"기존 카드","works":[{"title":"별빛","year":2000,
+                "sourceUrl":"https://www.themoviedb.org/movie/21"}],"releaseOrdered":true}}
+                """);
+        var context = FranchiseContext.decode("""
+                {"version":1,"context":{"choices":[],"works":[{"media":"MOVIE","tmdbId":21,
+                "title":"별빛","releaseDate":"2000-01-01"}]}}
+                """);
+        assertTrue(display.matches(List.of(), List.of(), context));
+        assertTrue(display.upcoming().isEmpty());
+        assertTrue(context.upcoming().isEmpty());
+    }
+
+    private void collectionPlan() {
+        doReturn(ChatPlan.single(new ChatIntent(ChatIntent.Route.COLLECTION, ChatIntent.Media.ANY, "별빛", null, null)))
+                .when(client).classify(anyList(), any());
+    }
+
     @Test void externalTrendSlotsAndRenderedAnswerPersistAndSupportOwnerOnlyDetailFollowup(){
         var first=service.reply(owner,room,"요즘 인기 작품 추천");assertFalse(first.catalogGrounded());assertTrue(first.messages().get(1).contents().isEmpty());
         assertEquals(first.messages(),history.history(owner,room,null).messages());

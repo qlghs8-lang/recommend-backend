@@ -3,6 +3,7 @@ package com.example.recommend.chat.service;
 import com.example.recommend.chat.client.*;
 import com.example.recommend.chat.dto.ChatResponse;
 import com.example.recommend.chat.domain.ExternalWorkReference;
+import com.example.recommend.chat.domain.RecommendationDisplay;
 import com.example.recommend.chat.domain.RecommendationProvenance;
 import com.example.recommend.chat.tmdb.*;
 import org.springframework.beans.factory.ObjectProvider;
@@ -18,12 +19,122 @@ import java.util.regex.Pattern;
 @Service
 public class ExternalDiscoveryEnrichment {
     private final TmdbCatalogTool tool;
+    private final FranchiseDiscovery franchises;
     private final ObjectProvider<OttDetailEnrichment> ott;
     private final ObjectProvider<WebResearchDetailEnrichment> research;
     @Autowired
-    public ExternalDiscoveryEnrichment(TmdbCatalogTool tool,ObjectProvider<OttDetailEnrichment> ott,ObjectProvider<WebResearchDetailEnrichment> research){this.tool=tool;this.ott=ott;this.research=research;}
+    public ExternalDiscoveryEnrichment(TmdbCatalogTool tool,ObjectProvider<OttDetailEnrichment> ott,ObjectProvider<WebResearchDetailEnrichment> research){
+        this.tool=tool;this.franchises=new FranchiseDiscovery(tool);this.ott=ott;this.research=research;
+    }
     public ExternalDiscoveryEnrichment(TmdbCatalogTool tool,ObjectProvider<OttDetailEnrichment> ott){this(tool,ott,null);}
     public ExternalDiscoveryEnrichment(TmdbCatalogTool tool){this(tool,null);}
+
+    @Transactional(propagation=Propagation.NOT_SUPPORTED)
+    public ChatResponse collection(String title, TurnBudget budget) {
+        return franchises.search(title, budget);
+    }
+
+    @Transactional(propagation=Propagation.NOT_SUPPORTED)
+    public ChatResponse chooseCollection(com.example.recommend.chat.domain.FranchiseContext context, String current, TurnBudget budget) {
+        return franchises.choose(context, current, budget);
+    }
+
+    @Transactional(propagation=Propagation.NOT_SUPPORTED)
+    public ChatResponse byStudio(RecommendationCriteria criteria, String question, TurnBudget budget) {
+        var studioConditions = criteria.constraints().stream().filter(c -> c.kind() == RecommendationConstraint.Kind.STUDIO).toList();
+        if (studioConditions.size() != 1)
+            return new ChatResponse("제작사 추천은 한 곳씩 확인할 수 있어요. 어느 제작사의 작품을 먼저 찾을까요?", budget.usage(), false);
+        var supported = EnumSet.of(RecommendationConstraint.Kind.STUDIO, RecommendationConstraint.Kind.MEDIA,
+                RecommendationConstraint.Kind.GENRE_ALL, RecommendationConstraint.Kind.GENRE_ANY, RecommendationConstraint.Kind.GENRE_EXCLUDE,
+                RecommendationConstraint.Kind.YEAR_MIN, RecommendationConstraint.Kind.YEAR_MAX, RecommendationConstraint.Kind.MINUTES_MIN,
+                RecommendationConstraint.Kind.MINUTES_MAX, RecommendationConstraint.Kind.EPISODE_MINUTES_MIN,
+                RecommendationConstraint.Kind.EPISODE_MINUTES_MAX, RecommendationConstraint.Kind.TITLE_EXCLUDE);
+        if (criteria.constraints().stream().anyMatch(c -> !supported.contains(c.kind()))
+                || !criteria.onlyIds().isEmpty() || !criteria.excludedIds().isEmpty())
+            return new ChatResponse("제작사와 함께 유형·장르·연도·러닝타임을 대조할 수 있어요. 이번 요청의 다른 조건도 함께 확인하기는 어려워요.",
+                    budget.usage(), false);
+
+        var studioCondition = studioConditions.get(0);
+        var fixedStudio = ProductionStudio.fixedStudio(studioCondition.source());
+        boolean episodic = criteria.constraints().stream().anyMatch(c -> c.kind().name().startsWith("EPISODE_MINUTES_"));
+        var media = criteria.constraints().stream().filter(c -> c.kind() == RecommendationConstraint.Kind.MEDIA)
+                .map(c -> TmdbMetadata.Media.valueOf(c.value())).findFirst().orElse(
+                        episodic ? TmdbMetadata.Media.TV : TmdbMetadata.Media.MOVIE);
+        boolean animation = criteria.constraints().stream().anyMatch(c -> c.kind() == RecommendationConstraint.Kind.GENRE_ALL && c.value().equals("animation"));
+        var reserve = Duration.ofSeconds(5);
+        TmdbCatalogTool.StudioSearch result;
+        String studioLabel;
+        if (fixedStudio.isPresent()) {
+            var studio = fixedStudio.get();
+            var titles = tool.discoverStudio(studio, media, animation, budget, reserve);
+            result = new TmdbCatalogTool.StudioSearch(titles.status(), studio.companyNames(), titles.candidates());
+            studioLabel = studio.label();
+        } else {
+            result = tool.discoverNamedStudio(studioCondition.value(), media, animation, budget, reserve);
+            studioLabel = result.companies().values().stream().findFirst().orElse(studioCondition.value());
+        }
+        var otherCriteria = new RecommendationCriteria(criteria.constraints().stream()
+                .filter(c -> c.kind() != RecommendationConstraint.Kind.STUDIO).toList(), Set.of(), Set.of(), false);
+        var presentation = budget.presentation();
+        var references = new ArrayList<ExternalWorkReference>();
+        var entries = new ArrayList<String>();
+        var cards = new ArrayList<RecommendationDisplay.Work>();
+        for (var data : result.candidates()) {
+            if (references.size() >= Math.min(2, presentation.count())) break;
+            var credits = data.productionCompanyIds().stream().filter(result.companies()::containsKey)
+                    .sorted().map(result.companies()::get).toList();
+            if (credits.isEmpty() || data.media() != media || !otherCriteria.matches(candidateFacts(data))) continue;
+            ExternalWorkReference reference;
+            try { reference = ExternalWorkReference.from(data); }
+            catch (ChatException ignored) { continue; }
+            references.add(reference);
+            cards.add(externalCard(data, reference, "TMDB 제작사 · " + String.join(", ", credits), presentation));
+            var entry = new StringBuilder().append(references.size()).append(". ").append(reference.title()).append(" (")
+                    .append(reference.releaseDate().getYear()).append(")\nTMDB 제작사: ").append(String.join(", ", credits));
+            if (presentation.focus() != ResponsePresentation.Focus.PLOT && !data.genres().isEmpty())
+                entry.append("\nTMDB 장르: ").append(safeTrend(String.join(", ", data.genres()), 160));
+            if (presentation.focus() != ResponsePresentation.Focus.REASONS && !data.overview().isBlank())
+                entry.append("\nTMDB 줄거리: ").append(safeTrend(presentation.plot(data.overview()), presentation.brief() ? 180 : 400));
+            entries.add(entry.append("\nTMDB 출처: ").append(reference.sourceUrl()).toString());
+        }
+        var state = criteria.planned() ? RecommendationProvenance.conditionState(question, criteria.constraints()) : null;
+        String scope = studioLabel + " 제작 크레딧을 기준으로 " + (media == TmdbMetadata.Media.TV ? "TV 시리즈" : "영화") + "를 확인했어요.";
+        String text = references.isEmpty() ? switch (result.status()) {
+            case FOUND -> "TMDB 검색 범위에서 요청 조건을 모두 확인할 수 있는 " + studioLabel + " 제작 작품을 찾지 못했어요.";
+            case NOT_FOUND -> "TMDB에서 ‘" + studioLabel + "’와 일치하는 제작사를 확인하지 못했어요. 제작사의 공식 이름을 알려 주세요.";
+            case AMBIGUOUS -> "TMDB에서 ‘" + studioLabel + "’에 해당하는 제작사가 여러 곳이에요. 제작 부문을 포함한 공식 이름을 알려 주세요.";
+            default -> "지금은 TMDB에서 " + studioLabel + " 제작 정보를 확인하기 어려워요. 잠시 후 다시 요청해 주세요.";
+        } : scope + "\n" + criteria.summary() + "\n\n" + String.join("\n\n", entries)
+                + "\n\nTMDB 외부 검색 결과예요. 현재 시청 가능 여부는 확인하지 않았어요.";
+        var display = cards.isEmpty() ? null : new RecommendationDisplay(studioLabel + " 제작 작품 "
+                + cards.size() + "편을 확인했어요.", cards, externalNote(criteria, presentation,
+                "TMDB 외부 검색 결과예요. 현재 시청 가능 여부는 확인하지 않았어요."));
+        return new ChatResponse(text, budget.usage(), false, List.of(), state, references, display);
+    }
+
+    private static RecommendationDisplay.Work externalCard(TmdbMetadata data, ExternalWorkReference reference,
+            String reason, ResponsePresentation presentation) {
+        String overview = presentation.spoilerFree() || presentation.focus() == ResponsePresentation.Focus.REASONS
+                || data.overview().isBlank() ? null : safeTrend(presentation.plot(data.overview()), presentation.brief() ? 180 : 400);
+        String poster = data.posterPath() == null ? null : "https://image.tmdb.org/t/p/w185" + data.posterPath();
+        return new RecommendationDisplay.Work(null, reference.title(), reference.releaseDate().getYear(),
+                reason, overview, poster, reference.sourceUrl());
+    }
+
+    private static String externalNote(RecommendationCriteria criteria, ResponsePresentation presentation, String note) {
+        var notes = new ArrayList<String>();
+        if (criteria.active() && !presentation.brief()) notes.add(criteria.summary());
+        if (presentation.spoilerFree() && presentation.focus() != ResponsePresentation.Focus.REASONS)
+            notes.add(presentation.plot(""));
+        notes.add(note);
+        return String.join(" ", notes);
+    }
+
+    private static CatalogCandidate candidateFacts(TmdbMetadata data) {
+        Integer episode = data.episodeRuntimeMinutes().stream().max(Integer::compareTo).orElse(null);
+        return new CatalogCandidate(0, data.title(), data.media().name(), String.join(",", data.genres()),
+                data.releaseDate().toString(), data.overview(), data.runtimeMinutes(), episode);
+    }
     /** Bounded TMDB trends, distinct from catalog popularity, national box office and availability. */
     @Transactional(propagation=Propagation.NOT_SUPPORTED)
     public ChatResponse trending(TrendingDiscovery request,RecommendationCriteria criteria,ResponsePresentation presentation,TurnBudget budget){
@@ -129,10 +240,8 @@ public class ExternalDiscoveryEnrichment {
         if(term==null)return original;
         var found=tool.discover(term,budget,Duration.ofSeconds(5));var eligible=new ArrayList<TmdbMetadata>();
         for(var data:found){
-            Integer episode=data.episodeRuntimeMinutes().stream().max(Integer::compareTo).orElse(null);
             // Zero is only a local facts adapter sentinel; it is never sent to a model or exposed as a Content ID.
-            var facts=new CatalogCandidate(0,data.title(),data.media().name(),String.join(",",data.genres()),data.releaseDate().toString(),data.overview(),data.runtimeMinutes(),episode);
-            if(criteria.matches(facts)){
+            if(criteria.matches(candidateFacts(data))){
                 try{ExternalWorkReference.from(data);eligible.add(data);}catch(ChatException ignored){/* Do not persist an unsafe provider identity. */}
             }
         }
@@ -164,7 +273,21 @@ public class ExternalDiscoveryEnrichment {
         if(presentation!=ResponsePresentation.DEFAULT&&shown.size()<presentation.count())
             text.append("\n\n외부 검색에서 확인한 조건 일치 후보는 ").append(shown.size()).append("편이에요. 요청 편수를 채우려고 조건을 완화하지 않았어요.");
         text.append("\n\n카탈로그 밖의 검색 결과로, 주제 적합성·현재 시청 가능 여부는 미확인이에요.");
-        return new ChatResponse(text.toString(),original.usage(),false,List.of(),state,shown.stream().map(ExternalWorkReference::from).toList());
+        var references = new ArrayList<ExternalWorkReference>();
+        var cards = new ArrayList<RecommendationDisplay.Work>();
+        for (var data : shown) {
+            var reference = ExternalWorkReference.from(data);
+            references.add(reference);
+            String reason = presentation.focus() == ResponsePresentation.Focus.PLOT || presentation.spoilerFree()
+                    ? null : connectionEvidence(data, criteria);
+            cards.add(externalCard(data, reference, reason, presentation));
+        }
+        String summary = "TMDB에서 조건과 연결되는 작품 " + cards.size() + "편을 찾았어요.";
+        String note = "외부 검색 후보의 주제 적합성·현재 시청 가능 여부는 미확인이에요.";
+        if (presentation != ResponsePresentation.DEFAULT && cards.size() < presentation.count())
+            note = "요청한 편수를 채우기 위해 조건을 완화하지 않았어요. " + note;
+        return new ChatResponse(text.toString(), original.usage(), false, List.of(), state, references,
+                new RecommendationDisplay(summary, cards, externalNote(criteria, presentation, note)));
     }
 
     @Transactional(propagation=Propagation.NOT_SUPPORTED)

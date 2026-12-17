@@ -49,7 +49,15 @@ class ExplanationPlanTest {
         var compare = branches.get(1).get("properties");
         assertEquals(2, compare.get("requests").get("minItems").asInt());
         assertEquals(2, compare.get("requests").get("maxItems").asInt());
-        assertEquals("DETAIL", compare.get("requests").get("items").get("properties").get("route").get("enum").get(0).asString());
+        var locators = compare.get("requests").get("items").get("anyOf");
+        assertEquals(3, locators.size());
+        for (var variant : locators) {
+            var fields = variant.get("properties");
+            assertEquals("DETAIL", fields.get("route").get("enum").get(0).asString());
+            assertEquals(1, List.of("title", "contentId", "referenceTurn").stream()
+                    .filter(key -> !fields.get(key).get("type").asString().equals("null")).count());
+            assertEquals(fields.get("referenceTurn").get("type"), fields.get("referencePosition").get("type"));
+        }
         assertTrue(compare.get("comparison").get("enum").get(0).asBoolean());
         assertEquals("null", compare.get("splitAfter").get("type").asString());
         var independent = branches.get(2).get("properties");

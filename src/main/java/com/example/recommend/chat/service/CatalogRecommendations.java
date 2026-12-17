@@ -1,6 +1,7 @@
 package com.example.recommend.chat.service;
 
 import com.example.recommend.chat.client.*;
+import com.example.recommend.chat.domain.RecommendationDisplay;
 import com.example.recommend.chat.dto.ChatResponse;
 import com.example.recommend.chat.repository.CatalogSnapshotRepository;
 import lombok.RequiredArgsConstructor;
@@ -220,14 +221,38 @@ public class CatalogRecommendations {
             if (!c.overview().isBlank()) text.append("\n카탈로그 줄거리: ").append(c.overview());
             }
         }
-        if (presentation != ResponsePresentation.DEFAULT && ids.size() < presentation.count())
+        boolean fewerThanRequested = presentation != ResponsePresentation.DEFAULT && ids.size() < presentation.count();
+        if (fewerThanRequested)
             text.append("\n\n이번에 확인한 추천은 ").append(ids.size()).append("편이에요. 편수를 채우기 위해 조건을 자동으로 완화하지 않았어요.");
         var provenance = new com.example.recommend.chat.domain.RecommendationProvenance(context.get(context.size() - 1).text(),
                 taste == null ? null : taste.weights().values().stream().anyMatch(w -> w > 0),
                 ids.stream().map(id -> taste == null
                         ? new com.example.recommend.chat.domain.RecommendationProvenance.Basis(id, null, List.of())
                         : taste.basis(id, verified.get(id).genres())).toList(), criteria.planned() ? criteria.constraints() : null);
-        return new ChatResponse(text.toString(), selection.usage(), true, ids, provenance);
+        RecommendationDisplay display = null;
+        // Reaction results have their own authorized layout. Keep those responses in text.
+        if (!showReactions && (session == null || !session.privateDataRead())
+                && verified.values().stream().allMatch(work -> !work.title().replaceAll("[\\p{Cc}\\p{Z}\\s]+", "").isEmpty())) {
+            var works = ids.stream().map(id -> {
+                var work = verified.get(id);
+                Integer year = work.releaseDate().matches("[0-9]{4}-[0-9]{2}-[0-9]{2}")
+                        ? Integer.valueOf(work.releaseDate().substring(0, 4)) : null;
+                String reason = presentation.focus() == ResponsePresentation.Focus.PLOT ? null
+                        : taste == null ? presentation.reason(work, selection.reasons().get(id)) : taste.reason(work.genres());
+                String overview = presentation.focus() == ResponsePresentation.Focus.REASONS || presentation.spoilerFree()
+                        || work.overview().isBlank() ? null : presentation.plot(work.overview());
+                return new RecommendationDisplay.Work(id, work.title(), year, reason, overview, null, null);
+            }).toList();
+            var notes = new ArrayList<String>();
+            if (criteria.active() && !presentation.brief()) notes.add(criteria.summary());
+            if (taste != null && !presentation.brief()) notes.add(taste.summary());
+            if (presentation.spoilerFree() && presentation.focus() != ResponsePresentation.Focus.REASONS)
+                notes.add(presentation.plot(""));
+            if (fewerThanRequested) notes.add("요청한 편수를 채우기 위해 조건을 완화하지 않았어요.");
+            display = new RecommendationDisplay("카탈로그에서 추천 작품 " + works.size() + "편을 찾았어요.",
+                    works, String.join(" ", notes));
+        }
+        return new ChatResponse(text.toString(), selection.usage(), true, ids, provenance, List.of(), display);
     }
 
     private static String presentedRationale(CatalogCandidate work,CatalogRationale reason,ResponsePresentation presentation) {

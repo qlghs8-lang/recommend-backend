@@ -38,13 +38,25 @@ class ChatPlanTest {
                 plan(OP).replace("\"comparison\":false", "\"comparison\":false,\"comparison\":true"),
                 plan(OP.replace("\"referenceTurn\":1", "\"referenceTurn\":7")),
                 plan(OP.replace("\"referenceTurn\":1", "\"referenceTurn\":1.5")),
-                plan(OP.replace("\"referencePosition\":2", "\"referencePosition\":6")),
+                plan(OP.replace("\"referencePosition\":2", "\"referencePosition\":13")),
                 plan(OP.replace("\"referencePosition\":2", "\"referencePosition\":null")),
                 plan(OP.replace("\"contentId\":null", "\"contentId\":42")),
                 plan(OP.replace("\"referenceTurn\":1", "\"referenceTurn\":9223372036854775808")),
                 plan(OP.replace("\"referenceTurn\":1", "\"referenceTurn\":1,\"referenceTurn\":2")),
                 plan(OP.replace("\"question\":\"두 번째 작품 설명\"", "\"question\":\" \""))))
             assertEquals(502, assertThrows(ChatException.class, () -> ChatPlan.parse(invalid)).status(), invalid);
+    }
+
+    @Test void collectionTitlesHaveNoModelSuppliedIdsAndDetailCanAddressLongerLists() {
+        String operation = "{\"route\":\"COLLECTION\",\"title\":\"해리 포터\"}";
+        String wire = "{\"composition\":{\"requests\":[" + operation
+                + "],\"comparison\":false,\"splitAfter\":null,\"presentation\":null},\"constraints\":[]}";
+        var context = List.of(new AiMessage(AiMessage.Role.USER, "해리 포터 시리즈 뭐부터 봐?"));
+        assertEquals(ChatIntent.Route.COLLECTION, ClassifierPlan.parseProvider(wire, context).requests().get(0).route());
+        assertThrows(ChatException.class, () -> ClassifierPlan.parseProvider(wire.replace("\"title\":", "\"id\":1241,\"title\":"), context));
+        assertEquals(8, ChatPlan.parse(plan(OP.replace("\"referencePosition\":2", "\"referencePosition\":8")))
+                .requests().get(0).referencePosition());
+        assertThrows(ChatException.class, () -> new ChatIntent(ChatIntent.Route.RATIONALE, ChatIntent.Media.ANY, null, null, null, 1, 8, null));
     }
 
     @Test void rejectsMixedDenialUnsupportedAndMultipleGenerativeBranchesBeforeExecution() {

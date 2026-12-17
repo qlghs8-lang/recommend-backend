@@ -1,15 +1,26 @@
 package com.example.recommend.chat.client;
 
 import com.example.recommend.chat.service.ChatException;
+import com.example.recommend.chat.domain.FranchiseContext;
+import com.example.recommend.chat.tmdb.TmdbTitleQuery;
 import tools.jackson.core.StreamReadFeature;
 import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.json.JsonMapper;
 
 /** Capability and explicit work locator only: never identity, SQL or a model-authored answer. */
 public record ChatIntent(Route route, Media media, String title, Long contentId, Integer releaseYear,
-        Integer referenceTurn, Integer referencePosition, String question) {
+        Integer referenceTurn, Integer referencePosition, String question,
+        @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
+        ReleaseOrder releaseOrder) {
+    public enum ReleaseOrder { EARLIEST, LATEST }
+
+    public ChatIntent(Route route, Media media, String title, Long contentId, Integer releaseYear,
+            Integer referenceTurn, Integer referencePosition, String question) {
+        this(route, media, title, contentId, releaseYear, referenceTurn, referencePosition, question, null);
+    }
+
     public enum Route { RECOMMEND, PERSONALIZED, LIST_LIKE, LIST_DISLIKE, LIST_BOOKMARK,
-        DETAIL, RATIONALE, EXPLAIN, DENIED, CLARIFY, UNSUPPORTED, OUT_OF_SCOPE, GREETING, DISCUSS, TRENDING }
+        DETAIL, RATIONALE, EXPLAIN, DENIED, CLARIFY, UNSUPPORTED, OUT_OF_SCOPE, GREETING, DISCUSS, TRENDING, COLLECTION }
     public enum Media { ANY, MOVIE, TV }
     private static final JsonMapper JSON = JsonMapper.builder()
             .enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION)
@@ -33,12 +44,19 @@ public record ChatIntent(Route route, Media media, String title, Long contentId,
                     || (contentId != null && contentId <= 0)
                     || (releaseYear != null && (releaseYear < 1800 || releaseYear > 2200)))
                 throw ChatException.invalidResponse();
+        } else if (route == Route.COLLECTION) {
+            if (!TmdbTitleQuery.permits(title) || title.length() > 100 || contentId != null
+                    || releaseYear != null || referenceTurn != null) throw ChatException.invalidResponse();
         } else if (title != null || contentId != null || releaseYear != null || referenceTurn != null) {
             throw ChatException.invalidResponse();
         }
+        if (releaseOrder != null && (route != Route.DETAIL || !Integer.valueOf(1).equals(referenceTurn)
+                || !Integer.valueOf(0).equals(referencePosition) || question != null))
+            throw ChatException.invalidResponse();
         if ((referenceTurn == null) != (referencePosition == null)
                 || (referenceTurn != null && (referenceTurn < 1 || referenceTurn > 6
-                || referencePosition < 0 || referencePosition > 5 || releaseYear != null || media != Media.ANY)))
+                || referencePosition < 0 || referencePosition > (route == Route.DETAIL ? FranchiseContext.MAX_WORKS : 5)
+                || (releaseOrder == null && (releaseYear != null || media != Media.ANY)))))
             throw ChatException.invalidResponse();
     }
 
@@ -46,7 +64,7 @@ public record ChatIntent(Route route, Media media, String title, Long contentId,
         try {
             if (text == null || text.length() > 16000) throw ChatException.invalidResponse();
             var root = JSON.readTree(text);
-            if (!root.isObject() || root.size() != 8 || !root.has("route") || !root.has("media")
+            if (!root.isObject() || root.size() != (root.has("releaseOrder") ? 9 : 8) || !root.has("route") || !root.has("media")
                     || !root.has("title") || !root.has("contentId") || !root.has("releaseYear")
                     || !root.has("referenceTurn") || !root.has("referencePosition") || !root.has("question")
                     || (!root.get("question").isNull() && !root.get("question").isString())
@@ -63,7 +81,8 @@ public record ChatIntent(Route route, Media media, String title, Long contentId,
             return new ChatIntent(Route.valueOf(root.get("route").asString()), Media.valueOf(root.get("media").asString()),
                     title.isNull() ? null : title.asString(), id.isNull() ? null : id.asLong(), year.isNull() ? null : year.asInt(),
                     turn.isNull() ? null : turn.asInt(), position.isNull() ? null : position.asInt(),
-                    root.get("question").isNull() ? null : root.get("question").asString());
+                    root.get("question").isNull() ? null : root.get("question").asString(),
+                    root.has("releaseOrder") ? ReleaseOrder.valueOf(root.get("releaseOrder").asString()) : null);
         } catch (RuntimeException e) { throw ChatException.invalidResponse(); }
     }
 }

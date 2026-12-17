@@ -1,5 +1,9 @@
 package com.example.recommend.chat.tmdb;
 
+import com.example.recommend.chat.client.ProductionStudio;
+import com.example.recommend.chat.domain.ExternalWorkReference;
+import com.example.recommend.chat.domain.FranchiseContext;
+import com.example.recommend.chat.service.ChatException;
 import tools.jackson.core.StreamReadFeature;
 import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.JsonNode;
@@ -20,10 +24,15 @@ public class TmdbHttpClient {
     private final TmdbProperties properties;
     private final URI base;
     private final HttpClient http;
-    public enum Status { FOUND, DISABLED, NO_MAPPING, NOT_ALLOWED, NOT_FOUND, BUSY, TIMEOUT, UNAVAILABLE, INVALID_RESPONSE, CHANGED, LIMIT_REACHED }
+    public enum Status { FOUND, DISABLED, NO_MAPPING, NOT_ALLOWED, NOT_FOUND, AMBIGUOUS, BUSY, TIMEOUT, UNAVAILABLE, INVALID_RESPONSE, CHANGED, LIMIT_REACHED }
     public record Fetch(Status status, TmdbMetadata metadata) { }
     public record Reference(TmdbMetadata.Media media,long id,String title) { }
     public record Search(Status status,List<Reference> references) { public Search{references=List.copyOf(references);} }
+    record Company(int id, String name) { }
+    public record SearchResults<T>(Status status, List<T> entries) {
+        public SearchResults { entries = List.copyOf(entries); }
+    }
+    public record CollectionPart(ExternalWorkReference reference, String overview, String posterPath) { }
     public record Trends(Status status,List<Reference> references,Instant fetchedAt) {
         public Trends{references=List.copyOf(references);}
     }
@@ -86,26 +95,128 @@ public class TmdbHttpClient {
     Search search(String query,Duration remaining){
         if(!properties.isEnabled()||http==null)return new Search(Status.DISABLED,List.of());
         if(!TmdbTitleQuery.permits(query))return new Search(Status.NOT_ALLOWED,List.of());
-        long started=System.nanoTime();long nanos=Math.min(remaining.toNanos(),Duration.ofSeconds(properties.getTimeoutSeconds()).toNanos());
-        if(nanos<=0)return new Search(Status.TIMEOUT,List.of());CompletableFuture<HttpResponse<byte[]>> future=null;
-        try{
-            URI uri=base.resolve("search/multi?language=ko-KR&include_adult=false&page=1&query="+URLEncoder.encode(query,java.nio.charset.StandardCharsets.UTF_8));
-            var request=HttpRequest.newBuilder(uri).header("Authorization","Bearer "+properties.getReadAccessToken()).header("Accept","application/json").timeout(Duration.ofNanos(nanos)).GET().build();
-            future=http.sendAsync(request,info->new LimitedBody());long wait=nanos-(System.nanoTime()-started);if(wait<=0)throw new TimeoutException();var response=future.get(wait,TimeUnit.NANOSECONDS);
-            if(response.statusCode()==429)return new Search(Status.BUSY,List.of());
-            if(response.statusCode()!=200)return new Search(Status.UNAVAILABLE,List.of());
-            if(!response.headers().firstValue("Content-Type").orElse("").split(";",2)[0].strip().equalsIgnoreCase("application/json"))return new Search(Status.INVALID_RESPONSE,List.of());
-            var root=JSON.readTree(response.body());if(!root.isObject()||!root.path("results").isArray())return new Search(Status.INVALID_RESPONSE,List.of());var references=new ArrayList<Reference>();
-            for(var item:array(root.get("results"),20)){
-                String type=text(item,"media_type",20);if(!Set.of("movie","tv").contains(type)||item.path("adult").asBoolean())continue;
+        var uri = base.resolve("search/multi?language=ko-KR&include_adult=false&page=1&query="
+                + URLEncoder.encode(query, java.nio.charset.StandardCharsets.UTF_8));
+        return search(uri, null, remaining);
+    }
+
+    Search discoverStudio(ProductionStudio studio, TmdbMetadata.Media media, boolean animation, Duration remaining) {
+        return discoverStudio(studio.companyIds(), media, animation, remaining);
+    }
+
+    Search discoverStudio(Set<Integer> ids, TmdbMetadata.Media media, boolean animation, Duration remaining) {
+        if(!properties.isEnabled()||http==null)return new Search(Status.DISABLED,List.of());
+        if (ids.isEmpty() || ids.size() > 3 || ids.stream().anyMatch(id -> id < 1) || media == null)
+            return new Search(Status.NOT_ALLOWED, List.of());
+        var companies = String.join("%7C", ids.stream().sorted().map(String::valueOf).toList());
+        String kind = media == TmdbMetadata.Media.MOVIE ? "movie" : "tv";
+        var uri = base.resolve("discover/" + kind + "?language=ko-KR&include_adult=false&page=1&sort_by=popularity.desc"
+                + "&with_companies=" + companies + (animation ? "&with_genres=16" : ""));
+        return search(uri, media, remaining);
+    }
+
+    SearchResults<Company> searchCompanies(String name, Duration remaining) {
+        if (!properties.isEnabled() || http == null) return new SearchResults<>(Status.DISABLED, List.of());
+        if (!ProductionStudio.permitsName(name)) return new SearchResults<>(Status.NOT_ALLOWED, List.of());
+        var uri = base.resolve("search/company?page=1&query=" + URLEncoder.encode(name, java.nio.charset.StandardCharsets.UTF_8));
+        return readSearchResults(uri, remaining, rows -> {
+            var companies = new ArrayList<Company>();
+            for (var item : rows) {
+                long id = number(item.get("id"));
+                String companyName = checkedText(item, "name", 200);
+                if (id > 0 && id <= Integer.MAX_VALUE && ProductionStudio.permitsName(companyName))
+                    companies.add(new Company((int) id, companyName));
+            }
+            return companies;
+        });
+    }
+
+    SearchResults<FranchiseContext.Choice> searchCollections(String name, Duration remaining) {
+        if (!properties.isEnabled() || http == null) return new SearchResults<>(Status.DISABLED, List.of());
+        if (!TmdbTitleQuery.permits(name)) return new SearchResults<>(Status.NOT_ALLOWED, List.of());
+        var uri = base.resolve("search/collection?language=en-US&page=1&query="
+                + URLEncoder.encode(name, java.nio.charset.StandardCharsets.UTF_8));
+        return readSearchResults(uri, remaining, rows -> {
+            var choices = new LinkedHashMap<Integer, FranchiseContext.Choice>();
+            for (var row : rows) {
+                long id = number(row.get("id"));
+                if (id < 1 || id > Integer.MAX_VALUE) continue;
+                try {
+                    var choice = new FranchiseContext.Choice((int) id, checkedText(row, "name", 200));
+                    choices.putIfAbsent(choice.id(), choice);
+                } catch (ChatException invalidName) { /* Invalid provider labels cannot become choices. */ }
+            }
+            return new ArrayList<>(choices.values());
+        });
+    }
+
+    SearchResults<CollectionPart> collectionParts(int id, Duration remaining) {
+        if (!properties.isEnabled() || http == null) return new SearchResults<>(Status.DISABLED, List.of());
+        if (id < 1) return new SearchResults<>(Status.NOT_ALLOWED, List.of());
+        return readDocument(base.resolve("collection/" + id + "?language=ko-KR"), remaining, root -> {
+            if (number(root.get("id")) != id || !root.path("parts").isArray()) throw new IllegalArgumentException();
+            var parts = new LinkedHashMap<Long, CollectionPart>();
+            for (var row : array(root.get("parts"), FranchiseContext.MAX_COLLECTION_PARTS)) {
+                var adult = row.get("adult");
+                if (adult != null && !adult.isNull() && (!adult.isBoolean() || adult.asBoolean())) continue;
+                String type = text(row, "media_type", 10);
+                if (!type.isEmpty() && !type.equals("movie")) continue;
+                try {
+                    String date = checkedText(row, "release_date", 10);
+                    if (date.isBlank()) continue;
+                    var reference = new ExternalWorkReference(TmdbMetadata.Media.MOVIE, number(row.get("id")),
+                            checkedText(row, "title", 200), LocalDate.parse(date));
+                    var data = new CollectionPart(reference, text(row, "overview", 900), text(row, "poster_path", 200));
+                    var previous = parts.putIfAbsent(reference.tmdbId(), data);
+                    if (previous != null && !previous.equals(data)) throw new IllegalStateException("Conflicting collection part");
+                } catch (ChatException | java.time.DateTimeException invalidPart) { /* Skip parts without a verified identity and date. */ }
+            }
+            return new ArrayList<>(parts.values());
+        });
+    }
+
+    private Search search(URI uri, TmdbMetadata.Media fixedMedia, Duration remaining) {
+        var result = readSearchResults(uri, remaining, rows -> {
+            var references = new ArrayList<Reference>();
+            for (var item : rows) {
+                String type=fixedMedia==null?text(item,"media_type",20):fixedMedia.name().toLowerCase(Locale.ROOT);
+                if(!Set.of("movie","tv").contains(type)||item.path("adult").asBoolean())continue;
                 long id=number(item.get("id"));if(id<1||id>Integer.MAX_VALUE)continue;
                 String title=text(item,type.equals("movie")?"title":"name",200);if(title.isBlank())continue;
                 references.add(new Reference(type.equals("movie")?TmdbMetadata.Media.MOVIE:TmdbMetadata.Media.TV,id,title));
             }
-            if(System.nanoTime()-started>=nanos)return new Search(Status.TIMEOUT,List.of());return new Search(Status.FOUND,references);
-        }catch(TimeoutException e){return new Search(Status.TIMEOUT,List.of());}
-        catch(InterruptedException e){Thread.currentThread().interrupt();return new Search(Status.UNAVAILABLE,List.of());}
-        catch(Exception e){return new Search(Status.INVALID_RESPONSE,List.of());}
+            return references;
+        });
+        return new Search(result.status(), result.entries());
+    }
+
+    private <T> SearchResults<T> readSearchResults(URI uri, Duration remaining,
+            java.util.function.Function<List<JsonNode>, List<T>> parse) {
+        return readDocument(uri, remaining, root -> {
+            if (!root.path("results").isArray()) throw new IllegalArgumentException();
+            return parse.apply(array(root.get("results"), 20));
+        });
+    }
+
+    private <T> SearchResults<T> readDocument(URI uri, Duration remaining,
+            java.util.function.Function<JsonNode, List<T>> parse) {
+        long started=System.nanoTime();long nanos=Math.min(remaining.toNanos(),Duration.ofSeconds(properties.getTimeoutSeconds()).toNanos());
+        if(nanos<=0)return new SearchResults<>(Status.TIMEOUT,List.of());CompletableFuture<HttpResponse<byte[]>> future=null;
+        try{
+            var request=HttpRequest.newBuilder(uri).header("Authorization","Bearer "+properties.getReadAccessToken()).header("Accept","application/json").timeout(Duration.ofNanos(nanos)).GET().build();
+            future=http.sendAsync(request,info->new LimitedBody());long wait=nanos-(System.nanoTime()-started);if(wait<=0)throw new TimeoutException();var response=future.get(wait,TimeUnit.NANOSECONDS);
+            if(response.statusCode()==429)return new SearchResults<>(Status.BUSY,List.of());
+            if(response.statusCode()!=200)return new SearchResults<>(Status.UNAVAILABLE,List.of());
+            if(!response.headers().firstValue("Content-Type").orElse("").split(";",2)[0].strip().equalsIgnoreCase("application/json"))
+                return new SearchResults<>(Status.INVALID_RESPONSE,List.of());
+            var root=JSON.readTree(response.body());
+            if(!root.isObject())return new SearchResults<>(Status.INVALID_RESPONSE,List.of());
+            var entries=parse.apply(root);
+            if(System.nanoTime()-started>=nanos)return new SearchResults<>(Status.TIMEOUT,List.of());
+            return new SearchResults<>(Status.FOUND,entries);
+        }catch(TimeoutException e){return new SearchResults<>(Status.TIMEOUT,List.of());}
+        catch(InterruptedException e){Thread.currentThread().interrupt();return new SearchResults<>(Status.UNAVAILABLE,List.of());}
+        catch(Exception e){return new SearchResults<>(Status.INVALID_RESPONSE,List.of());}
         finally{if(future!=null&&!future.isDone())future.cancel(true);}
     }
     Trends trending(com.example.recommend.chat.client.ChatIntent.Media media,
@@ -213,7 +324,17 @@ public class TmdbHttpClient {
                 clip(rawOverview, 2000), rawOverview.length() > 2000, date.isBlank() ? null : LocalDate.parse(date), genres,
                 movie ? duration(root.get("runtime")) : null, episodes, poster.isEmpty() ? null : poster, cast, directors,
                 creators, available, movie ? "FEATURE" : "EPISODE_PARTICIPANTS", "https://www.themoviedb.org/"
-                        + (movie ? "movie/" : "tv/") + expectedId, "ko-KR", Instant.now());
+                        + (movie ? "movie/" : "tv/") + expectedId, "ko-KR", Instant.now(), productionCompanyIds(root.get("production_companies")));
+    }
+
+    private static Set<Integer> productionCompanyIds(JsonNode companies) {
+        if (companies == null || !companies.isArray() || companies.size() > 100) return Set.of();
+        var ids = new HashSet<Integer>();
+        for (var company : companies) {
+            var id = company.path("id");
+            if (id.isIntegralNumber() && id.canConvertToInt() && id.asInt() > 0) ids.add(id.asInt());
+        }
+        return ids;
     }
 
     private static void addPerson(List<TmdbMetadata.Person> people, JsonNode node, int max) {

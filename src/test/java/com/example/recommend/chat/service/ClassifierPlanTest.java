@@ -8,6 +8,79 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 class ClassifierPlanTest {
+    @Test void releaseChoiceRequiresImmediateServerListAndCurrentEvidence() {
+        var previous = new AiMessage(AiMessage.Role.ASSISTANT, "같은 제목의 작품이 여러 개예요. 아래 1~2", List.of(7L, 9L));
+        var question = new AiMessage(AiMessage.Role.USER, "2020년 영화 중 관객을 제일 먼저 만난 쪽은?");
+        var context = List.of(previous, question);
+        String wire = """
+                {"composition":{"requests":[{"route":"SELECT_RELEASE","order":"EARLIEST",
+                "source":"제일 먼저 만난","media":"MOVIE","mediaSource":"영화","releaseYear":2020}],
+                "comparison":false,"splitAfter":null,"presentation":null},"constraints":[]}
+                """;
+        var choice = ClassifierPlan.parseProvider(wire, context).requests().get(0);
+        assertEquals(ChatIntent.ReleaseOrder.EARLIEST, choice.releaseOrder());
+        var json = tools.jackson.databind.json.JsonMapper.builder().build();
+        assertEquals(choice, ChatIntent.parse(json.writeValueAsString(choice)));
+        assertEquals(ChatIntent.Media.MOVIE, choice.media());
+        assertEquals(2020, choice.releaseYear());
+        assertEquals(1, choice.referenceTurn());
+        assertEquals(0, choice.referencePosition());
+        assertFalse(ClassifierPlan.compositionSchema(question.text()).toString().contains("SELECT_RELEASE"));
+        assertThrows(ChatException.class, () -> ClassifierPlan.parseProvider(wire, List.of(question)));
+        assertThrows(ChatException.class, () -> ClassifierPlan.parseProvider(wire, List.of(previous,
+                new AiMessage(AiMessage.Role.ASSISTANT, "추천 목록", List.of(7L, 9L)), question)));
+        for (var bad : List.of(wire.replace("EARLIEST", "SECOND"), wire.replace("2020", "2019"),
+                wire.replace("제일 먼저 만난", "최신"), wire.replace("영화", "드라마"),
+                wire.replace("2020", "2020.0"), wire.replace("2020", "2020,\"referencePosition\":1")))
+            assertThrows(ChatException.class, () -> ClassifierPlan.parseProvider(bad, context));
+    }
+
+    @Test void detailFiltersRequireEvidenceOutsideTheLocatorInThisOperation() {
+        String wire = """
+                {"composition":{"requests":[{"route":"DETAIL","title":"TV 1984","contentId":null,
+                "media":"MOVIE","mediaSource":"영화","releaseYear":2020,"referenceTurn":null,"referencePosition":null}],
+                "comparison":false,"splitAfter":null},"constraints":[]}
+                """;
+        var context = List.of(new AiMessage(AiMessage.Role.USER, "2020년 영화 《TV 1984》의 줄거리"));
+        var detail = ClassifierPlan.parseProvider(wire, context).requests().get(0);
+        assertEquals(ChatIntent.Media.MOVIE, detail.media());
+        assertEquals(2020, detail.releaseYear());
+        for (String bad : List.of(wire.replace("2020", "1984"), wire.replace("MOVIE", "ANY"),
+                wire.replace("MOVIE", "TV").replace("영화", "TV"), wire.replace("영화", "드라마"),
+                wire.replace("\"영화\"", "null"), wire.replace("\"mediaSource\":\"영화\",", "")))
+            assertThrows(ChatException.class, () -> ClassifierPlan.parseProvider(bad, context));
+        var noFilters = wire.replace("MOVIE", "ANY").replace("\"영화\"", "null").replace("2020", "null");
+        assertEquals(ChatIntent.Media.ANY, ClassifierPlan.parseProvider(noFilters,
+                List.of(new AiMessage(AiMessage.Role.USER, "TV 1984의 공개 연도"))).requests().get(0).media());
+    }
+
+    @Test void explicitFormatLabelsSurviveModelOmissionWithoutScanningTheTitleOrFreeProse() {
+        String wire = """
+                {"composition":{"requests":[{"route":"DETAIL","title":"바람의 길","contentId":null,
+                "media":"ANY","mediaSource":null,"releaseYear":null,"referenceTurn":null,"referencePosition":null}],
+                "comparison":false,"splitAfter":null},"constraints":[]}
+                """;
+        for (var entry : Map.of("TV 시리즈 《바람의 길》", ChatIntent.Media.TV,
+                "시리즈 《바람의 길》", ChatIntent.Media.TV, "드라마 《바람의 길》", ChatIntent.Media.TV,
+                "영화 바람의 길", ChatIntent.Media.MOVIE, "영화 말고 《바람의 길》", ChatIntent.Media.ANY,
+                "바람의 길의 공개일", ChatIntent.Media.ANY).entrySet())
+            assertEquals(entry.getValue(), ClassifierPlan.parseProvider(wire,
+                    List.of(new AiMessage(AiMessage.Role.USER, entry.getKey()))).requests().get(0).media());
+        assertEquals(ChatIntent.Media.ANY, ClassifierPlan.parseProvider(wire.replace("바람의 길", "영화 이야기"),
+                List.of(new AiMessage(AiMessage.Role.USER, "영화 이야기 줄거리"))).requests().get(0).media());
+        for (String locator : List.of("바람의 길", "《바람의 길》")) {
+            var detail = ClassifierPlan.parseProvider(wire.replace("바람의 길", locator),
+                    List.of(new AiMessage(AiMessage.Role.USER, "2013년 TV 시리즈 《바람의 길》 줄거리"))).requests().get(0);
+            assertEquals("바람의 길", detail.title());
+            assertEquals(2013, detail.releaseYear());
+            assertEquals(ChatIntent.Media.TV, detail.media());
+        }
+        assertEquals(2013, ClassifierPlan.parseProvider(wire,
+                List.of(new AiMessage(AiMessage.Role.USER, "2013년 《바람의 길》 줄거리"))).requests().get(0).releaseYear());
+        assertNull(ClassifierPlan.parseProvider(wire,
+                List.of(new AiMessage(AiMessage.Role.USER, "2013년 봤던 《바람의 길》 줄거리"))).requests().get(0).releaseYear());
+    }
+
     @Test void liveRecommendationRequiresModeAndRejectsMalformedModesWithoutLegacyFallback() {
         String wire = """
                 {"composition":{"requests":[{"route":"RECOMMEND","mode":"NEW","media":"ANY","mediaSource":null}],

@@ -60,6 +60,14 @@ public final class TurnBudget {
     public void claimTmdbSearch(){
         remainingTime();if(tmdbRequests.size()>=3||!tmdbRequests.add("SEARCH:PUBLIC"))throw ChatException.invalidResponse();
     }
+    public void claimTmdbCompanySearch() {
+        remainingTime();
+        if (tmdbRequests.size() >= 3 || !tmdbRequests.add("SEARCH:COMPANY")) throw ChatException.invalidResponse();
+    }
+    public void claimTmdbCollection() {
+        remainingTime();
+        if (tmdbRequests.size() >= 3 || !tmdbRequests.add("COLLECTION:DETAIL")) throw ChatException.invalidResponse();
+    }
     public void claimTmdbTrending(){
         remainingTime();if(tmdbRequests.size()>=3||!tmdbRequests.add("TRENDING:PUBLIC"))throw ChatException.invalidResponse();
     }

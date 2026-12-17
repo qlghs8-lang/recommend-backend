@@ -2,8 +2,10 @@ package com.example.recommend.chat.tmdb;
 
 import com.example.recommend.chat.client.TurnBudget;
 import com.example.recommend.chat.client.ChatIntent;
+import com.example.recommend.chat.client.ProductionStudio;
 import com.example.recommend.chat.client.TrendingDiscovery;
 import com.example.recommend.chat.domain.ExternalWorkReference;
+import com.example.recommend.chat.domain.FranchiseContext;
 import com.example.recommend.chat.service.ChatException;
 import org.springframework.dao.DataAccessException;
 import java.time.Duration;
@@ -19,6 +21,10 @@ public class TmdbCatalogTool {
     public record ExternalResult(Status status,TmdbMetadata metadata,boolean cacheHit) { }
     public record TitleSearch(Status status,List<TmdbMetadata> candidates) {
         public TitleSearch { candidates=List.copyOf(candidates); }
+    }
+    public record StudioSearch(Status status, Map<Integer, String> companies, List<TmdbMetadata> candidates) {
+        public StudioSearch { companies = Map.copyOf(companies); candidates = List.copyOf(candidates); }
+        private StudioSearch(Status status) { this(status, Map.of(), List.of()); }
     }
     private record Key(TmdbMetadata.Media media, long id) { }
     private record Cached(TmdbMetadata data, long storedAt) { }
@@ -90,7 +96,7 @@ public class TmdbCatalogTool {
             ChatDiagnostics.tmdb(ChatDiagnostics.Tool.TMDB_DISCOVERY,properties.isEnabled()?Status.NOT_ALLOWED:Status.DISABLED,null);
             return List.of();
         }
-        var result=searchExternal(publicTerm,budget,reserve);
+        var result=searchExternal(wait -> client.search(publicTerm, wait),budget,reserve);
         ChatDiagnostics.tmdb(ChatDiagnostics.Tool.TMDB_DISCOVERY,result.status(),null);
         return result.candidates();
     }
@@ -102,19 +108,114 @@ public class TmdbCatalogTool {
     }
     private TitleSearch findTitleObserved(String publicTitle,TurnBudget budget,Duration reserve){
         if(!TmdbTitleQuery.permits(publicTitle))return new TitleSearch(Status.NOT_ALLOWED,List.of());
-        return searchExternal(publicTitle,budget,reserve);
+        return searchExternal(wait -> client.search(publicTitle, wait),budget,reserve);
     }
-    private TitleSearch searchExternal(String publicTerm,TurnBudget budget,Duration reserve){
-        if(reserve==null||reserve.isNegative()||reserve.compareTo(Duration.ofSeconds(10))>0)throw new IllegalArgumentException("Invalid search reserve");
+    public TitleSearch discoverStudio(ProductionStudio studio, TmdbMetadata.Media media, boolean animation,
+            TurnBudget budget, Duration reserve) {
+        Objects.requireNonNull(studio);
+        Objects.requireNonNull(media);
+        var result = ChatDiagnostics.span(ChatDiagnostics.Stage.TMDB, () -> searchExternal(
+                wait -> client.discoverStudio(studio, media, animation, wait), budget, reserve));
+        ChatDiagnostics.tmdb(ChatDiagnostics.Tool.TMDB_DISCOVERY, result.status(), null);
+        return result;
+    }
+
+    public TmdbHttpClient.SearchResults<FranchiseContext.Choice> searchCollections(String name, TurnBudget budget, Duration reserve) {
+        return collectionRead(budget, reserve, budget::claimTmdbSearch, remaining -> client.searchCollections(name, remaining));
+    }
+
+    public TmdbHttpClient.SearchResults<TmdbHttpClient.CollectionPart> collectionParts(FranchiseContext.Choice choice,
+            TurnBudget budget, Duration reserve) {
+        return collectionRead(budget, reserve, budget::claimTmdbCollection, remaining -> client.collectionParts(choice.id(), remaining));
+    }
+
+    private <T> TmdbHttpClient.SearchResults<T> collectionRead(TurnBudget budget, Duration reserve, Runnable claim,
+            java.util.function.Function<Duration, TmdbHttpClient.SearchResults<T>> read) {
+        validateSearchReserve(reserve);
+        var result = ChatDiagnostics.span(ChatDiagnostics.Stage.TMDB, () -> {
+            if (!properties.isEnabled()) return new TmdbHttpClient.SearchResults<T>(Status.DISABLED, List.of());
+            if (!concurrent.tryAcquire()) return new TmdbHttpClient.SearchResults<T>(Status.BUSY, List.of());
+            try {
+                var remaining = budget.remainingTime().minus(reserve);
+                if (remaining.isZero() || remaining.isNegative())
+                    return new TmdbHttpClient.SearchResults<T>(Status.TIMEOUT, List.of());
+                claim.run();
+                if (!reserve()) return new TmdbHttpClient.SearchResults<T>(Status.BUSY, List.of());
+                return read.apply(remaining);
+            } catch (ChatException limit) {
+                return new TmdbHttpClient.SearchResults<T>(limit.status() == 504 ? Status.TIMEOUT : Status.LIMIT_REACHED, List.of());
+            } finally { concurrent.release(); }
+        });
+        ChatDiagnostics.tmdb(ChatDiagnostics.Tool.TMDB_COLLECTION, result.status(), null);
+        return result;
+    }
+
+    public StudioSearch discoverNamedStudio(String name, TmdbMetadata.Media media, boolean animation,
+            TurnBudget budget, Duration completionReserve) {
+        validateSearchReserve(completionReserve);
+        var result = ChatDiagnostics.span(ChatDiagnostics.Stage.TMDB,
+                () -> discoverNamedStudioObserved(name, media, animation, budget, completionReserve));
+        ChatDiagnostics.tmdb(ChatDiagnostics.Tool.TMDB_DISCOVERY, result.status(), null);
+        return result;
+    }
+
+    private StudioSearch discoverNamedStudioObserved(String name, TmdbMetadata.Media media, boolean animation,
+            TurnBudget budget, Duration completionReserve) {
+        if (!properties.isEnabled()) return new StudioSearch(Status.DISABLED);
+        if (!ProductionStudio.permitsName(name) || media == null) return new StudioSearch(Status.NOT_ALLOWED);
+        if (!concurrent.tryAcquire()) return new StudioSearch(Status.BUSY);
+        try {
+            var wait = budget.remainingTime().minus(completionReserve);
+            if (wait.isNegative() || wait.isZero()) return new StudioSearch(Status.TIMEOUT);
+            budget.claimTmdbCompanySearch();
+            if (!reserve()) return new StudioSearch(Status.BUSY);
+            String searchName = ProductionStudio.searchName(name);
+            var results = client.searchCompanies(searchName, wait);
+            if (results.status() != Status.FOUND) return new StudioSearch(results.status());
+
+            var companies = new LinkedHashMap<Integer, String>();
+            for (var company : results.entries()) {
+                if (ProductionStudio.matchesCompany(searchName, company.id(), company.name()))
+                    companies.putIfAbsent(company.id(), company.name());
+            }
+            if (companies.isEmpty()) return new StudioSearch(Status.NOT_FOUND);
+            if (companies.size() > 1) return new StudioSearch(Status.AMBIGUOUS);
+
+            // The company lookup consumes one of the existing three remote reads.
+            var titles = searchExternalLocked(remaining -> client.discoverStudio(companies.keySet(), media, animation, remaining),
+                    budget, completionReserve, 1);
+            return new StudioSearch(titles.status(), companies, titles.candidates());
+        } catch (ChatException e) {
+            return new StudioSearch(e.status() == 504 ? Status.TIMEOUT : Status.LIMIT_REACHED);
+        } finally {
+            concurrent.release();
+        }
+    }
+
+    private TitleSearch searchExternal(java.util.function.Function<Duration, TmdbHttpClient.Search> lookup,
+            TurnBudget budget,Duration reserve){
+        validateSearchReserve(reserve);
         if(!properties.isEnabled())return new TitleSearch(Status.DISABLED,List.of());
-        if(!concurrent.tryAcquire())return new TitleSearch(Status.BUSY,List.of());var result=new ArrayList<TmdbMetadata>();
+        if(!concurrent.tryAcquire())return new TitleSearch(Status.BUSY,List.of());
+        try { return searchExternalLocked(lookup, budget, reserve, 2); }
+        finally { concurrent.release(); }
+    }
+
+    private static void validateSearchReserve(Duration reserve) {
+        if(reserve==null||reserve.isNegative()||reserve.compareTo(Duration.ofSeconds(10))>0)
+            throw new IllegalArgumentException("Invalid search reserve");
+    }
+
+    private TitleSearch searchExternalLocked(java.util.function.Function<Duration, TmdbHttpClient.Search> lookup,
+            TurnBudget budget, Duration reserve, int maxDetails) {
+        var result=new ArrayList<TmdbMetadata>();
         Status status=Status.FOUND;
         try{
             if(budget.remainingTime().compareTo(reserve)<=0)return new TitleSearch(Status.TIMEOUT,List.of());budget.claimTmdbSearch();if(!reserve())return new TitleSearch(Status.BUSY,List.of());
-            var search=client.search(publicTerm,budget.remainingTime().minus(reserve));if(search.status()!=Status.FOUND)return new TitleSearch(search.status(),List.of());
+            var search=lookup.apply(budget.remainingTime().minus(reserve));if(search.status()!=Status.FOUND)return new TitleSearch(search.status(),List.of());
             int checked=0;var seen=new HashSet<Key>();
             for(var reference:search.references()){
-                var key=new Key(reference.media(),reference.id());if(!seen.add(key))continue;if(++checked>2)break;
+                var key=new Key(reference.media(),reference.id());if(!seen.add(key))continue;if(++checked>maxDetails)break;
                 var data=cached(key);
                 if(data==null){
                     budget.claimTmdbRequest(reference.media().name()+":"+reference.id());if(!reserve()){status=Status.BUSY;break;}
@@ -127,7 +228,6 @@ public class TmdbCatalogTool {
                 else status=Status.CHANGED;
             }
         }catch(ChatException e){status=e.status()==504?Status.TIMEOUT:Status.LIMIT_REACHED;}
-        finally{concurrent.release();}
         return new TitleSearch(status,result);
     }
 

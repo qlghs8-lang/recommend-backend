@@ -170,9 +170,10 @@ class ResearchClassifierInstructionsTest {
         final AtomicReference<String> request = new AtomicReference<>();
         final AtomicInteger calls = new AtomicInteger();
         Fixture() throws Exception {
+            var detail = ExternalReviewContractAuditTest.detail(1, 0);
+            detail.put("mediaSource", null);
             byte[] response = ExternalReviewContractAuditTest.JSON.writeValueAsString(
-                    ExternalReviewContractAuditTest.envelope(ExternalReviewContractAuditTest.plan(
-                            ExternalReviewContractAuditTest.detail(1, 0)))).getBytes(StandardCharsets.UTF_8);
+                    ExternalReviewContractAuditTest.envelope(ExternalReviewContractAuditTest.plan(detail))).getBytes(StandardCharsets.UTF_8);
             server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
             server.createContext("/v1/responses", exchange -> {
                 request.set(new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8)); calls.incrementAndGet();

@@ -202,13 +202,184 @@ class GroundedConversationTest {
             assertFalse(text.contains("UNSHOWN_CHOICE_PLOT"));assertFalse(text.contains("ID를 명시해서 다시"));
             var snapshot=history.prepare(user,room,"다음");assertEquals(List.of(first,second),snapshot.context().get(1).contentIds());assertTrue(snapshot.provenance().isEmpty());
             assertTrue(snapshot.context().get(1).externalReferences().isEmpty());assertNull(snapshot.context().get(1).recommendationConditions());
-            doReturn(ChatPlan.single(new ChatIntent(ChatIntent.Route.DETAIL,ChatIntent.Media.ANY,null,null,null,1,2,null))).when(client).classify(anyList(),any());
             var detail=service.reply(user,room,"두 번째 작품으로 알려줘");assertEquals(List.of(second),turnIds(detail));assertTrue(detail.messages().get(1).text().contains("UNSHOWN_CHOICE_PLOT_2"));
             assertFalse(detail.messages().get(1).text().contains("UNSHOWN_CHOICE_PLOT_1"));assertEquals(4,history.history(user,room,null).messages().size());
             assertEquals(List.of(ChatDiagnostics.Reason.AMBIGUOUS_WORK),logs.summaries().get(0).reasons());
             assertEquals(2,logs.summaries().size());assertTrue(logs.summaries().stream().allMatch(r->r.retrievals()==1));
         }
-        verify(client,times(2)).classify(anyList(),any());verifyNoMoreInteractions(client);
+        verify(client,times(1)).classify(anyList(),any());verifyNoMoreInteractions(client);
+    }
+    @Test void compareOnlyDisplayedChoicesInRequestedOrderWithoutReclassification(){
+        var ids=new ArrayList<Long>();
+        for(int i=1;i<=6;i++) ids.add(duplicateChoiceWork(i));
+        doReturn(ChatPlan.single(new ChatIntent(ChatIntent.Route.DETAIL,ChatIntent.Media.ANY,"합성 동명",null,null))).when(client).classify(anyList(),any());
+        var displayed=ids.subList(0,5);
+        assertEquals(displayed,turnIds(service.reply(user,room,"\"합성 동명\" 상세")));
+        clearInvocations(client);
+        assertEquals(displayed,turnIds(service.reply(user,room,"1번과 6번 비교")));
+        assertEquals(displayed,turnIds(service.reply(user,room,"1번과 첫 번째 비교")));
+        var result=service.reply(user,room,"두 번째와 첫 번째 작품의 장르를 비교해 줘");
+        assertEquals(List.of(ids.get(1),ids.get(0)),turnIds(result));
+        assertTrue(result.messages().get(1).text().contains("장르:"));
+        verifyNoInteractions(client);
+        assertNull(CatalogDetails.comparison("1번과 2번 비교해서 추천해줘"));
+        assertNull(CatalogDetails.comparison("1번 말고 2번과 3번 비교"));
+    }
+    private List<Long> openSemanticMenu() {
+        var ids = List.of(duplicateChoiceWork(1), duplicateChoiceWork(2), duplicateChoiceWork(3));
+        doReturn(ChatPlan.single(new ChatIntent(ChatIntent.Route.DETAIL, ChatIntent.Media.ANY, "합성 동명", null, null)))
+                .when(client).classify(anyList(), any());
+        assertEquals(ids, turnIds(service.reply(user, room, "합성 동명 상세")));
+        clearInvocations(client);
+        return ids;
+    }
+
+    @Test void semanticPairPreservesOrderAndUsesOneClassification() {
+        var ids = openSemanticMenu();
+        String q = "세 번째와 첫 번째를 나란히 놓고 줄거리의 대비를 짚어 봐";
+        assertNull(CatalogDetails.comparison(q));
+        String operation = """
+                {"route":"DETAIL","media":"ANY","mediaSource":null,"title":null,"contentId":null,
+                 "releaseYear":null,"referenceTurn":1,"referencePosition":%d}
+                """;
+        String json = """
+                {"composition":{"requests":[%s,%s],"comparison":true,"splitAfter":null,"presentation":null},"constraints":[]}
+                """.formatted(operation.formatted(3), operation.formatted(1));
+        doAnswer(call -> ClassifierPlan.parseProvider(json, call.getArgument(0))).when(client).classify(anyList(), any());
+        assertEquals(List.of(ids.get(2), ids.get(0)), turnIds(service.reply(user, room, q)));
+        verify(client).classify(anyList(), any());
+    }
+
+    @Test void semanticPairRejectsSubstitutionAndCollapse() {
+        var ids = openSemanticMenu();
+        String q = "2번과 1번의 차이를 한눈에 정리해 봐";
+        assertNull(CatalogDetails.comparison(q));
+        var pair = new CatalogDetails.ChoicePair(1, 0).plan(q);
+        var first = pair.requests().get(0);
+        var stale = new ChatIntent(ChatIntent.Route.DETAIL, ChatIntent.Media.ANY, null, null, null, 2, 2, q);
+        for (var plan : List.of(new CatalogDetails.ChoicePair(0, 1).plan(q),
+                new CatalogDetails.ChoicePair(1, 2).plan(q), ChatPlan.single(first),
+                new ChatPlan(List.of(stale, pair.requests().get(1)), true),
+                new ChatPlan(List.of(
+                        new ChatIntent(ChatIntent.Route.DETAIL, ChatIntent.Media.ANY, null, null, null, 1, 2, "2번과"),
+                        new ChatIntent(ChatIntent.Route.DETAIL, ChatIntent.Media.ANY, null, null, null, 1, 1, q.substring(4))), false))) {
+            doReturn(plan).when(client).classify(anyList(), any());
+            assertEquals(ids, turnIds(service.reply(user, room, q)));
+        }
+        verify(client, times(5)).classify(anyList(), any());
+    }
+
+    @Test void qualitativeMenuPairKeepsClarification() {
+        openSemanticMenu();
+        String q = "2번과 3번 중 연출력이 돋보이는 쪽은?";
+        var reason = new Clarification(Clarification.Reason.QUALITATIVE_COMPARISON, "연출력");
+        var clarify = new ChatIntent(ChatIntent.Route.CLARIFY, ChatIntent.Media.ANY);
+        doReturn(new ChatPlan(List.of(clarify), false, List.of(), reason)).when(client).classify(anyList(), any());
+        var response = service.reply(user, room, q);
+        assertTrue(response.messages().get(1).text().contains("우열"));
+        verify(client).classify(anyList(), any());
+    }
+
+    @Test void unsafeMenuPairsNeverReachClassifier() {
+        var ids = openSemanticMenu();
+        for (String q : List.of("1번과 2번?", "1번 또는 2번 중 하나", "2번과 2번을 대조해 봐", "4번과 1번을 대조해 봐",
+                "1번과 2번과 3번을 나란히 보여 줘")) {
+            assertEquals(ids, turnIds(service.reply(user, room, q)));
+        }
+        verifyNoInteractions(client);
+    }
+
+    @Test void factualDifferencesUseOnlyMenuPositions(){
+        var ids=List.of(duplicateChoiceWork(1),duplicateChoiceWork(2));
+        doReturn(ChatPlan.single(new ChatIntent(ChatIntent.Route.DETAIL,ChatIntent.Media.ANY,"합성 동명",null,null))).when(client).classify(anyList(),any());
+        assertEquals(ids,turnIds(service.reply(user,room,"\"합성 동명\" 상세")));
+        clearInvocations(client);
+        assertEquals(ids,turnIds(service.reply(user,room,"1번과 3번 유형 차이가 뭐야?")));
+        assertEquals(ids,turnIds(service.reply(user,room,"2번과 두 번째 개봉일 차이")));
+        var result=service.reply(user,room,"2번이랑 1번은 어떻게 달라요?");
+        assertEquals(List.of(ids.get(1),ids.get(0)),turnIds(result));
+        assertTrue(result.messages().get(1).text().contains("장르:"));
+        verifyNoInteractions(client);
+        for(String q:List.of("첫 번째와 두 번째 작품의 장르 차이를 알려줘","1번과 2번 공개일 차이점은 뭐예요?",
+                "1번하고 2번 줄거리가 어떻게 달라?", "1번과 2번 장르가 뭐가 다른가요?"))
+            assertEquals(new CatalogDetails.ChoicePair(0,1),CatalogDetails.comparison(q),q);
+        for(String q:List.of("1번과 2번 재미 차이가 뭐야?", "1번과 2번 장르 차이를 알려주고 추천해줘",
+                "1번과 2번 중 뭐가 더 좋아?", "1번 말고 2번", "1번과 2번과 3번 차이"))
+            assertNull(CatalogDetails.comparison(q),q);
+    }
+    @Test void qualifiedDifferenceQuestionsKeepBothPositions(){
+        for(String q:List.of("1번과 2번은 장르에 어떤 차이가 있어?", "첫 번째와 두 번째 두 작품의 장르는 어떤 차이가 있어?",
+                "1번하고 2번의 줄거리에서는 구체적으로 어떤 차이가 있나요?", "1번이랑 2번 유형에 무슨 차이가 있는지 알려 주세요"))
+            assertEquals(new CatalogDetails.ChoicePair(0,1),CatalogDetails.comparison(q),q);
+        assertEquals(new CatalogDetails.ChoicePair(1,0),CatalogDetails.comparison("2번과 1번은 개봉일에 어떤 차이가 있어요?"));
+        for(String q:List.of("1번과 2번은 장르에 어떤 차이가 있어? 추천해줘", "1번과 2번은 재미에 어떤 차이가 있어?",
+                "1번과 2번은 장르에 어떤 차이가 있고 뭐가 더 좋아?", "1번과 2번과 3번은 장르에 어떤 차이가 있어?"))
+            assertNull(CatalogDetails.comparison(q),q);
+    }
+    @Test void aspectDifferencesRequireKnownFieldsAndOnlyTwoPositions(){
+        for(String q:List.of("1번과 2번은 장르 면에서 어떻게 달라?", "첫 번째와 두 번째 유형 측면에서는 어떤 차이가 있어요?",
+                "1번이랑 2번은 공개일면에서 뭐가 달라?", "1번하고 2번 개봉일 측면에서 차이점 알려줘"))
+            assertEquals(new CatalogDetails.ChoicePair(0,1),CatalogDetails.comparison(q),q);
+        assertEquals(new CatalogDetails.ChoicePair(1,0),CatalogDetails.comparison("2번과 1번은 줄거리 측면에서 어떻게 달라요?"));
+        for(String q:List.of("1번과 2번은 면에서 어떻게 달라?", "1번과 2번 재미 측면에서 어떻게 달라?",
+                "1번과 2번 장르 면에서 어떻게 달라? 추천해줘", "1번과 2번 줄거리 측면에서 뭐가 더 좋아?",
+                "1번과 2번과 3번 장르 면에서 어떻게 달라?"))
+            assertNull(CatalogDetails.comparison(q),q);
+    }
+    @Test void shortExplanationEndingsKeepPairOrderAndRejectMixedQuestions(){
+        for(String ending:List.of("설명해 줘","설명해줘요","설명해줘","설명해 줘요",
+                "설명해 줄래","설명해줄래요","설명해줄래","설명해 줄래요")){
+            String q="1번과 2번은 장르 면에서 어떤 점이 다른지 "+ending;
+            assertEquals(new CatalogDetails.ChoicePair(0,1),CatalogDetails.comparison(q),q);
+            assertEquals(new CatalogDetails.ChoicePair(1,0),CatalogDetails.comparison(
+                    "2번과 1번은 줄거리 측면에서 어떤 점에서 다른지 "+ending+"?"),ending);
+            assertNull(CatalogDetails.comparison(q+". 추천도 해 줘"),q);
+        }
+        for(String q:List.of("1번과 2번 재미 면에서 어떤 점이 다른지 설명해 줘",
+                "1번과 2번과 3번은 어떻게 다른지 설명해줘요", "1번과 2번은 뭐가 다른지 설명해줘요요",
+                "1번과 2번은 뭐가 다른지 설명해줄래요요", "1번과 2번 재미 면에서 어떤 점이 다른지 설명해 줄래",
+                "1번과 2번과 3번은 어떻게 다른지 설명해줄래요"))
+            assertNull(CatalogDetails.comparison(q),q);
+    }
+    @Test void explanationDifferencesRequireStandalonePairQuestions(){
+        for(String q:List.of("1번과 2번은 장르 면에서 어떤 점이 다른지 설명해 주세요",
+                "첫 번째와 두 번째 유형은 어떤점에서 다른지 설명해주세요.",
+                "1번과 2번 공개일이 어떻게 다른지 설명해 주세요?", "1번과 2번은 뭐가 다른지 설명해주세요"))
+            assertEquals(new CatalogDetails.ChoicePair(0,1),CatalogDetails.comparison(q),q);
+        assertEquals(new CatalogDetails.ChoicePair(1,0),CatalogDetails.comparison("2번과 1번 줄거리는 어떤 점이 다른지 설명해 주세요!"));
+        for(String q:List.of("1번과 2번 재미 면에서 어떤 점이 다른지 설명해 주세요", "1번과 2번은 어떤 점이 다른지 설명해주세요. 추천도 해 주세요",
+                "1번과 2번과 3번은 어떻게 다른지 설명해주세요", "1번과 2번은 어떤 점이 다른지 설명해 주세요요"))
+            assertNull(CatalogDetails.comparison(q),q);
+    }
+    @Test void politeDifferencesRequireStandalonePairQuestions(){
+        for(String q:List.of("1번과 2번은 장르 면에서 어떤 점이 다른지 알려 주세요",
+                "첫 번째와 두 번째 유형은 어떤점에서 다른지 알려주세요.",
+                "1번과 2번 공개일이 어떻게 다른지 알려 줘요?", "1번과 2번은 뭐가 다른지 알려주세요"))
+            assertEquals(new CatalogDetails.ChoicePair(0,1),CatalogDetails.comparison(q),q);
+        assertEquals(new CatalogDetails.ChoicePair(1,0),CatalogDetails.comparison("2번과 1번 줄거리는 어떤 점이 다른지 알려 주세요!"));
+        for(String q:List.of("1번과 2번 재미 면에서 어떤 점이 다른지 알려 주세요", "1번과 2번은 어떤 점이 다른지 알려주세요. 추천도 해 주세요",
+                "1번과 2번과 3번은 어떻게 다른지 알려주세요", "1번과 2번은 어떤 점이 다른지 알려 주세요요"))
+            assertNull(CatalogDetails.comparison(q),q);
+    }
+    @Test void pointDifferencesOnlyMatchStandalonePairQuestions(){
+        for(String q:List.of("1번과 2번은 장르 면에서 어떤 점이 달라?", "1번과 2번은 장르 측면에서 어떤 점에서 달라?",
+                "첫 번째와 두 번째 유형은 어떤점이 다른가요?", "1번하고 2번 공개일이 어떤 점에서 다른지 알려 줘",
+                "1번과 2번은 어떤 점이 달라요?"))
+            assertEquals(new CatalogDetails.ChoicePair(0,1),CatalogDetails.comparison(q),q);
+        assertEquals(new CatalogDetails.ChoicePair(1,0),CatalogDetails.comparison("2번이랑 1번 줄거리 측면에서는 어떤 점에서 달라요?"));
+        for(String q:List.of("1번과 2번 재미 면에서 어떤 점이 달라?", "1번과 2번은 어떤 점에서 더 좋아?",
+                "1번과 2번은 어떤 점이 달라? 추천해줘", "1번과 2번과 3번 개봉일은 어떤 점에서 달라?"))
+            assertNull(CatalogDetails.comparison(q),q);
+    }
+    @Test void ordinalCorrectionsStayWithinDisplayedChoicesWithoutReclassification(){
+        var ids=new ArrayList<Long>();for(int i=1;i<=6;i++)ids.add(duplicateChoiceWork(i));
+        doReturn(ChatPlan.single(new ChatIntent(ChatIntent.Route.DETAIL,ChatIntent.Media.ANY,"합성 동명",null,null))).when(client).classify(anyList(),any());
+        assertEquals(ids.subList(0,5),turnIds(service.reply(user,room,"\"합성 동명\" 상세")));
+        clearInvocations(client);
+        assertEquals(ids.subList(0,5),turnIds(service.reply(user,room,"두 번째는 아니야")));
+        assertEquals(ids.subList(0,5),turnIds(service.reply(user,room,"두 번째 말고 여섯 번째")));
+        assertEquals(List.of(ids.get(1)),turnIds(service.reply(user,room,"여섯 번째 말고 두 번째")));
+        verifyNoInteractions(client);
     }
     @Test void duplicateTitleGuidanceCannotExposeSixthCandidateBorrowOtherRoomsOrSubstituteForADeletedSelection(){
         var ids=new ArrayList<Long>();for(int i=1;i<=6;i++)ids.add(duplicateChoiceWork(i));
@@ -218,7 +389,15 @@ class GroundedConversationTest {
         verify(client,times(1)).classify(anyList(),any());verifyNoMoreInteractions(client);clearInvocations(client);
         var before=history.history(user,room,null).messages();assertEquals(404,assertThrows(ChatException.class,()->service.reply(Long.MAX_VALUE,room,"첫 번째 작품")).status());
         assertEquals(before,history.history(user,room,null).messages());verifyNoInteractions(client);
-        assertThrows(ChatException.class,()->new ChatIntent(ChatIntent.Route.DETAIL,ChatIntent.Media.ANY,null,null,null,1,6,null));
+        doReturn(ChatPlan.single(new ChatIntent(ChatIntent.Route.DETAIL,ChatIntent.Media.ANY,null,null,null,1,6,null))).when(client).classify(anyList(),any());
+        assertThrows(ChatException.class,()->service.reply(user,room,"목록 다음 작품의 내용이 궁금해"));
+        assertEquals(before,history.history(user,room,null).messages());
+        clearInvocations(client);
+        var retry=service.reply(user,room,"여섯 번째 작품");
+        assertEquals(ids.subList(0,5),turnIds(retry));
+        assertTrue(retry.messages().get(1).text().startsWith(text+"\n목록에 없는 번호"));
+        assertFalse(retry.messages().get(1).text().contains("ID: "+ids.get(5)+")"));
+        verifyNoInteractions(client);
         doReturn(ChatPlan.single(new ChatIntent(ChatIntent.Route.DETAIL,ChatIntent.Media.ANY,null,null,null,1,0,null))).when(client).classify(anyList(),any());
         try(var logs=new ChatDiagnosticsTest.Recording()) {
             var invalid=service.reply(user,room,"그 작품");assertTrue(turnIds(invalid).isEmpty());assertTrue(invalid.messages().get(1).text().contains("1~5번째"));
@@ -1258,7 +1437,7 @@ class GroundedConversationTest {
     private static String titleWire(String title) {
         String encoded = tools.jackson.databind.json.JsonMapper.builder().build().writeValueAsString(title);
         return """
-                {"composition":{"requests":[{"route":"DETAIL","media":"ANY","title":%s,"contentId":null,"releaseYear":null,"referenceTurn":null,"referencePosition":null}],"comparison":false,"splitAfter":null},"constraints":[]}
+                {"composition":{"requests":[{"route":"DETAIL","media":"ANY","mediaSource":null,"title":%s,"contentId":null,"releaseYear":null,"referenceTurn":null,"referencePosition":null}],"comparison":false,"splitAfter":null},"constraints":[]}
                 """.formatted(encoded);
     }
 
@@ -1319,6 +1498,43 @@ class GroundedConversationTest {
         assertEquals(6, history.history(user, room, null).messages().size());
         verify(client, never()).recommendWithTools(anyList(), any(), any());
         verify(client, never()).explain(anyString(), any());
+    }
+
+    @Test void recordedDuplicateIdClarificationAsksForAnotherWorkAndKeepsRecommendationConditions() {
+        String original = "90분 이하 SF 영화 추천";
+        var conditions = List.of(
+                new RecommendationConstraint(RecommendationConstraint.Kind.MEDIA, "MOVIE", "영화", List.of()),
+                new RecommendationConstraint(RecommendationConstraint.Kind.MINUTES_MAX, "90", "90분 이하", List.of()),
+                new RecommendationConstraint(RecommendationConstraint.Kind.GENRE_ALL, "sf", "SF", List.of()));
+        var state = com.example.recommend.chat.domain.RecommendationProvenance.conditionState(original, conditions);
+        history.complete(user, room, history.prepare(user, room, original), original,
+                new ChatResponse("이전 추천 조건", usage, false, List.of(), state));
+
+        // Recorded Luna wire and question, with the H2 fixture ID substituted for ID 1.
+        String source = "카탈로그 ID " + content + "과 ID " + content + " 작품";
+        String question = source + "을 비교해 줘.";
+        String wire = """
+                {"composition":{"requests":[{"route":"CLARIFY","reason":"TITLE_BOUNDARY","source":"%s"}],
+                "comparison":false,"splitAfter":null},"constraints":[],"presentation":null}
+                """.formatted(source);
+        doAnswer(call -> ClassifierPlan.parseProvider(wire, call.getArgument(0)))
+                .when(client).classify(anyList(), any());
+
+        var turn = service.reply(user, room, question);
+
+        assertEquals("같은 작품을 두 번 지정했어요. 비교할 서로 다른 두 작품의 제목이나 ID를 알려 주세요.",
+                turn.messages().get(1).text());
+        assertFalse(turn.catalogGrounded());
+        assertTrue(turnIds(turn).isEmpty());
+        assertEquals(turn.messages(), history.history(user, room, null).messages().subList(2, 4));
+        String followup = "같은 조건으로 추천해 줘.";
+        var next = history.prepare(user, room, followup);
+        assertTrue(next.context().get(3).carriedConditions());
+        assertEquals(conditions, next.context().get(3).recommendationConditions());
+        assertEquals(conditions, RecommendationCriteria.from(conditions, next.context(), followup,
+                ChatPlan.RecommendationMode.CONTINUE).constraints());
+        verify(client).classify(anyList(), any());
+        verifyNoMoreInteractions(client);
     }
 
     @Test void ambiguousUnquotedTitleUsesSpecificQuestionAndQuotedAnswerResolvesExactly() {
@@ -1800,6 +2016,55 @@ class GroundedConversationTest {
         history.complete(user,room,history.prepare(user,room,question),question,new ChatResponse("이전 조건 상태",usage,false,List.of(),
                 com.example.recommend.chat.domain.RecommendationProvenance.conditionState(question,List.of(genre))));return genre;
     }
+
+    @Test void revisedProviderWireCompletesBookmarkResetAndDoesNotRestoreTheOldGenreOnFollowup() {
+        var oldGenre = seedCompoundGenreState();
+        long saved = openChoiceWork("합성 비공개 찜", "MOVIE", "Comedy", 120);
+        var bookmark = interactions.saveAndFlush(UserContentInteraction.builder().user(users.findById(user).orElseThrow())
+                .content(contents.findById(saved).orElseThrow()).eventType(InteractionType.BOOKMARK)
+                .createdAt(java.time.LocalDateTime.now()).build());
+        interactionIds.add(bookmark.getId());
+        String question = "내 찜 목록을 보여 줘. 그리고 이전 추천 조건을 모두 풀고 아무거나 추천해 주세요.";
+        String recorded = """
+                {"composition":{"requests":[{"route":"LIST_BOOKMARK","media":"ANY"},
+                {"route":"RECOMMEND","mode":"RESET","media":"ANY","mediaSource":null}],"comparison":false,"splitAfter":"보여"},
+                "constraints":[],"presentation":{"focus":"FULL","count":3,"source":"아무거나 추천해 주세요","spoilerFree":false,"brief":false}}
+                """;
+        String fixed = """
+                {"composition":{"requests":[{"route":"LIST_BOOKMARK","media":"ANY"},
+                {"route":"RECOMMEND","mode":"RESET","media":"ANY","mediaSource":null}],"comparison":false,"splitAfter":"보여",
+                "presentation":null},"constraints":[]}
+                """;
+        var initial = history.prepare(user, room, question);
+        assertThrows(ChatException.class, () -> ClassifierPlan.parseProvider(recorded, initial.context()));
+        doAnswer(call -> {
+            ((TurnBudget) call.getArgument(1)).consume(usage);
+            return ClassifierPlan.parseProvider(fixed, call.getArgument(0));
+        }).when(client).classify(anyList(), any(TurnBudget.class));
+        doReturn(selection(List.of(content), usage)).when(client).recommendWithTools(anyList(), any(), any());
+
+        var turn = service.reply(user, room, question);
+
+        assertTrue(turnIds(turn).isEmpty());
+        assertTrue(turn.messages().get(1).text().contains("합성 비공개 찜"));
+        assertTrue(turn.messages().get(1).text().contains("우주 탐험"));
+        String next = "그대로 한 편만 더 추천해 줘.";
+        var snapshot = history.prepare(user, room, next);
+        int last = snapshot.context().size() - 2;
+        assertEquals(List.of(), snapshot.context().get(last).recommendationConditions());
+        assertTrue(snapshot.provenance().get(last).conditionOnly());
+        assertFalse(snapshot.provenance().get(last).carriedConditions());
+        assertTrue(snapshot.context().get(last).contentIds().isEmpty());
+        assertFalse(snapshot.context().get(last).text().contains("합성 비공개 찜"));
+        openChoicePlan("CONTINUE", "ANY", null, List.of(oldGenre));
+        var before = history.history(user, room, null).messages();
+        assertThrows(ChatException.class, () -> service.reply(user, room, next));
+        assertEquals(before, history.history(user, room, null).messages());
+        openChoicePlan("CONTINUE", "ANY", null, List.of());
+        assertEquals(List.of(content), turnIds(service.reply(user, room, next)));
+        verify(client, times(2)).recommendWithTools(anyList(), any(), any());
+    }
+
     @Test void privateCompoundResetWithNoSelectionKeepsEmptyStateAndRejectsOldGenreResurrection() {
         var genre=seedCompoundGenreState();var marked=interactions.saveAndFlush(UserContentInteraction.builder().user(users.findById(user).orElseThrow())
                 .content(contents.findById(content).orElseThrow()).eventType(InteractionType.BOOKMARK).createdAt(java.time.LocalDateTime.now()).build());interactionIds.add(marked.getId());long count=interactions.count();
@@ -2108,7 +2373,7 @@ class GroundedConversationTest {
             var blocked=service.reply(user,room,"이 후보들 추천 이유");assertTrue(blocked.messages().get(1).text().contains("추천 당시의 요청"));assertTrue(turnIds(blocked).isEmpty());assertEquals(0,logs.summaries().get(1).retrievals());
             verify(client,times(2)).classify(anyList(),any());verifyNoMoreInteractions(client);
             assertEquals(404,assertThrows(ChatException.class,()->service.reply(Long.MAX_VALUE,room,"다섯 번째 상세")).status());verify(client,times(2)).classify(anyList(),any());verifyNoMoreInteractions(client);
-            assertThrows(ChatException.class,()->new ChatIntent(ChatIntent.Route.DETAIL,ChatIntent.Media.ANY,null,null,null,2,6,null));
+            assertThrows(ChatException.class,()->new ChatIntent(ChatIntent.Route.DETAIL,ChatIntent.Media.ANY,null,null,null,2,13,null));
             doReturn(ChatPlan.single(new ChatIntent(ChatIntent.Route.DETAIL,ChatIntent.Media.ANY,null,null,null,2,5,null))).when(client).classify(anyList(),any());
             assertEquals(List.of(ids.get(4)),turnIds(service.reply(user,room,"원래 후보 다섯 번째 상세")));assertEquals(1,logs.summaries().get(2).retrievals());
         }

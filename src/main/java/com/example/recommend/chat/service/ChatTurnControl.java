@@ -11,8 +11,18 @@ public final class ChatTurnControl {
     private Thread worker;
     private final Runnable saving;
 
+    private final ChatDiagnostics.Stream diagnostics;
+
+    void mark(ChatDiagnostics.Signal signal) {
+        if (diagnostics != null) diagnostics.mark(signal);
+    }
+
     public ChatTurnControl() { this(() -> {}); }
-    public ChatTurnControl(Runnable saving) { this.saving = saving; }
+    public ChatTurnControl(Runnable saving) { this(saving, null); }
+    ChatTurnControl(Runnable saving, ChatDiagnostics.Stream diagnostics) {
+        this.saving = saving;
+        this.diagnostics = diagnostics;
+    }
 
     public synchronized void attach() { worker = Thread.currentThread(); CURRENT.set(this); check(); }
     public synchronized void detach() { worker = null; CURRENT.remove(); }
@@ -33,9 +43,16 @@ public final class ChatTurnControl {
         check(); saving.run();
         synchronized (this) {
             check();
-            T result = persistence.get(); // Includes the proxied transaction's commit.
-            committed = true;
-            return result;
+            mark(ChatDiagnostics.Signal.SAVE_STARTED);
+            try {
+                T result = persistence.get(); // Includes the proxied transaction's commit.
+                committed = true;
+                mark(ChatDiagnostics.Signal.SAVE_OK);
+                return result;
+            } catch (RuntimeException error) {
+                mark(ChatDiagnostics.Signal.SAVE_FAILED);
+                throw error;
+            }
         }
     }
 }

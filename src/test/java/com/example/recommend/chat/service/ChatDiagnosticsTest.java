@@ -32,6 +32,17 @@ class ChatDiagnosticsTest {
         @Override public void close() { logger.detachAppender(appender); appender.stop(); }
     }
 
+    @Test void defaultStreamAllowsFiveSecondsAfterProcessingDeadline() {
+        var properties = new AiProperties();
+        assertEquals(45, properties.getTimeoutSeconds());
+        var streams = new ConversationStreams(null, null, properties);
+        try {
+            assertEquals(50_000L, streams.newEmitter().getTimeout().longValue());
+        } finally {
+            streams.close();
+        }
+    }
+
     @Test void classifierFailurePreservesExceptionAndNeverLogsItsMessageOrInput() {
         var client = mock(AiClient.class);
         var router = new ChatRouter(client, mock(CatalogRecommendations.class), mock(ChatInteractionReader.class), mock(CatalogDetails.class), new AiProperties());
@@ -159,5 +170,51 @@ class ChatDiagnosticsTest {
             for(int i=1;i<=3;i++)budget.claimTmdbRequest("MOVIE:"+i);
             assertThrows(ChatException.class,()->budget.claimTmdbRequest("MOVIE:4"));
         }
+    }
+    @Test void persistenceFailureAndCancellationAreDistinct() {
+        try (var logs = new Recording()) {
+            var probe = new ChatDiagnostics.Stream(UUID.randomUUID());
+            var control = new ChatTurnControl(() -> {}, probe);
+            assertThrows(IllegalStateException.class, () -> control.commit(() -> {
+                throw new IllegalStateException("PRIVATE_STORAGE");
+            }));
+            assertTrue(logs.lines.toString().contains("SAVE_FAILED"));
+            assertFalse(logs.lines.toString().contains("PRIVATE"));
+            logs.lines.clear();
+            control.cancel();
+            assertThrows(CancellationException.class, () -> control.commit(() -> 1));
+            assertTrue(logs.lines.isEmpty());
+        }
+    }
+
+    @Test void completedWriteFailureAfterCommitKeepsTraceAndSaveOutcome() throws Exception {
+        var service = mock(ConversationService.class);
+        var emitter = mock(org.springframework.web.servlet.mvc.method.annotation.SseEmitter.class);
+        var id = UUID.randomUUID().toString();
+        var writes = new java.util.concurrent.atomic.AtomicInteger();
+        doAnswer(call -> {
+            if (writes.incrementAndGet() == 4) throw new java.io.IOException("PRIVATE_SOCKET");
+            return null;
+        }).when(emitter).send(any(org.springframework.web.servlet.mvc.method.annotation.SseEmitter.SseEventBuilder.class));
+        when(service.replyPrepared(anyLong(), anyLong(), any(), any())).thenAnswer(call -> {
+            ChatTurnControl control = call.getArgument(3);
+            return ChatDiagnostics.turn(() -> {
+                control.mark(ChatDiagnostics.Signal.TURN);
+                return control.commit(() -> null);
+            });
+        });
+        var streams = new ConversationStreams(service, null, new AiProperties()) {
+            @Override org.springframework.web.servlet.mvc.method.annotation.SseEmitter newEmitter() { return emitter; }
+        };
+        try (var logs = new Recording()) {
+            streams.start(918273, 817263, id, "PRIVATE_INPUT");
+            verify(emitter, timeout(3000).times(4)).send(any(org.springframework.web.servlet.mvc.method.annotation.SseEmitter.SseEventBuilder.class));
+            for (int i = 0; i < 200 && !logs.lines.toString().contains("COMPLETED_FAILED"); i++) Thread.sleep(10);
+            String events = logs.lines.toString();
+            assertTrue(events.contains("requestId=" + id + " event=TURN"));
+            assertTrue(events.contains("trace=" + logs.summaries().get(0).trace()));
+            assertTrue(events.contains("SAVE_OK") && events.contains("COMPLETED_FAILED"));
+            assertFalse(events.contains("PRIVATE") || events.contains("918273") || events.contains("SAVE_FAILED"));
+        } finally { streams.close(); }
     }
 }

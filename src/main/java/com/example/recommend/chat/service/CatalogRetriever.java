@@ -72,7 +72,7 @@ public class CatalogRetriever {
         if (userId <= 0 || taste == null) throw ChatException.invalidResponse();
         // Explicit personal requests do not inherit unrelated earlier lexical search terms.
         String question = ChatTaste.searchText(context.get(context.size() - 1).text());
-        return retrieve(List.of(new AiMessage(AiMessage.Role.USER, question)), userId, taste, RecommendationCriteria.NONE, false);
+        return retrieve(List.of(new AiMessage(AiMessage.Role.USER, question)), userId, taste, RecommendationCriteria.NONE, false, context);
     }
 
     public List<CatalogCandidate> retrievePersonalized(long userId, List<AiMessage> context, ChatTaste taste, RecommendationCriteria criteria) {
@@ -106,6 +106,12 @@ public class CatalogRetriever {
     }
 
     private List<CatalogCandidate> retrieve(List<AiMessage> context, Long userId, ChatTaste taste, RecommendationCriteria requestedCriteria, boolean refinement) {
+        return retrieve(context, userId, taste, requestedCriteria, refinement, context);
+    }
+
+    // Personal search may isolate the current question while ranking still uses room-local public slots.
+    private List<CatalogCandidate> retrieve(List<AiMessage> context, Long userId, ChatTaste taste,
+            RecommendationCriteria requestedCriteria, boolean refinement, List<AiMessage> rankingContext) {
         ChatDiagnostics.phase(ChatDiagnostics.Stage.RETRIEVAL);
         var criteria = withReviewedAliasExclusions(requestedCriteria);
         // A live semantic plan is authoritative even when empty. Request wording is not a catalog keyword.
@@ -174,10 +180,14 @@ public class CatalogRetriever {
         order.add(cb.desc(cb.coalesce(content.<Long>get("viewCount"), 0L)));
         order.add(cb.asc(content.get("id")));
         query.select(cb.tuple(content,score,preference)).where(filters.toArray(Predicate[]::new)).orderBy(order);
+        // Keep raw SQL order and explanation scores. A match as strong as the best
+        // single genre can compete with stacked matches in the same MMR band.
+        int topBand = taste == null ? 0 : taste.weights().values().stream()
+                .mapToInt(Integer::intValue).filter(weight -> weight > 0).max().orElse(0);
         var ranked=em.createQuery(query).setMaxResults(MAX_CANDIDATES).setHint("jakarta.persistence.query.timeout", 2000)
                 .getResultList().stream().map(row->new CatalogReranker.Ranked(CatalogExcerpt.project(row.get(0,Content.class),criteria),
-                        row.get(1,Number.class).intValue(),row.get(2,Number.class).intValue())).toList();
-        var result = CatalogReranker.rerank(ranked,context,criteria);
+                        row.get(1,Number.class).intValue(), Math.min(topBand, row.get(2,Number.class).intValue()))).toList();
+        var result = CatalogReranker.rerank(ranked,rankingContext,criteria);
         ChatDiagnostics.retrieval(search.groups().size(), terms.size(), result.size());
         return result;
     }

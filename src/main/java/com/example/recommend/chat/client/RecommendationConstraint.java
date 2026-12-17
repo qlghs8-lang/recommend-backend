@@ -8,7 +8,7 @@ import java.util.*;
 public record RecommendationConstraint(Kind kind, String value, String source, List<String> terms) {
     public enum Kind { MEDIA, GENRE_ANY, GENRE_ALL, GENRE_EXCLUDE, YEAR_MIN, YEAR_MAX,
         MINUTES_MIN, MINUTES_MAX, EPISODE_MINUTES_MIN, EPISODE_MINUTES_MAX,
-        SETTING, TOPIC, MOOD, SITUATION, AVOID, ORDER, REFERENCE, TITLE_EXCLUDE, UNVERIFIABLE }
+        SETTING, TOPIC, STUDIO, MOOD, SITUATION, AVOID, ORDER, REFERENCE, TITLE_EXCLUDE, UNVERIFIABLE }
     public static final Set<String> GENRES = Set.of("action", "adventure", "animation", "comedy", "crime", "documentary",
             "drama", "family", "fantasy", "history", "horror", "music", "mystery", "romance", "sf", "thriller",
             "war", "western", "kids", "news", "reality", "soap", "talk", "politics", "tv_movie");
@@ -23,6 +23,10 @@ public record RecommendationConstraint(Kind kind, String value, String source, L
         if ((kind == Kind.SETTING || kind == Kind.TOPIC) && terms.isEmpty()) throw ChatException.invalidResponse();
         if (kind.name().startsWith("GENRE_") && !GENRES.contains(value)) throw ChatException.invalidResponse();
         if (kind == Kind.MEDIA && !Set.of("MOVIE", "TV").contains(value)) throw ChatException.invalidResponse();
+        if (kind == Kind.STUDIO && ProductionStudio.nameInClause(source).filter(value::equals).isEmpty()
+                && Arrays.stream(ProductionStudio.values())
+                    .noneMatch(studio -> studio.name().equals(value) && studio.sourceIn(source).filter(source::equals).isPresent()))
+            throw ChatException.invalidResponse();
         if (kind == Kind.ORDER && !Set.of("SHORTER_MOVIE", "SHORTER_EPISODE", "NEWER").contains(value)) throw ChatException.invalidResponse();
         if (kind == Kind.REFERENCE && !Set.of("ONLY_LAST", "EXCLUDE_RECENT").contains(value)) throw ChatException.invalidResponse();
         if (kind.name().startsWith("YEAR_") || kind.name().contains("MINUTES_")) {

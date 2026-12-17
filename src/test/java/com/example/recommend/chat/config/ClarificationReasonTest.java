@@ -21,11 +21,12 @@ class ClarificationReasonTest {
             assertEquals(List.of("route", "reason", "source"), variant.get("required").valueStream().map(n -> n.asString()).toList());
             assertFalse(variant.get("additionalProperties").asBoolean());
             assertEquals(1, properties.get("route").get("enum").size());
-            assertEquals(List.of("string", "null"), properties.get("reason").get("type").valueStream().map(n -> n.asString()).toList());
-            assertEquals(Clarification.Reason.values().length + 1, properties.get("reason").get("enum").size());
-            assertTrue(properties.get("reason").get("enum").valueStream().anyMatch(n -> n.isNull()));
+            String type = properties.get("reason").get("type").asString();
+            assertEquals(type, properties.get("source").get("type").asString());
+            if ("string".equals(type)) assertEquals(Clarification.Reason.values().length, properties.get("reason").get("enum").size());
+            else assertEquals("null", type);
         }
-        assertEquals(1, branches); // The recorded route-only completion has no matching provider schema branch.
+        assertEquals(2, branches); // The recorded route-only completion has no matching provider schema branch.
     }
 
     @Test void explicitGeneralClarificationPreservesLegacyPlanButAsksForGoalWithoutLookupOrGeneration() {

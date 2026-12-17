@@ -14,7 +14,7 @@ public class AiProperties {
     private String model = "";
     private int maxInputChars = 2000;
     private int maxOutputTokens = 800;
-    private int timeoutSeconds = 20;
+    private int timeoutSeconds = 45;
     private int maxConcurrent = 4;
     private int requestsPerMinute = 6;
     private int globalRequestsPerMinute = 60;

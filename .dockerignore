@@ -1,0 +1,14 @@
+**
+!pom.xml
+!src/
+!src/main/
+!src/main/java/
+!src/main/java/**
+!src/main/resources/
+!src/main/resources/redis/
+!src/main/resources/redis/**
+!src/main/resources/catalog/
+!src/main/resources/catalog/**
+!deploy/
+!deploy/application.properties
+!deploy/ReadinessProbe.java

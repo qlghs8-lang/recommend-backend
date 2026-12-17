@@ -20,10 +20,14 @@ final class CatalogReranker {
         if(!criteria.onlyIds().isEmpty()||criteria.constraints().stream().anyMatch(c->c.kind()==RecommendationConstraint.Kind.ORDER))
             return rows.stream().map(Ranked::work).toList();
         var recent=new LinkedHashSet<Long>();
+        var lastThree=new HashSet<Long>();
+        var previous=new HashSet<Long>();
         // Only bounded, owner-loaded public slots; never IDs parsed from text, private lists or external references.
         for(int i=context.size()-2, turns=0;i>=0&&turns<6;i--){
             var message=context.get(i);if(message.role()!=AiMessage.Role.ASSISTANT)continue;turns++;
             message.contentIds().stream().limit(5).forEach(recent::add);
+            if(turns==1)previous.addAll(recent);
+            if(turns<=3)lastThree.addAll(recent);
         }
         var features=new HashMap<Long,Features>();
         rows.forEach(r->features.put(r.work().id(),new Features(tokens(r.work().title(),true,20),ChatTaste.genres(r.work().genres()),tokens(r.work().overview(),false,64))));
@@ -35,9 +39,16 @@ final class CatalogReranker {
             var rank=new HashMap<Long,Integer>();for(int i=0;i<pending.size();i++)rank.put(pending.get(i).work().id(),i);
             // Greedy MMR: lambda * relevance - (1-lambda) * maximum similarity to selected items.
             while(!pending.isEmpty()){
+                // Defer repeats only inside this band. Both passes share the original ranks and MMR slate.
+                boolean hasAlternative=pending.stream().anyMatch(r->!previous.contains(r.work().id()));
                 Ranked best=null;double bestScore=Double.NEGATIVE_INFINITY;
                 for(var row:pending){
-                    var work=row.work();double relevance=1-RANK_STEP*rank.get(work.id())-(recent.contains(work.id())?RECENT_PENALTY:0);
+                    if(hasAlternative&&previous.contains(row.work().id()))continue;
+                    var work=row.work();
+                    // Keep older exposures eligible for rotation when the six-turn window is saturated.
+                    double penalty=recent.contains(work.id())?RECENT_PENALTY:0;
+                    if(lastThree.contains(work.id()))penalty+=RECENT_PENALTY;
+                    double relevance=1-RANK_STEP*rank.get(work.id())-penalty;
                     double redundancy=result.stream().mapToDouble(chosen->similarity(features.get(work.id()),features.get(chosen.id()))).max().orElse(0);
                     double score=LAMBDA*relevance-(1-LAMBDA)*redundancy;
                     // Stable original SQL order breaks exact ties. Never shuffle or create a new candidate.

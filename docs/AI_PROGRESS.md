@@ -1,3 +1,752 @@
+## 2026-12-17 Final Phase 4 실제 환경 통합 QA
+
+- **Current phase / status:** [실측 및 종료 판정](AI_FINAL_ROADMAP.md#final-phase-4--2026-12-17-실제-환경-통합-qa) Phase 4 종료, 4/5 완료.
+- **Completed in this session:** Edge 로그인·새 방·동명 역순 비교·영화 추천·매 턴 복원 통과. 치명 결함 관측 0건.
+- **Files changed:** AI_FINAL_ROADMAP.md, AI_PROGRESS.md. 제품·테스트 변경 및 Eclipse 복사 없음. 핵심 Java 6개 해시 일치.
+- **Tests run and results:** Eclipse mvnw.cmd -o spring-boot:run, npm.cmd start, node target/p4-browser.cjs. 본 실행 3/3 SSE와 GET 및 화면 일치. 이번 세션 격리 회귀 재실행 없음.
+- **Decisions / assumptions verified:** 첫 본문 수집 실패와 승인된 재실행 포함 4턴, OpenAI 5/6회, 웹 검색 0. QA 계정 정리 및 임시 서버 종료.
+- **Open issues / blockers:** 실행 DB 동명 최대 2편. 추가 승인 H2 실모델 2회 중 P4Check 합성 제목 단독 CLARIFY로 목록 생성 실패. P4Follow 고정 목록 후속 3→1과 SSE·GET 통과. 총 OpenAI 7회. 추가 호출 없음.
+- **Next single feature:** 별도 요청 시 Phase 5. 미착수.
+- **First files to inspect next session:** AGENTS.md, AI_FINAL_ROADMAP.md, AI_PROGRESS.md.
+
+## 2026-12-17 Final Phase 3 종료
+
+- **Current phase / status:** [최종 로드맵 및 장애 재현](AI_FINAL_ROADMAP.md#final-phase-3--2026-12-17-안정성과-일관성) 3/5 완료.
+- **Completed in this session:** 완료 UUID 재전송 중복 저장 재현 및 차단. 장애 세트 중복 저장·타인 접근 성공 0건. 오류 후 재시도 및 최초 완료 SSE와 GET 일치.
+- **Files changed:** ConversationStreams, IsolatedStreamChatSmoke, AI_FINAL_ROADMAP, AI_PROGRESS.
+- **Tests run and results:** python -B scripts/check_chat_streams.py 양쪽 각각 Java 800/800, HTTP/SSE 39요청 98검증 PASS. 시간·출력·도구 한도 검증. 외부 호출 0.
+- **Decisions / assumptions verified:** 단일 서버 최근 완료 키 4,096개. Eclipse target/final3-20261217-160546에 두 파일 백업, 원본·백업 및 동기화 SHA-256 일치.
+- **Open issues / blockers:** 재시작·퇴출 후 보호 없음. 실제 모델·비용·실행 DB·브라우저 미검증. 앱 미재시작. Eclipse F5 후 백엔드 중지 및 재실행 필요.
+- **Next single feature:** 별도 요청 후 Final Phase 4 실제 환경 통합 QA. 미착수.
+- **First files to inspect next session:** AGENTS.md, docs/AI_FINAL_ROADMAP.md, docs/AI_PROGRESS.md, docs/AI_FINAL_QA.md.
+
+## 2026-12-17 Final Phase 2 종료
+
+- **Current phase / status:** [최종 로드맵 및 고정 평가](AI_FINAL_ROADMAP.md#final-phase-2--2026-12-17-사전-고정) 2/5 완료.
+- **Completed in this session:** 동점 구간 최근 3턴 추가 감점. 빈 이력·동률 각각 반복 12→0/36. 우세·감점 각각 드라마 36/36 유지. 조건 위반·후보 외 ID 0.
+- **Files changed:** CatalogReranker, CatalogRetrieverTest, AI_FINAL_ROADMAP, AI_PROGRESS.
+- **Tests run and results:** 기준선 실행은 입력 변경으로 최종 해시 실패. 변경 후 python -B scripts/check_chat_streams.py 양쪽 각각 Java 800/800, HTTP/SSE 34요청 89검증 PASS. 외부 호출 0.
+- **Decisions / assumptions verified:** Eclipse target/final2-20261217-153518 백업 및 Java 2개 SHA-256 확인. 기존 선호 구간 유지.
+- **Open issues / blockers:** H2와 합성 반응 집계 기준. 실제 모델·DB·브라우저 미검증. 앱 미재시작. Eclipse F5 후 백엔드 중지 및 재실행 필요.
+- **Next single feature:** 별도 요청 후 Final Phase 3 안정성과 일관성. 미착수.
+- **First files to inspect next session:** AGENTS.md, docs/AI_FINAL_ROADMAP.md, docs/AI_PROGRESS.md, docs/AI_FINAL_QA.md.
+
+## 2026-12-17 Final Phase 1 종료
+
+- **Current phase / status:** [최종 로드맵과 상세 평가](AI_FINAL_ROADMAP.md) 1/5 완료. 아래 과거의 다음 작업 제안은 종료했다.
+- **Completed in this session:** 동명 목록의 두 순번에 대한 의미 분류와 서버 참조 검증 분리. 표현별 패치 동결.
+- **Files changed:** CatalogDetails, ChatRouter, OpenAiClient, GroundedConversationTest, AGENTS.md, AI_FINAL_ROADMAP, AI_ROADMAP, AI_PROGRESS, AI_DETAIL_LOOKUP_2026-12-16, AI_FINAL_QA.
+- **Tests run and results:** python -B scripts/check_chat_streams.py 양쪽 각각 Java 799/799, 고정 12/12 포함, HTTP/SSE 34요청 89검증 PASS. 외부 호출 0.
+- **Decisions / assumptions verified:** Eclipse target/final-phase1-20261217-152534 백업 및 Java 4개 SHA-256 일치. 기존 API와 설정 유지.
+- **Open issues / blockers:** 모델 실측·실DB·브라우저 미검증. 앱 미재시작. Eclipse F5 후 백엔드 중지 및 재실행 필요.
+- **Next single feature:** 별도 요청 후 Final Phase 2 추천 품질 및 개인화 최적화.
+- **First files to inspect next session:** AGENTS.md, AI_FINAL_ROADMAP.md의 Phase 2 인계, AI_PROGRESS.md, AI_FINAL_QA.md.
+
+## 2026-12-17 두 순번 설명해 줄래와 설명해줄래요
+
+- **Current phase / status** — [두 순번 차이 질문 반복 검증](AI_DETAIL_LOOKUP_2026-12-16.md#2026-12-17-두-순번-설명해-줄래와-설명해줄래요) 완료.
+- **Completed in this session** — 띄어쓰기 4종 지원. Eclipse target/detail-request-explain-20261217-151012 백업 후 두 파일 해시 일치.
+- **Files changed** — CatalogDetails.java, GroundedConversationTest.java, AI_DETAIL_LOOKUP_2026-12-16.md, AI_PROGRESS.md.
+- **Tests run and results** — 양쪽 python -B scripts/check_chat_streams.py 각각 Java 795/795, HTTP 34요청 89검증 통과. 실제 OpenAI 18회, 14개 방 36턴 통과.
+- **Decisions / assumptions verified** — 각각 4/4, 역순·오류 번호 및 SSE·GET 일치. 첫 12개 방 후속 20턴 추가 호출 0회.
+- **Open issues / blockers** — 합성 H2·TMDB 대역 사용. 운영 DB·브라우저 미검증. Eclipse F5 후 백엔드 재실행 필요.
+- **Next single feature** — 알려 줄래·알려줄래요 지원 제안.
+- **First files to inspect next session** — AGENTS.md, AI_PROGRESS.md, AI_DETAIL_LOOKUP_2026-12-16.md, CatalogDetails.java, GroundedConversationTest.java.
+
+## 2026-12-17 두 순번 설명해 줘와 설명해줘요
+
+- **Current phase / status** — [두 표현 반복 검증](AI_DETAIL_LOOKUP_2026-12-16.md#2026-12-17-두-순번-설명해-줘와-설명해줘요) 완료.
+- **Completed in this session** — 띄어쓰기 4종 지원. Eclipse target/detail-short-explain-20261217-150107 백업 후 두 파일 해시 일치.
+- **Files changed** — CatalogDetails.java, GroundedConversationTest.java, AI_DETAIL_LOOKUP_2026-12-16.md, AI_PROGRESS.md.
+- **Tests run and results** — 양쪽 python -B scripts/check_chat_streams.py 각각 Java 795/795, HTTP 34요청 89검증 통과. 실제 OpenAI 18회, 14개 방 36턴 통과.
+- **Decisions / assumptions verified** — 각 표현 4/4, 역순·오류 번호 및 SSE·GET 일치. 첫 12개 방 후속 20턴 추가 호출 0회.
+- **Open issues / blockers** — 합성 H2·TMDB 대역, 브라우저 미검증. Eclipse F5 후 백엔드 재실행 필요.
+- **Next single feature** — 설명해 줄래·설명해줄래요 지원 제안.
+- **First files to inspect next session** — 위 검증 기록, CatalogDetails.java, GroundedConversationTest.java.
+
+## 2026-12-17 두 순번 차이 설명 요청
+
+- **Current phase / status** — [설명 요청 검증 기록](AI_DETAIL_LOOKUP_2026-12-16.md#2026-12-17-두-순번-차이-설명-요청) 완료.
+- **Completed in this session** — 설명해 주세요·설명해주세요 지원. Eclipse target/detail-explain-20261217-145729 백업 후 두 파일 해시 일치.
+- **Files changed** — CatalogDetails.java, GroundedConversationTest.java, AI_DETAIL_LOOKUP_2026-12-16.md, AI_PROGRESS.md.
+- **Tests run and results** — 양쪽 python -B scripts/check_chat_streams.py 각각 Java 794/794, HTTP 34요청 89검증 PASS. 실제 OpenAI 18회, 14개 방 36턴 통과.
+- **Decisions / assumptions verified** — 표현별 4/4, 오류 번호·역순 및 SSE·GET 일치. 첫 12개 방 후속 20턴 추가 호출 0회.
+- **Open issues / blockers** — 합성 H2·TMDB 대역 사용, 브라우저 미검증. Eclipse F5 후 백엔드 재실행 필요.
+- **Next single feature** — 설명해 줘·설명해줘요 지원 제안.
+- **First files to inspect next session** — 위 검증 기록, CatalogDetails.java, GroundedConversationTest.java.
+
+## 2026-12-17 두 순번 차이 질문 존댓말 종결
+
+- **Current phase / status** — [존댓말 종결 검증표](AI_DETAIL_LOOKUP_2026-12-16.md#2026-12-17-두-순번-차이-질문-존댓말-종결) 완료.
+- **Completed in this session** — 다른지 알려 주세요·알려주세요 지원. Eclipse target/detail-polite-20261217-144257 백업 후 두 파일 해시 일치.
+- **Files changed** — CatalogDetails, GroundedConversationTest, AI_DETAIL_LOOKUP_2026-12-16.md, AI_PROGRESS.md.
+- **Tests run and results** — 양쪽 python -B scripts/check_chat_streams.py 각각 Java 793/793, HTTP 34요청 89검증 PASS. 실제 OpenAI 18회, 14대화 36턴 통과.
+- **Decisions / assumptions verified** — 표현별 4/4, 축소 목록 역순·오류 번호 및 SSE·GET 일치. 첫 12개 방 후속 20턴 추가 호출 0회.
+- **Open issues / blockers** — 합성 H2·TMDB 대역, 브라우저 미검증. Eclipse F5 후 백엔드 중지·재실행 필요.
+- **Next single feature** — ‘어떤 점이 다른지 설명해 주세요’ 지원 제안.
+- **First files to inspect next session** — 위 검증표, CatalogDetails, GroundedConversationTest.
+
+## 2026-12-17 두 순번 차이 질문의 어떤 점이와 어떤 점에서
+
+- **Current phase / status** — [어떤 점이·어떤 점에서 검증표](AI_DETAIL_LOOKUP_2026-12-16.md#2026-12-17-두-순번-차이-질문의-어떤-점이와-어떤-점에서) 완료.
+- **Completed in this session** — 두 표현 지원. Eclipse target/detail-point-20261217-143728 백업 및 Java 두 파일 해시 일치.
+- **Files changed** — CatalogDetails, GroundedConversationTest, AI_DETAIL_LOOKUP_2026-12-16.md, AI_PROGRESS.md.
+- **Tests run and results** — 작업본 소켓 권한 오류 해소 후 양쪽 python -B scripts/check_chat_streams.py 각각 Java 792/792, HTTP 34요청 89검증 PASS. 실제 OpenAI 18회, 14/14대화 36/36턴 통과.
+- **Decisions / assumptions verified** — 표현별 4/4, 축소 목록 역순·중복·범위 밖 및 SSE·GET 일치. 혼합 제외는 자동 검사.
+- **Open issues / blockers** — 합성 H2·TMDB 대역, 브라우저 미검증. Eclipse F5 후 백엔드 중지·재실행 필요.
+- **Next single feature** — ‘어떤 점이 다른지 알려 주세요’ 존댓말 종결 지원 제안.
+- **First files to inspect next session** — 위 검증표, CatalogDetails, GroundedConversationTest.
+
+## 2026-12-17 두 순번 차이 질문의 면에서와 측면에서
+
+- **Current phase / status** — [면에서·측면에서 지원 및 반복 검증](AI_DETAIL_LOOKUP_2026-12-16.md#2026-12-17-두-순번-차이-질문의-면에서와-측면에서) 완료.
+- **Completed in this session** — 다섯 항목 뒤 표현 확장, Eclipse target/detail-aspect-20261217-142831 백업 및 Java 두 파일 해시 일치.
+- **Files changed** — CatalogDetails, GroundedConversationTest, AI_DETAIL_LOOKUP_2026-12-16.md, AI_PROGRESS.md.
+- **Tests run and results** — 양쪽 python -B scripts/check_chat_streams.py 각각 Java 791/791 및 HTTP 34요청 89검증 PASS. 실제 OpenAI 18회, 14/14대화 36/36턴 통과.
+- **Decisions / assumptions verified** — 두 표현 각 4/4, 축소 목록 역순·중복·범위 밖 및 SSE·GET 일치. 혼합 제외는 자동 테스트로 확인.
+- **Open issues / blockers** — 합성 H2·TMDB 대역, 브라우저 미검증. Eclipse F5 후 백엔드 중지·재실행 필요.
+- **Next single feature** — 두 순번 차이 질문의 ‘어떤 점이·어떤 점에서’ 지원.
+- **First files to inspect next session** — 위 검증표, CatalogDetails, GroundedConversationTest.
+
+## 2026-12-17 두 순번 차이 질문의 조사와 수식어
+
+- **Current phase / status** — [조사와 수식어 지원 및 반복 검증](AI_DETAIL_LOOKUP_2026-12-16.md#2026-12-17-두-순번-차이-질문의-조사와-수식어) 완료.
+- **Completed in this session** — 차이 질문 규칙 확장, Eclipse target/detail-particle-20261217-142245 백업 및 Java 2개 해시 일치.
+- **Files changed** — CatalogDetails, GroundedConversationTest, AI_DETAIL_LOOKUP_2026-12-16.md, AI_PROGRESS.md.
+- **Tests run and results** — 양쪽 python -B scripts/check_chat_streams.py Java 790/790, HTTP 34요청 89검증 PASS. 실제 OpenAI 18회, 14/14대화 36/36턴 통과.
+- **Decisions / assumptions verified** — 대표 질문 8/8, 축소 목록 역순·중복·범위 밖, 정정·추천, SSE·GET 일치. 혼합 질문 제외는 자동 테스트로 확인.
+- **Open issues / blockers** — 합성 H2·TMDB 대역, 브라우저 미검증. Eclipse F5 후 백엔드 중지·재실행 필요.
+- **Next single feature** — 장르 면에서·측면에서 등 항목 뒤 표현 지원.
+- **First files to inspect next session** — 위 검증표, CatalogDetails, GroundedConversationTest.
+
+## 2026-12-17 동명 목록 차이 질문
+
+- **Current phase / status** — [두 순번 차이 질문과 반복 검증](AI_DETAIL_LOOKUP_2026-12-16.md#2026-12-17-동명-목록-차이-질문) 완료.
+- **Completed in this session** — 기존 비교 경로에 차이 표현 추가. Eclipse target/detail-diff-20261217-103647 백업 및 Java 2개 해시 일치.
+- **Files changed** — CatalogDetails, GroundedConversationTest, AI_DETAIL_LOOKUP_2026-12-16.md, AI_PROGRESS.md.
+- **Tests run and results** — 양쪽 python -B scripts/check_chat_streams.py Java 789/789, HTTP 34요청 89검증 PASS. 실제 OpenAI 18회, 14/14대화 36/36턴 통과.
+- **Decisions / assumptions verified** — 장르 원문 8/8, 축소 목록 역순·중복·범위 밖, 단일 정정, 추천, SSE·GET 일치.
+- **Open issues / blockers** — 합성 H2·TMDB 대역. 브라우저 미검증. Eclipse F5 후 백엔드 중지·재실행 필요.
+- **Next single feature** — ‘1번과 2번은 장르에 어떤 차이가 있어?’ 등 조사·수식어 포함 질문 지원.
+- **First files to inspect next session** — 위 검증표, CatalogDetails, GroundedConversationTest.
+
+## 2026-12-17 동명 목록 두 순번 비교
+
+- **Current phase / status** — [명시적 비교와 실제 연동 검증](AI_DETAIL_LOOKUP_2026-12-16.md#2026-12-17-동명-목록-두-순번-비교) 완료.
+- **Completed in this session** — 서버에서 두 순번 비교 계획 생성, 중복·범위 밖 번호 재질문. Eclipse target/detail-pair-20261217-094302 백업 및 Java 3개 SHA-256 일치.
+- **Files changed** — CatalogDetails, ChatRouter, GroundedConversationTest, AI_DETAIL_LOOKUP_2026-12-16.md, AI_PROGRESS.md.
+- **Tests run and results** — 양쪽 python -B scripts/check_chat_streams.py Java 788/788, HTTP 34요청 89검증 PASS. 실제 OpenAI 18회, 14/14대화 36/36턴 통과.
+- **Decisions / assumptions verified** — 원문 8/8, 축소 목록 역순 비교, 단일 정정, 추천, SSE·GET 일치. 비교 턴 모델 호출 없음.
+- **Open issues / blockers** — 과거 오류 필드 미확정. 합성 H2·TMDB 대역. Eclipse F5 후 백엔드 중지·재실행 필요.
+- **Next single feature** — 동명 목록 두 순번의 장르 등 차이 질문 안정화.
+- **First files to inspect next session** — 위 검증표, CatalogDetails, ChatRouter, GroundedConversationTest.
+
+## 2026-12-17 순번 부정과 정정
+
+- **Current phase / status** — [순번 부정·정정 검증표](AI_DETAIL_LOOKUP_2026-12-16.md#2026-12-17-순번-부정과-정정) 완료.
+- **Completed in this session** — 명확한 정정만 적용, 부정·상충 시 목록 유지와 재선택. Eclipse target/detail-correction-20261217-093012 백업 후 Java 3개 SHA-256 일치.
+- **Files changed** — CatalogDetails, CatalogDetailsTest, GroundedConversationTest, AI_DETAIL_LOOKUP_2026-12-16.md, AI_PROGRESS.md.
+- **Tests run and results** — 요청 한도에 걸린 테스트 분리 후 양쪽 python -B scripts/check_chat_streams.py Java 787/787, HTTP 34요청 89검증 PASS. 실제 OpenAI 총 26회, 순번 12/12대화 42/42턴 통과.
+- **Decisions / assumptions verified** — 표시 ID 제한, 축소·동률 목록 재선택, 완료 턴 SSE·GET 일치.
+- **Open issues / blockers** — 비교 대조군 최초 1/2 성공, 추가 2/2 성공. 합성 H2·TMDB 대역. Eclipse F5 후 백엔드 중지·재실행 필요.
+- **Next single feature** — 동명 목록 순번 비교의 간헐적 DETAIL 오류 방지.
+- **First files to inspect next session** — 위 검증표, ChatRouter, CatalogDetails, GroundedConversationTest.
+
+## 2026-12-17 표시 범위 밖 순번과 재선택
+
+- **Current phase / status** — [순번 재선택 검증표](AI_DETAIL_LOOKUP_2026-12-16.md#2026-12-17-표시-범위-밖-순번과-재선택) 완료.
+- **Completed in this session** — 목록·번호 유지, 직전 안내 교체. Eclipse target/detail-ordinal-20261217-092141 백업 후 Java 3개 동기화 및 SHA-256 일치.
+- **Files changed** — CatalogDetails, CatalogDetailsTest, GroundedConversationTest, AI_DETAIL_LOOKUP_2026-12-16.md, AI_PROGRESS.md.
+- **Tests run and results** — 기존 예외 기대 1건 조정 후 양쪽 python -B scripts/check_chat_streams.py 각각 Java 786/786, HTTP 34요청 89검증 PASS. OrdinalProbe 실제 OpenAI 18회, 16/16대화 58/58턴 통과.
+- **Decisions / assumptions verified** — 축소 목록과 동률 목록 재선택, 미표시 작품 제외, SSE·GET 일치.
+- **Open issues / blockers** — 합성 H2·TMDB 대역. Eclipse F5 후 백엔드 중지·재실행 필요.
+- **Next single feature** — 순번 부정·정정 표현에서 오선택 방지.
+- **First files to inspect next session** — 위 검증표 마지막 절, CatalogDetails, CatalogDetailsTest, GroundedConversationTest.
+
+## 2026-12-17 동명 후보 교집합 무결과
+
+- **Current phase / status** — [교집합 무결과 검증표](AI_DETAIL_LOOKUP_2026-12-16.md#2026-12-17-표시-후보의-교집합이-비었을-때) 완료.
+- **Completed in this session** — 직전 목록과 번호 유지, 중복 안내 방지. Eclipse target/detail-empty-20261217-090604 백업 후 Java 2개 동기화 및 SHA-256 일치.
+- **Files changed** — CatalogDetails, CatalogDetailsTest, AI_DETAIL_LOOKUP_2026-12-16.md, AI_PROGRESS.md.
+- **Tests run and results** — 양쪽 python -B scripts/check_chat_streams.py Java 786/786, HTTP 34요청 89검증 PASS. Eclipse 첫 방 생성 시간 초과 후 단독 재실행 통과. EmptyProbe 실제 OpenAI 18회, 16/16대화 50/50턴.
+- **Decisions / assumptions verified** — 표시 범위 밖 추가 등록작 제외, 축소 목록 재선택, SSE·GET 일치.
+- **Open issues / blockers** — 합성 H2·TMDB 대역. Eclipse F5 후 백엔드 중지·재실행 필요.
+- **Next single feature** — 표시 범위 밖 순번 입력 후 목록 유지와 재선택.
+- **First files to inspect next session** — 위 검증표 마지막 절, CatalogDetails, CatalogDetailsTest.
+
+## 2026-12-17 연속 공통 범위
+
+- **Current phase / status** — [연속 범위 검증표](AI_DETAIL_LOOKUP_2026-12-16.md) 완료.
+- **Completed in this session** — 정정 전 연속 범위 교집합과 충돌 보류. Eclipse target/detail-chain-20261217-085938 백업 후 Java 2개 동기화 및 SHA-256 일치.
+- **Files changed** — CatalogDetails, CatalogDetailsTest, AI_DETAIL_LOOKUP_2026-12-16.md, AI_PROGRESS.md.
+- **Tests run and results** — 양쪽 python -B scripts/check_chat_streams.py 각각 Java 786/786, HTTP 34요청 89검증 PASS. ChainProbe 실제 OpenAI 연동 16/16대화 42/42턴, 모델 호출 18회.
+- **Decisions / assumptions verified** — 범위 순서 교환·반복, 충돌·동률·날짜 미상 재선택, SSE·GET 일치.
+- **Open issues / blockers** — 합성 H2·TMDB 대역. Eclipse F5 후 백엔드 중지·재실행 필요.
+- **Next single feature** — 양립 가능한 조건의 일치작이 없을 때 표시 목록 유지와 재선택.
+- **First files to inspect next session** — 위 검증표 마지막 절, CatalogDetails, CatalogDetailsTest.
+
+## 2026-12-17 안에서·가운데 공통 범위
+
+- **Current phase / status** — [공통 범위 확장 검증표](AI_DETAIL_LOOKUP_2026-12-16.md) 완료.
+- **Completed in this session** — 안에서·가운데·가운데서 지원. Eclipse target/detail-range-20261217-085210 백업 후 Java 2개 동기화 및 SHA-256 일치.
+- **Files changed** — CatalogDetails, CatalogDetailsTest, AI_DETAIL_LOOKUP_2026-12-16.md, AI_PROGRESS.md.
+- **Tests run and results** — 양쪽 python -B scripts/check_chat_streams.py 각각 Java 786/786, HTTP 34요청 89검증 PASS. 실제 OpenAI 연동 16/16대화 42/42턴 통과, 모델 호출 18회.
+- **Decisions / assumptions verified** — 단순 수식·충돌 보류, 동률·미상 재선택, SSE·GET 일치.
+- **Open issues / blockers** — 합성 H2·TMDB 대역. 첫 범위 경계만 처리. Eclipse F5 후 백엔드 중지·재실행 필요.
+- **Next single feature** — 연속된 공통 범위의 교집합과 충돌 처리.
+- **First files to inspect next session** — 위 검증표 마지막 절, CatalogDetails, CatalogDetailsTest.
+
+## 2026-12-17 정정 전 매체·연도 범위
+
+- **Current phase / status** — [공통 범위 검증표](AI_DETAIL_LOOKUP_2026-12-16.md) 완료.
+- **Completed in this session** — 명시된 공통 조건 병합, 충돌·불명확 시 목록 유지. Eclipse target/detail-scope-20261217-082629 백업 및 Java 2개 SHA-256 일치.
+- **Files changed** — CatalogDetails, CatalogDetailsTest, AI_DETAIL_LOOKUP_2026-12-16.md, AI_PROGRESS.md.
+- **Tests run and results** — 양쪽 python -B scripts/check_chat_streams.py 각각 Java 786/786, HTTP 34요청 89검증 PASS. 실제 OpenAI 연동 16/16대화 42/42턴 통과, 모델 호출 18회.
+- **Decisions / assumptions verified** — ‘중/중에/중에서’ 범위, 표시 ID 제한, 동률·날짜 미상·재선택 및 SSE·GET 일치.
+- **Open issues / blockers** — 합성 H2·TMDB 대역. 범위 표현 제한. Eclipse F5 후 백엔드 중지·재실행 필요.
+- **Next single feature** — ‘안에서’, ‘가운데’ 공통 범위 표현 지원.
+- **First files to inspect next session** — 위 검증표 마지막 절, CatalogDetails, CatalogDetailsTest.
+
+## 2026-12-17 상대 시점 부정·정정·상충 처리
+
+- **Current phase / status** — [동명 후보 오선택 방지 검증표](AI_DETAIL_LOOKUP_2026-12-16.md) 완료.
+- **Completed in this session** — 명확한 정정만 재조회하고 나머지는 목록 유지·재질문. Eclipse target/detail-guard-20261217-082031 백업 및 Java 2개 SHA-256 일치.
+- **Files changed** — CatalogDetails, CatalogDetailsTest, AI_DETAIL_LOOKUP_2026-12-16.md, AI_PROGRESS.md.
+- **Tests run and results** — python -B scripts/check_chat_streams.py 작업본 연결 권한 오류 후 재실행 및 Eclipse 각각 Java 786/786, HTTP 34요청 89검증 PASS. 실제 OpenAI 연동 최종 16대화 42턴 통과, 18회 호출.
+- **Decisions / assumptions verified** — 분류 전 전체 문장 검사. 동률·날짜 미상·순번 재선택과 SSE·GET 일치.
+- **Open issues / blockers** — 합성 H2·TMDB 대역. 미등록 표현과 정정 전 조건 범위 한계. Eclipse F5 및 백엔드 중지·재실행 필요.
+- **Next single feature** — 정정 전 매체·연도의 적용 범위 판별.
+- **First files to inspect next session** — 위 검증표 마지막 절, CatalogDetails, CatalogDetailsTest.
+
+## 2026-12-17 자유문 상대 공개 시점 선택
+
+- **Current phase / status** — [실제 OpenAI 반복 검증표](AI_DETAIL_LOOKUP_2026-12-16.md). 최종 16/16 대화, 50/50턴 ID·SSE·GET 일치.
+- **Completed in this session** — SELECT_RELEASE 분류와 서버 날짜 비교 연결. Eclipse target/detail-relative-20261217-081250 및 081448 백업 후 Java 7개 SHA-256 일치.
+- **Files changed** — ChatIntent, ClassifierPlan, OpenAiClient, ChatRouter, CatalogDetails, ClassifierPlanTest, CatalogDetailsTest 및 문서 2개.
+- **Tests run and results** — 양쪽 python -B scripts/check_chat_streams.py 각각 Java 786/786, HTTP 34요청 89검증 PASS. 실제 모델 최종 상대 선택 10/10, 대조 6/6, 사용량 보고 44회.
+- **Decisions / assumptions verified** — 직전 동명 목록의 표시 ID만 재조회. 스키마 방향 필드 누락과 기존 계획 직렬화 회귀 7건 수정.
+- **Open issues / blockers** — 안내 문구·모델 의미 판단 의존. 합성 H2·TMDB 대역, 운영 앱 미검증. Eclipse F5 후 백엔드 중지·재실행 필요.
+- **Next single feature** — 부정·정정·상충 단서가 섞인 자유문에서 상대 시점 오선택 방지.
+- **First files to inspect next session** — 위 검증표, ClassifierPlan, OpenAiClient, CatalogDetails, ClassifierPlanTest.
+
+## 2026-12-17 동명 공개일 동률·미상
+
+- **Current phase / status** — [실제 OpenAI 검증표](AI_DETAIL_LOOKUP_2026-12-16.md). 상대 선택 0/10 → 10/10, 최종 38턴 ID·SSE·GET 일치.
+- **Completed in this session** — 표시 후보의 날짜 비교, 동률·미상 사유와 재선택 목록 유지. Eclipse target/detail-date-20261217-080617 백업 및 Java 2개 SHA-256 일치.
+- **Files changed** — CatalogDetails, CatalogDetailsTest, 이 기록과 검증표.
+- **Tests run and results** — 양쪽 python -B scripts/check_chat_streams.py 각각 Java 785/785, HTTP 34요청 89검증 PASS. 최종 DateProbe 실제 모델 20회, 서버 처리 18턴.
+- **Decisions / assumptions verified** — 연도·매체 적용 후 공개일 전체 비교. 동률은 공동 후보만, 날짜 누락은 비교 대상 전체 유지.
+- **Open issues / blockers** — 안내 문구·선택 문법 의존. 합성 H2·TMDB 대역, 운영 앱 미검증. Eclipse F5 후 백엔드 중지·재실행 필요.
+- **Next single feature** — 자유문 상대 시점 선택을 구조화해 서버 날짜 비교로 연결.
+- **First files to inspect next session** — 위 검증표, OpenAiClient, ClassifierPlan, ChatRouter, CatalogDetails.
+
+## 2026-12-17 동명 복합 조건·간접 선택
+
+- **Current phase / status** — [실제 OpenAI 반복 검증](AI_DETAIL_LOOKUP_2026-12-16.md). 최종 20/20 대화, 60/60턴 ID·SSE·GET 일치.
+- **Completed in this session** — 표시 후보 조건 교집합·명시 순번 재조회, DETAIL 참조·제목·ID 스키마 분리. Eclipse target/detail-compound-20261217-075627 및 075809 백업, Java 8개 SHA-256 일치.
+- **Files changed** — CatalogDetails, ClassifierPlan, OpenAiClient, CatalogDetailsTest, GroundedConversationTest, DurationClarificationTest, ExplanationPlanTest, OpenAiClientTest 및 문서 2개.
+- **Tests run and results** — 양쪽 python -B scripts/check_chat_streams.py 각각 Java 783 PASS, HTTP 34요청 89검증 PASS. 최종 실제 모델 사용량 보고 44회, 서버 처리 16턴.
+- **Decisions / assumptions verified** — 복합 조건 7/10 → 10/10. 조건 조합 적용 후 간접 표현·대조 5/10 → 최종 10/10. 질문별 분기 없음.
+- **Open issues / blockers** — 합성 H2·TMDB 대역. 안내 문구와 자유문 모델 판단 의존. 운영 DB·앱 미검증. Eclipse F5 후 백엔드 중지·재실행 필요.
+- **Next single feature** — 날짜 동률·미상 후보에서 상대 시점 선택 보류와 재질문 후 참조 검증.
+- **First files to inspect next session** — 위 검증 기록, CatalogDetails, OpenAiClient, GroundedConversationTest.
+
+## 2026-12-17 동명 작품 선택 후 후속 참조
+
+- **Current phase / status** — [반복 검증 기록](AI_DETAIL_LOOKUP_2026-12-16.md). 선택 단계 6/15 → 15/15, 수정 후 전체 45턴 SSE·GET 일치.
+- **Completed in this session** — 직전 동명 후보 ID 안에서 매체·연도 조건 재조회. 순번 재선택·대명사 참조 지침 보강. Eclipse target/detail-follow-20261217-074618 백업 후 Java 4개 SHA-256 일치.
+- **Files changed** — CatalogDetails, ChatRouter, OpenAiClient, CatalogDetailsTest 및 문서 2개.
+- **Tests run and results** — 실제 OpenAI FollowProbe 수정 후 사용량 보고 36회, 로컬 선택 9턴. 양쪽 python -B scripts/check_chat_streams.py 각각 Java 782/782, HTTP 34요청 89검증 PASS.
+- **Decisions / assumptions verified** — 수정 전 DETAIL AI_INVALID_RESPONSE 9건. 현재 질문의 제목·ID 검증 유지. 조건 충돌과 목록 밖 ID 차단 확인.
+- **Open issues / blockers** — 합성 H2·TMDB 대역. 안내 문구와 짧은 조건 문법에 의존. 운영 DB·앱 미검증. Eclipse F5 후 백엔드 중지·재실행 필요.
+- **Next single feature** — 복합 조건과 자유문 선택 시 참조 안정성 평가.
+- **First files to inspect next session** — 위 검증 기록, CatalogDetails, ChatRouter, CatalogDetailsTest.
+
+## 2026-12-16 Recommend 화면 리뉴얼
+
+- **Current phase / status** — 목업 11장 기반 UI 적용, 로컬 프로덕션 빌드 확인.
+- **Completed in this session** — 공통 헤더, 홈·검색·상세·프로필·진입·가입 화면과 공개 이미지 GET 구현. Eclipse target/artwork-20261216174216 백업. Java 3개 SHA-256 일치, SecurityConfig는 실행본 Swagger 설정을 보존한 예상 결과 해시 일치.
+- **Files changed** — 프론트 Cinema, HomePage, ContentDetailModal, MyPage, MainPage, LoginPage, TermsPage, RegisterPage, CompletePage, HomePage.test, PhoneVerification.test. 백엔드 ArtworkController, SecurityConfig 및 ArtworkControllerTest, SecurityFilterChainTest.
+- **Tests run and results** — npm.cmd test -- --watchAll=false --runInBand 141/141, npm.cmd run build 성공. 최초 샌드박스 Maven 정지 후 일반 환경에서 .\mvnw.cmd test '-Dtest=ArtworkControllerTest,SecurityFilterChainTest' 양쪽 각 2/2. Chrome 모의 API와 카탈로그로 390/768/1024/1440/1920px 확인, target/ui-preview 캡처 20장.
+- **Decisions / assumptions verified** — GET /public/artwork는 조회수 상위 20개 중 허용된 TMDB 이미지 URL만 반환. POST와 기존 인기 목록은 비로그인 차단. 기존 채팅 인라인 상세 유지.
+- **Open issues / blockers** — 실제 로그인·SMS·데이터 변경 미검증. 약관 본문은 기존 요약 유지. Eclipse F5 후 백엔드 재실행 필요.
+- **Next single feature** — 재실행한 앱에서 실제 로그인 전후 이미지·추천·찜 연동 확인.
+- **First files to inspect next session** — Cinema.js, HomePage.js, ArtworkController.java.
+
+## 2026-12-16 다단어·동명 상세 조회
+
+- **Current phase / status** — [후속 검증표](AI_DETAIL_LOOKUP_2026-12-16.md). 실제 OpenAI 후보 수 일치 29/36 → 36/36.
+- **Completed in this session** — 인용부호·선두 형식 및 연도 처리, 카탈로그 기반 소유격 조사 판별. SSE·GET 일치 72/72.
+- **Files changed** — ClassifierPlan, OpenAiClient, CatalogDetails, ClassifierPlanTest, CatalogDetailsTest 및 문서 2개. Eclipse Java 5개 target/detail-multi-20261216-172920 백업 후 SHA-256 일치.
+- **Tests run and results** — python -B scripts/check_chat_streams.py 양쪽 각 Java 781 PASS, HTTP 34요청 89검증 PASS. 작업본 최초 loopback 오류 85건은 허용 환경 재실행으로 해소. 작업본 0dd931716f584a8f9ca22b77bbe472a7, Eclipse 9dbb78ab34ba4d82af1dfac5bd0ae791.
+- **Decisions / assumptions verified** — 동명 3건, 매체·연도별 2건, 조건 충돌 0건 유지. 원 제목 우선.
+- **Open issues / blockers** — 모델 조사 포함 1건 서버 보정. 합성 H2·TMDB 대역. 앱 재시작 안 함. Eclipse F5 후 백엔드 재실행 필요.
+- **Next single feature** — 동명 후보 선택 후 후속 참조 안정성 평가.
+- **First files to inspect next session** — 위 검증표, ChatRouter, CatalogDetails, GroundedConversationTest.
+
+## 2026-12-16 동일 작품 상세 조회와 실패 진단
+
+- **Current phase / status** — [분석·재현 기록](AI_DETAIL_LOOKUP_2026-12-16.md). 최종 실제 OpenAI 원 질문 20/20, 대조 5/5 통과.
+- **Completed in this session** — 제목 경계와 매체·연도 근거 분리, 명시 형식 누락 보완, 제목 없음·매체·연도·동명 조건 충돌 진단. 사용자 질문별 예외 없음.
+- **Files changed** — OpenAiClient, ClassifierPlan, CatalogDetails, ChatDiagnostics 및 테스트 7개, 문서 2개. Eclipse Java 11개 원본 백업 후 SHA-256 일치. 설정·기존 문서 차이 보존.
+- **Tests run and results** — 양쪽 `python -B scripts/check_chat_streams.py` 각각 780 PASS, HTTP 34요청 89검증 PASS. 실제 격리 RepeatProbe 전체 84턴, 최종 25턴 SSE 완료·저장 일치.
+- **Decisions / assumptions verified** — 중간 반복에서 TITLE_BOUNDARY 2/10 및 TV 누락 재현. 최종 TV·연도 불일치 각각 의도한 0건. 무조건적인 조건 완화 없음.
+- **Open issues / blockers** — 과거 trace의 구체적 추출값 미상. H2 합성 자료와 TMDB 대역 사용. 실행 앱 재시작·운영 DB 미검증. Eclipse F5 후 백엔드 중지·재실행 필요.
+- **Next single feature** — 다양한 다단어 제목과 동명 작품을 대상으로 분류 안정성 평가 확대.
+- **First files to inspect next session** — 위 기록, ClassifierPlan.java, CatalogDetails.java, ClassifierPlanTest.java.
+
+## 2026-12-16 CLASSIFY 실제 OpenAI 및 SSE 확인
+- **Current phase / status** — 실제 모델 분류 11/11, AI_INVALID_RESPONSE 0. 과거 13:35 실패 필드는 미확정.
+- **Completed in this session** — 격리 H2·합성 JWT·로컬 HTTP, 실제 OpenAiClient, TMDB 대역. 매번 새 방에서 SF·회당 시간·제작사·개봉 연도·기법 설명·영문 제외·배경·비교 8건과 대조 3건. classify 진입 trace와 CHAT_DIAGNOSTIC 대조, started/progress/heartbeat/completed 및 GET 이력 2개 일치. 토큰 단위 출력 검사는 아님.
+- **Files changed** — 이 기록만. 임시 LiveProbe/LiveFactory 및 live.log, userlive.log, control.log는 target/chat-sse-20261211/runs/1673b4ce4f734c8ba9b7373f2ccb59f0 아래. 대조용으로 LiveProbe 질문 교체. 기존 CLASSIFY 소스 2개·테스트 4개 Eclipse SHA-256 일치, 복사·재시작 없음.
+- **Tests run and results** — python -B scripts/check_chat_streams.py 첫 샌드박스 루프백 실패 후 허용 환경에서 작업본·Eclipse 각 777 PASS, HTTP 34요청 89검증 PASS. 실제 호출은 별도 java @cp.args LiveProbe로 실행.
+- **Decisions / assumptions verified** — 최초 상속 환경 1건은 401 AUTH_OR_ACCESS → AI_UNAVAILABLE → SSE error (814da164-819b-4aee-8b39-578ae8176495). 기존 check_web_activation.ps1처럼 Windows User의 OPENAI_API_KEY와 AI_MODEL을 자식 프로세스에 연결해 해소. 이후 11턴 13회 사용량 보고. 제품 검증·사전 라우팅 변경 없음.
+- **Open issues / blockers** — 합성 MOVIE 한 건뿐. ‘우주 탐험의 개봉 연도를 알려 줘’ 최초 DETAIL_NOT_FOUND(1772354f-de13-4d90-9681-b8ea2222a5a8), 동일 재시도 및 제목 표시 대조는 정확한 제목으로 각 1건 조회. 최초 추출 필드 미확정. ‘회당 삼십 분 이내인 추리 드라마를 찾고 있어’ REQUEST_GOAL, 숫자와 TV·추천 명시 대조는 RECOMMEND/NO_CANDIDATES. 추천 품질·실행 중 Eclipse 앱은 미검증.
+- **Next single feature** — 같은 합성 제목 조회를 반복해 제목 일치 여부와 매체·연도 필터별 누락 원인을 구분.
+- **First files to inspect next session** — CatalogDetails.java, ClassifierPlan.java, ChatDiagnostics.java 및 위 대조 로그.
+
+## 2026-12-16 AI 채팅 디자인 개편
+
+- **Current phase / status** — React /chat 구현 및 합성 데이터 브라우저 확인 완료.
+- **Completed in this session** — 추천 질문 4개, 대화 서랍, 3열 카드와 선택 목록, 비모달 상세 패널·시트, 이미지 대체와 스크롤 복원.
+- **Files changed** — recommend-front/src/components의 ChatPage.js·css·test.js, ChatRecommendation.js, ChatContentDetail.js·test.js, ContentDetailModal.js, ChatSkyline.svg 및 이 기록.
+- **Tests run and results** — 프론트에서 npm.cmd test -- --watchAll=false --runInBand 140/140, npm.cmd run build 성공. node scripts/qa6-mobile.cjs 기본 및 --touch 200건 이력 오차 ≤0.5px. 임시 target/design.cjs Chrome 합성 응답 1440·900·390·320px 상세 중 입력 및 닫기 위치 복원 확인.
+- **Decisions / assumptions verified** — 방이 없으면 질문 선택 시 생성 후 초안만 채움. TMDB는 외부 링크 유지. 서버 소스 변경과 Eclipse 동기화 없음.
+- **Open issues / blockers** — 실제 로그인·모델·포스터·실기기 키보드는 미검증. npm.cmd start 후 로그인해 /chat에서 확인.
+- **Next single feature** — 기존 CLASSIFY 실환경 확인 과제 유지.
+- **First files to inspect next session** — 아래 CLASSIFY 기록 및 ClassifierPlan.java, OpenAiClient.java.
+
+## 2026-12-16 CLASSIFY 응답 검증
+
+- **Current phase / status** — 분류 스키마와 서버 검증 불일치 수정. 13:35 실패 필드는 미확정.
+- **Completed in this session** — 매체와 인용문, 확인 사유와 근거의 조합을 스키마에서 제한. 제작사 원문 지침 통일. Eclipse target/classify-backup-20261216162946 백업 후 6개 동기화 및 SHA-256 일치.
+- **Files changed** — ClassifierPlan, OpenAiClient, OpenAiClientTest, ClarificationReasonTest, DurationClarificationTest, TitleBoundaryPlanTest 및 이 기록.
+- **Tests run and results** — 샌드박스 첫 실행 중단 후 양쪽 `.\mvnw.cmd test '-Dtest=OpenAiClientTest,ClarificationReasonTest,DurationClarificationTest,TitleBoundaryPlanTest,ChatPlanTest,ChatRouterTest,ChatDiagnosticsTest,ExplanationPlanTest,DialogueBoundaryTest,ResponsePresentationTest,TrendingConversationTest,ChatCompoundTest,SecurityFilterChainTest'` 각 186 PASS. target/classify-final.log.
+- **Decisions / assumptions verified** — 모의 SDK에서 JSON, MEDIA_PAIR, MEDIA_EVIDENCE, STUDIO, CLARIFICATION 거부 재현. 기존 502 유지. CLASSIFY validation과 서버 trace만 기록. 원문·예외 노출 및 추가 호출 없음.
+- **Open issues / blockers** — 실제 모델 스키마 수락과 스트림 미검증. 기존 질문별 라우팅은 유지. 앱 미재시작.
+- **Next single feature** — Eclipse F5 후 백엔드 중지·재실행, 기존 사전 라우팅을 거치지 않는 합성 요청으로 실환경 분류 확인. 재발 시 같은 trace의 CHAT_DIAGNOSTIC과 CLASSIFY validation 대조.
+- **First files to inspect next session** — ClassifierPlan.java, OpenAiClient.java, OpenAiClientTest.java.
+
+## 2026-12-16 브랜드 시리즈 추천 범위 확인
+
+- **Current phase / status** — 13:35 CLASSIFY AI_INVALID_RESPONSE 대응. 원본 응답 필드 미확인.
+- **Completed in this session** — 등록 브랜드 + 시리즈 추천만 모델 호출 전 TV/영화 연작 범위 질문. Eclipse target/series-backup-20261216133832 백업 후 3파일 해시 일치.
+- **Files changed** — ChatRouter.java, ProductionStudio.java, ChatRouterTest.java, AI_PROGRESS.md.
+- **Tests run and results** — 양쪽 `./mvnw.cmd test -Dtest=ChatRouterTest,OpenAiClientTest,SecurityFilterChainTest` 각 98 PASS.
+- **Decisions / assumptions verified** — 마블·디즈니 단독 브랜드는 제작 조건으로 단정하지 않음. 명시적 제작·장르·복합 질문은 기존 분류 유지.
+- **Open issues / blockers** — 실제 스트림·후속 추천 미검증. Eclipse F5 및 재실행 후 ‘마블 시리즈 추천해줘’로 확인.
+- **Next single feature** — 다른 분류 실패 재발 시 민감정보 없는 검증 사유 구분.
+- **First files to inspect next session** — ClassifierPlan.java, OpenAiClient.java, ChatDiagnostics.java.
+
+## 2026-12-16 비동기 응답 인증 유지
+
+- **Current phase / status** — ASYNC 재처리 인가 오류 대응, 실행 확인 대기.
+- **Completed in this session** — 검증한 JWT 인증을 요청 속성에 저장. Eclipse target/async-backup-20261216133222 백업 후 패치 적용.
+- **Files changed** — JwtFilter.java, SecurityFilterChainTest.java, AI_PROGRESS.md.
+- **Tests run and results** — 양쪽 `./mvnw.cmd test -Dtest=SecurityFilterChainTest,JwtSecurityTest` 각 8 PASS. 수정 전 샌드박스 실행은 JwtSecurityTest에서 정체.
+- **Decisions / assumptions verified** — 관리자 asyncDispatch 200 및 후속 무토큰 401. 테스트 해시 일치, 필터 해시 차이는 기존 공개 경로와 주석만 유지.
+- **Open issues / blockers** — 로그에 URI 없음. Eclipse F5 및 백엔드 재실행 후 동일 요청 종료 시 Access Denied 재발 확인 필요.
+- **Next single feature** — 기존 QA 계획 유지.
+- **First files to inspect next session** — JwtFilter.java, SecurityFilterChainTest.java, AI_FINAL_QA.md.
+
+## 2026-12-16 QA-6 P5-6 스냅샷과 공통 기한
+
+- **Current phase / status** — [P5-6 완료](AI_FINAL_QA.md#qa6-p56). W4 오프라인 후보, A+P2 유지, P6 보류.
+- **Completed in this session** — 혼합 문맥과 최종 검증 후 변경 재현, 실제 이력 SELECT 취소·저장 및 잠금 대기 측정.
+- **Files changed** — scripts/java/Qa6P56.java, scripts/qa6_p56.py, docs/AI_FINAL_QA.md, docs/AI_PROGRESS.md. Eclipse 신규 평가 2개만 복사, SHA-256 일치, 덮어쓰기·백업 없음.
+- **Tests run and results** — 양쪽 check_chat_streams --diversity/--p4/--p5 및 qa6_diversity, p4, p5, p52~56 통과. P55 12000턴, W4 2400턴 일치, p56.json 바이트 동일. [명령·측정·판정](AI_FINAL_QA.md#qa6-p56).
+- **Decisions / assumptions verified** — W4 사전 변경 4건 라우터 호출 0, 첫/후속 57014·22012 및 손상 상한 뒤 저장 성공.
+- **Open issues / blockers** — 검사 직후 삭제 시 라우터 호출 뒤 404. 대기+취소 최대 2213.615ms. 풀·MySQL 미검증.
+- **Next single feature** — P5-7 호출 허가 시점과 2초 종료 보장 오프라인 검증.
+- **First files to inspect next session** — AI_FINAL_QA.md#qa6-p56, Qa6P56.java, qa6_p56.py, ChatHistoryStore, ConversationService/Streams, ChatTurnControl.
+
+## 2026-12-16 QA-6 P5-5 수신 전 예산·실패 통합
+
+- **Current phase / status** — [P5-5 완료](AI_FINAL_QA.md#qa6-diversity). D2+V4만 후속 후보, 제품 A+P2 유지, P6 보류.
+- **Completed in this session** — Java/H2와 Python 12,000턴 일치. 정상 104 SQL 711행 185554 B, 4답변 203 SQL 306행 80089 B. 큰 페이지 241430 B. 공개 조건 98개 뒤 복원. SQL·실행 중 취소·손상 상한 뒤 저장 재조회, 잠금 시간 초과와 삭제 경합 확인.
+- **Files changed** — scripts/java/Qa6P55.java, scripts/qa6_p55.py 및 두 QA 문서. Eclipse 별도 지침·동명 파일 없음. 신규 평가 파일만 동기화·SHA-256 일치, 백업 대상·재시작 없음.
+- **Tests run and results** — 양쪽 python -B scripts/check_chat_streams.py --diversity / --p4 / --p5 및 qa6_diversity.py, qa6_p4.py, qa6_p5.py, qa6_p52.py~qa6_p55.py PASS. 이전 각 JSON 16개 파싱 일치. chat 밖 19개 입력 차이 유지. -55-6 JSON 3개 파싱 일치, p55 SHA-256 a56248abb22f954ca165735ca482f33fb53322e87c44941f6c823c0541fcaf61.
+- **Decisions / assumptions verified** — 추가 이력 투영 UTF-8 예산 256 KiB, 초과 본문 SQL 차단. 공개 조건은 전체 decode, 최대 99행. 소유·충돌 거부 4회 이후 이력 SQL 0.
+- **Open issues / blockers** — prepare 중 20건과 22건 시점 혼합. 후속 조회와 저장은 409. 잠금 포함 기한, MySQL·DB 내부 비용·실제 이력 SQL 취소 미검증.
+- **Next single feature** — P5-6 오프라인 prepare 스냅샷과 잠금 대기 포함 기한 검증. [상세 기준과 재현 절차](AI_FINAL_QA.md#qa6-diversity)는 문서에서 이어 읽고 다음 진행 프롬프트는 한두 문장으로 유지한다.
+- **First files to inspect next session** — AI_FINAL_QA.md#qa6-diversity, Qa6P55.java, qa6_p55.py, ChatHistoryStore.java, ConversationService.java, ChatRoomRepository.java, ChatMessageRepository.java.
+
+## 2026-12-16 QA-6 P5-4 조회 상한과 실패 격리
+
+- **Current phase / status** — [P5-4 완료](AI_FINAL_QA.md#qa6-diversity). D2+U4 후속 선정, 제품 A+P2 유지, P6 보류.
+- **Completed in this session** — Java/H2와 Python 본 실험 6,500턴 일치. 정상 104 SQL 711행, 4답변 203 SQL 306행. 공개 조건 30개 복원, 60개 보완 손실. SQL 오류 내부만 rollback-only, Spring 기한 초과 후에도 실제 저장, 동시 변경·삭제 거부 확인.
+- **Files changed** — scripts/qa6_p54.py, scripts/java/Qa6P54.java 및 이 문서와 AI_FINAL_QA.md. Eclipse 별도 지침·동명 파일 없어 백업 대상 없음. 신규 평가 파일만 복사하고 SHA-256 일치 확인. 재시작 없음.
+- **Tests run and results** — 양쪽 python -B scripts/check_chat_streams.py --diversity / --p4 / --p5 및 qa6_diversity.py, qa6_p4.py, qa6_p5.py, qa6_p52.py, qa6_p53.py, qa6_p54.py 순차 PASS. 기존 각 13 JSON 일치. 양쪽 -54-3 JSON 3개 파싱 일치, p54.json SHA-256 254A0AE31D50F3CC5D0C5425658FC69E018F4A2F104D118534F920C5E9BB3F52. 프로젝트 간 chat 밖 기존 입력 19개 차이 보존.
+- **Decisions / assumptions verified** — 유효 근거와 non-null 행 구분, 과거 장르와 현재 후보 분리. 권한·충돌은 선택적 실패에서 제외.
+- **Open issues / blockers** — 256 KiB 사후 검사 전 1,034,670바이트 반환. 사전 제한은 일반 30행에 10~19 SQL. JDBC 취소·잠금 대기·MySQL 미검증.
+- **Next single feature** — P5-5 오프라인 수신 전 예산과 실패 경로 통합 검증.
+- **First files to inspect next session** — AI_FINAL_QA.md#qa6-diversity, Qa6P54.java, qa6_p54.py, ChatHistoryStore.java, RecommendationProvenance.java.
+
+## 2026-12-16 QA-6 P5-3 소유자 범위 추천 근거 조회
+
+- **Current phase / status** — [P5-3 완료](AI_FINAL_QA.md#qa6-diversity). D2+T4 후속 후보, 제품 A+P2 유지, P6 보류.
+- **Completed in this session** — T0–4 6,500턴 19,500장과 별도 경계 평가. H2 조회 결과와 Python 이력 대조. T4 공백 후 38턴 ID 7, 후보 이탈 후 63턴 ID 16, 본 실험 반복 0/52, 강한 손실 56장.
+- **Files changed** — scripts/qa6_p53.py, scripts/java/Qa6P53.java, docs/AI_FINAL_QA.md, docs/AI_PROGRESS.md. Eclipse 별도 지침·덮어쓸 파일 없음. 신규 평가 파일만 복사, 백업 대상 없음. 파일 2개와 JSON 3개 SHA-256 각각 일치. 재시작 없음.
+- **Tests run and results** — 양쪽 python -B scripts/check_chat_streams.py --diversity, --p4, --p5 각각과 qa6_diversity.py, qa6_p4.py, qa6_p5.py, qa6_p52.py 통과. 기존 7개 결과 파싱 일치. python -B scripts/qa6_p53.py <P5> <P5-2> <신규폴더> 통과. runs/p53-66ea4add-3 및 p53-09fba01a-3. 전체 회귀 미실행.
+- **Decisions / assumptions verified** — 13조건 100턴 T4 이력 52문 + 소유 확인 52문, 1,440행, CSV·JSON 373,136바이트. 타인·없는 방·200메시지 이력 SQL 0. 개인화 근거와 공개 ID 구분.
+- **Open issues / blockers** — 조건 전용 30개로 유효 추천 소실, 4답변 문맥 95회 4,940행, CLOB 비용, 실패 후 저장·동시성 미검증.
+- **Next single feature** — P5-4 T4 이력 조회 상한 및 실패 격리 오프라인 검증.
+- **First files to inspect next session** — AI_FINAL_QA.md#qa6-diversity, qa6_p53.py, Qa6P53.java, ChatHistoryStore.java, ChatMessage.java, RecommendationProvenance.java, ConversationService.java.
+
+## 2026-12-16 QA-6 P5-2 약한 선호 작품 순환
+
+- **Current phase / status** — [P5-2 완료](AI_FINAL_QA.md#qa6-diversity). D2+S4 후속 검증, A+P2 유지, P6 보류.
+- **Completed in this session** — D2 고정 13×6×100턴과 보조·경계 검사. S0 순서 16조건 일치.
+- **Files changed** — scripts/qa6_p52.py, docs/AI_FINAL_QA.md, docs/AI_PROGRESS.md. Eclipse 별도 지침 없음. 신규 스크립트만 복사, 덮어쓰기·백업 대상 없음. 스크립트와 결과 SHA-256 일치. 재시작 없음.
+- **Tests run and results** — 양쪽 python -B scripts/check_chat_streams.py --diversity, --p4, --p5 각각 및 qa6_diversity.py, qa6_p4.py, qa6_p5.py, qa6_p52.py 통과. 기존 기준선 및 양쪽 결과 JSON 7개 일치. runs/p52-b271ddb9 및 Eclipse p52-6ff329a9.
+- **Decisions / assumptions verified** — S4 100턴 회피 가능 반복 52→0, 누락 0/8, 강한 손실 56장 유지, negative 1→5편. 4답변 문맥에서도 순환.
+- **Open issues / blockers** — 30답변 공백 후 반복 1건, 후보 이탈 후 2턴 간격 보완. 추가 이력 조회는 모사. 전체 회귀 미실행.
+- **Next single feature** — P5-3 소유자 범위의 제한된 추천 근거 조회 오프라인 검증.
+- **First files to inspect next session** — AI_FINAL_QA.md#qa6-diversity, qa6_p52.py, Qa6P4.java, ChatHistoryStore.java, ChatMessage.java, RecommendationProvenance.java, CatalogReranker.java.
+
+## 2026-12-16 QA-6 P5 구간 간 재정렬 오프라인 비교
+
+- **Current phase / status** — [P5 완료](AI_FINAL_QA.md#qa6-diversity). D+R4 후속 후보, 제품 A+P2 유지. P6 미착수.
+- **Completed in this session** — D 고정 13조건 R0–4 독립 100턴과 20/50턴 접두 비교. 전체 이력 R2, A/B/D2, 추가 3조건 분리.
+- **Files changed** — scripts/check_chat_streams.py, scripts/java/Qa6P4.java, scripts/qa6_p5.py, 두 QA 문서. Eclipse 별도 지침 없음. 기존 2개 원본 일치 확인·target/qa6-p5-341b341f 백업 및 SHA-256 검증, 평가 파일 3개만 동기화·해시 일치. 앱 재시작 없음.
+- **Tests run and results** — python -B scripts/check_chat_streams.py --diversity, --p4 각각 및 qa6_diversity.py, qa6_p4.py 통과·기존 JSON 일치. P4 실행 중 조기 집계는 파일 생성 후 재실행, 변경 후 --p4 재검증 일치. 양쪽 --p5 지정 1/1, qa6_p5.py 통과(첫 저장 시 혼합 키 정렬 오류 수정), 세 JSON 파싱 일치.
+- **Decisions / assumptions verified** — D+R4 20턴 누락 4→0/8, 직전 0%, 강한 손실 8장. A+R4 3/8 누락. D2도 B-CA 2편 중 1편만 100턴 14회.
+- **Open issues / blockers** — 7턴 주기와 6턴 창, 겸작 편중, 가변 후보·짧은 이력·실서비스 비용 미검증.
+- **Next single feature** — D2에서 6턴 이력 내 약한 선호 작품 순환 오프라인 검증.
+- **First files to inspect next session** — AI_FINAL_QA.md#qa6-diversity, Qa6P4.java, qa6_p5.py, CatalogReranker.java, ChatHistoryStore.java.
+
+## 2026-12-16 QA-6 P4 선호별 SQL 후보 오프라인 비교
+
+- **Current phase / status** — [P4 완료](AI_FINAL_QA.md#qa6-diversity). D 후속 검증 선정, 제품은 A 유지. P5 미착수.
+- **Completed in this session** — P3 350턴 재현 후 13조건 × 4방식 × 20턴 비교. D는 허용된 약한 선호 후보 누락 3/8→0/8, 표시 누락 4/8 그대로, 기존 후보 153/156 보존.
+- **Files changed** — scripts/check_chat_streams.py, scripts/java/Qa6P4.java, scripts/qa6_p4.py, 두 QA 문서. Eclipse 별도 지침 없음. 기존 실행기 일치 확인 후 target/qa6-p4-8690cb52에 백업·검증, 평가 파일 3개만 동기화·SHA-256 일치. 앱 재시작 없음.
+- **Tests run and results** — 작업본 --diversity 및 qa6_diversity.py 통과, 이전 P3 JSON 일치. 첫 P4 계측 오류를 rerank 메서드로 한정해 수정. 양쪽 python -B scripts/check_chat_streams.py --p4 각 1/1, python -B scripts/qa6_p4.py <P4> <P3> 통과, JSON 일치.
+- **Decisions / assumptions verified** — 실제 H2 후보 조회와 Java 병합 후 기존 재정렬기로 독립 이력 시뮬레이션. D 16회 183행, A 13회 156행.
+- **Open issues / blockers** — 구간 간 선택 불가, D 반복률 81.3→81.7%. 전체 회귀·MySQL 성능·외부 서비스 미검증.
+- **Next single feature** — D 후보 고정 후 누적 노출을 반영한 구간 간 선택 오프라인 대조.
+- **First files to inspect next session** — AI_FINAL_QA.md#qa6-diversity, Qa6P4.java, qa6_p4.py, CatalogReranker.java.
+
+## 2026-12-16 QA-6 P3 장기 선호 노출
+
+- **Current phase / status** — [P3 평가 완료](AI_FINAL_QA.md#qa6-diversity). 제품 변경 없음.
+- **Completed in this session** — 두 계정 9조건 180턴. 겸작 없는 비동점에서 약한 장르 0/60 양방향, 동점 C31 A29. 유사도 감점 제거 시 3/180턴의 카드 집합 변화.
+- **Files changed** — scripts/java/Qa6Diversity.java, scripts/qa6_diversity.py, 두 QA 문서. Eclipse 별도 지침 없음. 기존 해시 일치 확인 후 target/qa6-p3-20261216-7c830353에 스크립트 2개 백업·검증, 두 파일만 동기화하고 SHA-256 대조. 앱 재시작 없음.
+- **Tests run and results** — 양쪽 python -B scripts/check_chat_streams.py --diversity 및 python -B scripts/qa6_diversity.py <실행 디렉터리> 통과. 각 1/1, 350턴 1,050장 동일. P2 기존 15건 일치. 모의·합성·격리 H2만 사용.
+- **Decisions / assumptions verified** — SQL 후보부터 약한 선호 누락. 하나 이상 일치 540/540, 싫어요 0/540.
+- **Open issues / blockers** — 고정 데이터와 실제 이력 기반 한 턴 대조. 실서비스·전체 회귀 미실행.
+- **Next single feature** — 동일한 12편 한도에서 선호별 후보 확보 방안 오프라인 비교.
+- **First files to inspect next session** — AI_FINAL_QA.md#qa6-diversity, Qa6Diversity.java, qa6_diversity.py, CatalogRetriever.java, CatalogReranker.java.
+
+## 2026-12-16 QA-6 P2 혼합 개인화
+
+- **Current phase / status** — [P2 완료 및 전체 비교](AI_FINAL_QA.md#qa6-diversity). P3 미착수.
+- **Completed in this session** — 혼합 20턴 고유 8→12/46, 반복 86.7→80.0%, 최근 3·5회 92.2→51.0%·91.1→73.3%, 코미디 단독 0→12/60. 직전 중복과 선호 일치 100%, 제외 위반 0/27·개인화 싫어요 0/120 유지.
+- **Files changed** — CatalogRetriever.java, CatalogRetrieverTest.java, AI_FINAL_QA.md, AI_PROGRESS.md. Eclipse 별도 지침 없음. 원본 일치 확인 후 target/qa6-p2-20261216-071456에 원본 2개와 중간 테스트 백업·검증. Java 2개만 동기화, 최종 SHA-256 일치. 앱 재시작 없음.
+- **Tests run and results** — python -B scripts/check_chat_streams.py --diversity 및 python -B scripts/qa6_diversity.py <실행 디렉터리> 작업본 전후·Eclipse 후 각 1/1 PASS(170턴 510장). python -B scripts/check_chat_streams.py 양쪽 새 테스트 1건 실패 후 표준 장르 키로 테스트 입력 수정, 각각 JUnit 773/773·HTTP 89검증 PASS. 모의·합성·격리 H2만 사용.
+- **Decisions / assumptions verified** — SQL 상위 12편과 표시 점수 보존. 재정렬에서만 최대 양수 장르 가중치 이상을 한 구간으로 묶어 기존 P1·MMR 적용.
+- **Open issues / blockers** — 드라마 단독 0장, 장르 수 2 유지. 고정 후보 12편으로 60장 반복 하한 80%. 실제 서비스 미검증.
+- **Next single feature** — QA-6 P3 장기 대화의 선호별 노출 편중 평가 제안.
+- **First files to inspect next session** — AI_FINAL_QA.md#qa6-diversity, Qa6Diversity.java, qa6_diversity.py, CatalogRetriever.java, CatalogReranker.java.
+
+## 2026-12-16 QA-6 P1 직전 추천 반복 개선
+
+- **Current phase / status** — [P1 완료 및 전체 비교](AI_FINAL_QA.md#qa6-diversity). P2 미착수.
+- **Completed in this session** — 같은 방 동점 구간에서 직전작을 후순위로 두고 MMR 유지. 동일 21/57→0/57, 다른 작품 9/27→0/27, 혼합 33/57→0/57, 공포 23/27→18/27.
+- **Files changed** — CatalogReranker.java, CatalogRetriever.java 및 두 대응 Test.java, QA·진행 문서. Eclipse 별도 지침 없음, 기존 4개 해시 일치 확인 후 target/qa6-p1-20261216-070031 백업·검증, Java 4개만 동기화 후 SHA-256 일치. 앱 재시작 없음.
+- **Tests run and results** — python -B scripts/check_chat_streams.py --diversity 및 python -B scripts/qa6_diversity.py <실행 디렉터리> 작업본 전후·Eclipse 변경 후 각 1/1 PASS, 170턴 510장. python -B scripts/check_chat_streams.py 작업본 최초 루프백 오류 84건, 재실행 및 Eclipse 각 JUnit 772/772, HTTP 89검증 PASS, 외부 호출 0.
+- **Decisions / assumptions verified** — 개인화 검색어와 재정렬 이력 분리. 명시 제외 위반 0/27, 개인화 싫어요 0/120, 선호 일치 100%. 합성·모의·격리 H2만 사용.
+- **Open issues / blockers** — 동일·혼합 전체 반복 80%·86.7% 유지, 3·5회 중복 증가, 일반 싫어요 2/30→3/30. 실제 모델 미검증.
+- **Next single feature** — P2 혼합 개인화의 복수 장르 집중 완화 검토.
+- **First files to inspect next session** — AI_FINAL_QA.md#qa6-diversity, ChatInteractionReader.java, ChatTaste.java, CatalogRetriever.java, CatalogReranker.java, Qa6Diversity.java.
+
+## 2026-12-16 QA-6 추천 다양성 평가
+
+- **Current phase / status** — [반복·다양성 평가 완료](AI_FINAL_QA.md#qa6-diversity). 실기기는 사용자 결정으로 SKIP.
+- **Completed in this session** — 합성 49편, 두 계정. 동일 20턴 반복 80%, 직전 36.8%. 혼합 86.7%, 직전 57.9%. 명시 제외 위반 0/27.
+- **Files changed** — scripts/check_chat_streams.py, scripts/java/Qa6Diversity.java, scripts/qa6_diversity.py 및 QA·진행 문서. 제품 변경 없음.
+- **Tests run and results** — 작업본·Eclipse 각각 python -B scripts/check_chat_streams.py --diversity 및 python -B scripts/qa6_diversity.py <출력 경로>. 지정 JUnit 1/1 PASS, 15시나리오 170턴 510장, JSON·집계 일치. Eclipse target/qa6-diversity-20261216-065343에 기존 실행기 백업 후 평가 파일 3개 동기화·해시 일치. 앱 재시작 없음.
+- **Decisions / assumptions verified** — 격리 H2와 모의 분류·선택만 사용. 기존 전체 회귀, 프런트, QA-5 재실행 없음.
+- **Open issues / blockers** — 후보 12편 고정, 혼합 장르 집중, 일반 추천 싫어요 2/30. 실제 모델 동작은 미측정.
+- **Next single feature** — 같은 방·동점 구간의 직전 중복 최소화.
+- **First files to inspect next session** — AI_FINAL_QA.md#qa6-diversity, CatalogReranker.java, CatalogRetriever.java, Qa6Diversity.java.
+
+## 2026-12-16 QA-6 실기기 준비
+
+- **Current phase / status** — [실기기 보류 및 실행 절차](AI_FINAL_QA.md#qa6-device).
+- **Completed in this session** — Android USB용 루프백 모의 서버, 화면·IME·초점 관찰 및 환경 회귀 추가.
+- **Files changed** — 프런트 scripts/qa6-device.cjs, qa6-probe.js, qa6-device.test.cjs와 백엔드 QA·진행 문서.
+- **Tests run and results** — 기존 build에서 node --test scripts/qa6-device.test.cjs 데스크톱 Chrome 1/1 PASS. 기존 Jest·빌드 결과는 이전 세션 기록.
+- **Decisions / assumptions verified** — 일반 Enter 줄바꿈, 버튼 또는 Ctrl/⌘+Enter 전송. 합성 데이터만 사용. 제품 코드 변경 없어 Eclipse 동기화·재시작 없음.
+- **Open issues / blockers** — 연결 기기·ADB·실행 에뮬레이터 미발견. 실제 키보드, 조합, 관성, 초점 및 뷰포트 미검증.
+- **Next single feature** — Android Chrome 실측 및 재현된 QA-6 결함만 검토.
+- **First files to inspect next session** — AI_FINAL_QA.md#qa6-device, 프런트 scripts/qa6-device.cjs, qa6-probe.js, src/components/ChatPage.js.
+
+## 2026-12-16 QA-6 터치 후속
+
+- **Current phase / status** — [Chrome 합성 검증 통과](AI_FINAL_QA.md#qa6-touch), 실기기 보류.
+- **Completed in this session** — 축소 시 입력창 49px 가림 재현 및 보정, 터치와 지연 로딩 검사 추가.
+- **Files changed** — 프런트 src/components/ChatPage.js, scripts/qa6-mobile.cjs 및 두 QA 문서.
+- **Tests run and results** — npm.cmd run build PASS, npm.cmd test -- --watchAll=false --runInBand --cacheDirectory=node_modules/.cache/qa6 138/138 PASS. node scripts/qa6-mobile.cjs 기본 16/16 및 --touch 8/8 위치·초점 PASS, 이동 0px.
+- **Decisions / assumptions verified** — 합성 응답만 사용. 서버 변경 없어 Eclipse 동기화·재시작 및 서버 회귀 없음.
+- **Open issues / blockers** — 실기기 연결 미확인, ADB 미발견. 화면 높이 변경으로 OS 키보드 판정 불가.
+- **Next single feature** — 실기기 키보드와 이력 탐색 검증.
+- **First files to inspect next session** — AI_FINAL_QA.md#qa6-touch, ChatPage.js, qa6-mobile.cjs.
+
+## 2026-12-16 QA-6 후속 · 이전 메시지 탐색 수정
+
+- **Current phase / status** — [네 화면 위치·초점 16/16 PASS](AI_FINAL_QA.md#qa6-history).
+- **Completed in this session** — 모바일 12/12 이탈 재현 후 이전 조회의 자동 끝 이동과 입력창 초점 복귀를 막고 기존 메시지 좌표를 보정했다.
+- **Files changed** — 프런트 src/components/ChatPage.js, scripts/qa6-mobile.cjs 및 QA 문서 두 개.
+- **Tests run and results** — node scripts/qa6-mobile.cjs 네 화면 각 200개, 이동 0px. Jest 138/138, 기존 Node 1/1, SSE 4/4, build PASS. 양쪽 python -B scripts/check_chat_streams.py --qa5 --qa6 각각 771/771, HTTP/SSE 34요청 89검증, QA-5·6 PASS. 상세 명령과 실행 ID는 위 링크 참조.
+- **Decisions / assumptions verified** — 조회 버튼 초점 유지, 버튼 제거 시 기존 첫 메시지로 이동. 백엔드 소스·테스트 변경이 없어 Eclipse 복사·재시작 없음.
+- **Open issues / blockers** — 실기기·타 브라우저 미검증. 추천 집중·QA-5 최적화 별도.
+- **Next single feature** — 실기기에서 이력 탐색과 가상 키보드 동작 확인.
+- **First files to inspect next session** — docs/AI_FINAL_QA.md QA-6 후속, 프런트 ChatPage.js와 scripts/qa6-mobile.cjs.
+
+## 2026-12-16 QA-6 장기 대화·개인화 평가
+
+- **Current phase / status** — [QA-6 합성 평가 완료](AI_FINAL_QA.md#qa6). 서버 보호 검증 PASS, 모바일 이전 이력 읽기 위치 유지 FAIL.
+- **Completed in this session** — 장르 지정 24턴 72/72 일치, 초기화·명시적 제외·본문 생략 후 순번 조회 확인. 혼합 개인화 36/36 코미디, 반복 30/36. 단독 찜은 드라마 2/12→12/12. 반응 작품 재노출 0/72.
+- **Files changed** — scripts/check_chat_streams.py, scripts/java/Qa6.java, 프런트 scripts/qa6-mobile.cjs, QA 문서 2개. Eclipse 기존 실행기 target/qa6-20261216-0625 백업 후 도구 2개 동기화·해시 일치. 제품 변경·재시작 없음.
+- **Tests run and results** — 양쪽 python -B scripts/check_chat_streams.py --qa5 --qa6 격리 QA-5·6 및 771/771, HTTP/SSE 34요청 89검증 PASS. QA-6 JSON 내용 일치. Jest 138/138, Node 기존 1·SSE 4, build PASS. node scripts/qa6-mobile.cjs 3화면 각 200개 순서 정상, 12/12회 읽기 위치 이탈. 상세 명령과 증거는 QA-6 본문 참조.
+- **Decisions / assumptions verified** — 합성 H2, 모의 AI·TMDB 및 요청 차단 Chrome. 실제 API·서비스 DB 접근 없음. 선호 장르 적중과 다양성은 별도 지표다.
+- **Open issues / blockers** — 위치 이탈·추천 집중, 실기기·실제 만족도·운영 전송 장애·비용 미검증. QA-5 최적화 보류.
+- **Next single feature** — 이전 메시지 추가 시 읽던 위치와 키보드 초점 유지.
+- **First files to inspect next session** — docs/AI_FINAL_QA.md QA-6, 프런트 ChatPage.js, ChatPage.css, ChatPage.test.js, scripts/qa6-mobile.cjs.
+
+## 2026-12-16 QA-5 격리 부하·비용 검증
+
+- **Current phase / status** — [QA-5 검증 완료](AI_FINAL_QA.md#qa5). 제품 변경·최적화 없음.
+- **Completed in this session** — 8스레드 × 4조건 × 3회, 경로 6종, 한도·저장 충돌·취소·실패·시간 초과 검증. 작업본 다른 방 대기 p95 28.2→205.1ms(준비에 25ms 주입), 거절 66건의 SELECT 132회, 동일 버전 두 요청에서 모델 4회·저장 1쌍.
+- **Files changed** — scripts/check_chat_streams.py, scripts/java/Qa5.java, scripts/java/Qa5Provider.java, 두 QA 문서. Eclipse 기존 실행기 백업 후 측정 파일 3개 동기화·SHA-256 일치. 실행 서버 재시작 없음.
+- **Tests run and results** — 양쪽 `python -B scripts/check_chat_streams.py --qa5` QA-5 및 771/771, HTTP/SSE 34요청 89검증 PASS. 프런트 Jest 138/138, Node 기존 1·SSE 4시나리오, build PASS. 명령과 결과 경로는 QA-5 본문 참조.
+- **Decisions / assumptions verified** — 합성 H2·루프백 SDK·모의 TMDB 전용. 성공 응답당 입력 10·출력 3은 고정 모의 값. 실 API·서비스 DB 접근 없음.
+- **Open issues / blockers** — 저장 충돌 시 생성 낭비 및 취소 후 작업 지속 재현. 실부하 빈도·실제 토큰·과금 미확인.
+- **Next single feature** — 선택 QA-6 다회차 평가(미착수).
+- **First files to inspect next session** — docs/AI_FINAL_QA.md, docs/AI_PROGRESS.md, scripts/check_chat_streams.py, GroundedConversationTest.java.
+
+## 2026-12-16 QA-4 격리 회귀 및 SSE 합성 검증
+
+- **Current phase / status** — [QA-4 완료 및 재현 명령](AI_FINAL_QA.md#qa4).
+- **Completed in this session** — 누락 서비스 테스트 14클래스와 카탈로그 자료를 기본 실행기에 통합. 실제 전송 모듈과 루프백 SSE 서버를 연결.
+- **Files changed** — scripts/check_chat_streams.py, scripts/java/ChatStreamRegressionTests.java, 프런트 scripts/chat-sse.test.cjs, 두 QA 문서. Eclipse 실행기 2개 백업 후 동기화 및 SHA-256 일치.
+- **Tests run and results** — python -B scripts/check_chat_streams.py 작업본·Eclipse 각각 771/771, HTTP/SSE 34요청 89검증 PASS. Jest 138/138, node --test 기존 합성 1건과 SSE 4시나리오, npm.cmd run build PASS.
+- **Decisions / assumptions verified** — ChatCompoundTest는 한 번만 선택. target 임시 스크립트 불필요. 제품 코드 변경·서버 재시작 없음.
+- **Open issues / blockers** — 로컬 소켓 허용 필요. 이번 SSE 검증은 Node 전송 계층까지이며 브라우저·실기기·실제 제공자·서비스 DB 미검증.
+- **Next single feature** — QA-5 격리 부하·비용 측정.
+- **First files to inspect next session** — AI_FINAL_QA.md, ConversationStreams.java, ConversationService.java, ChatRequestLimiter.java.
+
+## 2026-12-16 QA-3 지원 범위 안내
+
+- **Current phase / status** — [QA-3 완료 및 검증표](AI_FINAL_QA.md#qa3).
+- **Completed in this session** — 기존 안내에 외부 TMDB 미등록 가능성, 장르·공개 연도 반영 범위와 제작 국가·최저 평점 필터 제한 명시. 입력창 접근성 설명 회귀 추가.
+- **Files changed** — 프런트 ChatPage.js, ChatPage.test.js 및 AI_PROGRESS.md, AI_FINAL_QA.md. 백엔드 소스·테스트 변경이 없어 Eclipse 동기화 대상 없음.
+- **Tests run and results** — check_chat_streams.py 669 PASS, HTTP/SSE 34요청 89검증 PASS. qa1-run.py extra 111 PASS, 중복 제외 771 PASS. Jest 138 PASS, 합성 서버 1 PASS, build PASS. 합성 Chrome 3개 폭 및 QA-2 재확인.
+- **Decisions / assumptions verified** — 내부 평점은 정렬에 사용. 전용 하한 필터 없음. 기존 디자인·전송 로직 유지.
+- **Open issues / blockers** — 실제 제공자·서비스 DB·실기기 미검증. QA-3 차단 사항 없음.
+- **Next single feature** — QA-4 격리 회귀 및 SSE 합성 검증 공백.
+- **First files to inspect next session** — AI_FINAL_QA.md, scripts/check_chat_streams.py, 프런트 scripts/chat-ui-fixture.test.cjs와 src/api/chatStream.js.
+
+## 2026-12-16 QA-2 전송 결과 불확실성과 수동 재전송
+
+- **Current phase / status** — [QA-2 프런트 보호 완료 및 검증표](AI_FINAL_QA.md#qa2). 운영 장애 원인 미확인.
+- **Completed in this session** — Chrome+격리 H2에서 완료 프레임 누락 재현. 일반 재전송 차단, 방별 초안·조회 중 편집 보존, 명시적 반복 허용. 정상 1건 포함 POST·모의 분류·추천 각 3→2, 저장·표시 6→4.
+- **Files changed** — 프런트 ChatPage.js, ChatPage.test.js, chatStream.test.js 및 백엔드 문서 AI_FINAL_QA.md, AI_PROGRESS.md.
+- **Tests run and results** — python -B scripts/check_chat_streams.py 669/669 및 HTTP/SSE 34요청 89검증. 추가 회귀 리소스 보완 후 111/111, 중복 제외 771. npm.cmd test -- --watchAll=false --runInBand --cacheDirectory=node_modules/.cache/qa2 137/137(신규 6), node --test scripts/chat-ui-fixture.test.cjs 1/1, npm.cmd run build PASS. Chrome 320·390·1280 확인.
+- **Decisions / assumptions verified** — saving은 저장 전, COMPLETED_SENT 이후에도 수신 누락 가능. 기록은 요청 UUID를 제공하지 않는다. 백엔드 소스 변경 없어 Eclipse 동기화·재검증 없음.
+- **Open issues / blockers** — 서버 멱등성 보장 없음. 새로고침 시 메모리 초안·보호 소멸. 실제 망·실기기·실시간 제한 미검증. 실제 서비스 DB·외부 API 미사용.
+- **Next single feature** — QA-3 지원 범위 안내. 실행 프롬프트는 QA-2 기록 끝 참조.
+- **First files to inspect next session** — AI_FINAL_QA.md, ChatPage.js, ChatPage.test.js, ChatRouter.java, ExternalDiscoveryEnrichment.java.
+
+## 2026-12-16 QA-1 후속 질문 회귀 해결
+
+- **Current phase / status** — QA-1 완료. [비교표와 실행 근거](AI_FINAL_QA.md#qa1). 공개 배포 판정 보류.
+- **Completed in this session** — 원본 62·87행 실패 재현 후 분기별 재질문, 무조회, 추가 AI 호출 금지, 공개 ID 검증 강화. 기본 격리 목록에 9건 추가.
+- **Files changed** — ChatCompoundTest.java, scripts/java/ChatStreamRegressionTests.java, docs/AI_FINAL_QA.md, docs/AI_PROGRESS.md.
+- **Tests run and results** — python -B scripts/check_chat_streams.py 작업본·Eclipse 각각 669/669, HTTP 34요청 89검증 PASS. target/qa1-run.py 단독 7→9/9, 추가 111/111, 작업본 중복 제외 771/771. npm.cmd test -- --watchAll=false --runInBand --cacheDirectory=node_modules/.cache/qa1 131/131, node --test scripts/chat-ui-fixture.test.cjs 1/1 PASS.
+- **Decisions / assumptions verified** — 기존 고정 문구 기대가 원인. Eclipse 원본 두 파일 일치 확인 후 target/qa1-backup-20261216-0534 백업, 두 Java 파일만 복사 및 SHA-256 검증. 제품·설정·실행 JVM 변경 없음.
+- **Open issues / blockers** — QA-1 차단 사항 없음. 실제 API·서비스 DB 미사용. QA-2의 실제 전송 실패 원인은 미확인.
+- **Next single feature** — QA-2 저장 후 완료 이벤트 누락과 수동 재전송 진단.
+- **First files to inspect next session** — AI_FINAL_QA.md, ConversationStreams.java, ChatDiagnosticsTest.java, ChatPage.js, chatStream.js.
+
+## 2026-12-16 AI 채팅 전체 격리 QA
+
+- **Current phase / status** — [최종 QA](AI_FINAL_QA.md). 격리 시연 가능, 공개 배포 판단 보류.
+- **Completed in this session** — 추천·문맥·외부 조회·개인화·저장·SSE·보안·화면 검증. Chrome 320/390/1280px 긴 답변·제목 가로 초과 0px. 합성 저장 후 완료 누락에서 기록 복원과 수동 재전송 가능성 확인.
+- **Files changed** — docs/AI_FINAL_QA.md, docs/AI_PROGRESS.md. 임시 QA는 target 아래. 제품·원본 테스트·설정 변경 및 Eclipse 동기화·재시작 없음.
+- **Tests run and results** — python -B scripts/check_chat_streams.py (6e4c21416ffd402e9568f5b50d20b98a) 660/660 및 HTTP 34요청 89검증 PASS. target/qa-extra2.py 추가 109/111, ChatCompoundTest 2 FAIL. 임시 의미 검사 9/9 별도 PASS. npm.cmd test -- --watchAll=false --runInBand --cacheDirectory=node_modules/.cache/finalqa 131/131 및 node --test scripts/chat-ui-fixture.test.cjs 1/1 PASS.
+- **Decisions / assumptions verified** — Eclipse chat Java 75+237 및 테스트 자료 36개 일치. SecurityConfig·JwtFilter 차이 보존. 기본 45초·계산 50초·프런트 65초 확인. 실제 API·서비스 DB 미사용.
+- **Open issues / blockers** — 원본 고정 문구 실패, 실제 전송 장애 원인·JVM 적용값·실모델 품질·운영 환경 미검증.
+- **Next single feature** — QA-1 후속 질문 회귀 계약 정합성 복구만 진행.
+- **First files to inspect next session** — 지침·로드맵·진행 기록, AI_FINAL_QA.md, ChatCompoundTest.java:62,87, ChatRouter.java:172–181,559–577, scripts/java/ChatStreamRegressionTests.java.
+
+## 2026-12-15 채팅 응답 시간 제한 변경 및 종료
+
+- **Current phase / status** — 처리 기본 20→45초, SSE emitter 25→50초, 프런트 65초 유지. 실제 장애 원인은 미확정인 채 종료.
+- **Completed in this session** — 작업본·데모 설정 변경 및 기본값 테스트 추가. Eclipse target/timeout45-4d6d9298bb33480e8d92601b97718a23에 3개 파일 백업 후 Java 2개 SHA-256 일치, 로컬 설정은 해당 한 줄만 교체해 예상 해시 검증.
+- **Files changed** — AiProperties.java, src/main/resources/application.properties, deploy/application.properties, ChatDiagnosticsTest.java, docs/AI_PROGRESS.md.
+- **Tests run and results** — python -B scripts/check_chat_streams.py 작업본 b732d812e76e44b78945521952c7927f 및 Eclipse 0a78c65732c24e30869d6f256eaf86e5 각각 JUnit 660/660, 격리 HTTP/SSE 34요청 89검증 통과. 외부 호출·서비스 DB 접근 없음.
+- **Decisions / assumptions verified** — AI_TIMEOUT_SECONDS 우선 유지. 자동 재시도와 추천 로직 변경 없음.
+- **Open issues / blockers** — Eclipse F5 후 백엔드 중지·재실행 필요. JVM 적용값·실제 지연 개선 미검증. 데모 재배포 미실시.
+- **Next single feature** — 별도 요청 시 결정. 재발할 때만 익명 진단 대조.
+- **First files to inspect next session** — AGENTS.md, AI_ROADMAP.md, 이 기록 및 선택 기능 관련 파일.
+
+## 2026-12-15 전송 실패 재발 분석 — 실건 식별 보류
+
+- **Current phase / status** — 실제 발생 시각·시간대와 requestId, 해당 턴의 기존 기록 조회 결과가 제공되지 않았다. 작업본·프런트·Eclipse의 log/json/txt/jsonl/ndjson/out/csv에서 rg로 CHAT_STREAM을 찾은 7개 파일은 모두 테스트 산출물이다. 실건의 최초 실패·발생 순서·저장·completed 송신과 수신은 모두 미확인이다.
+- **Completed in this session** — 코드상 정상 순서는 ACCEPTED → STARTED_SENT → TURN → saving 전송 → SAVE_STARTED → SAVE_OK → CHAT_DIAGNOSTIC 요약 → COMPLETED_SENT 경로다. 서버 송신 반환과 브라우저 수신은 별개다. saving은 저장 시도 전에도 보인다. 동일 시각대·UUID로 양쪽 CHAT_STREAM을 묶고 TURN.trace로 요약의 firstFailureStage/firstFailure와 failedStage/failure를 대조한다. 회복된 최초 오류와 최종 실패, 양쪽 elapsedMs의 다른 기점을 구분한다.
+- **Files changed** — docs/AI_PROGRESS.md만 수정. Eclipse 동기화 대상 없음. 시간 제한·재시도·추천 변경 없음.
+- **Tests run and results** — target/chat-delay-1215에서 node - after로 probe.cjs를 메모리에서 변형해 모의 fetch 2/2 통과. started → progress(saving) 뒤 정상 completed는 COMPLETED, DELETE 0회. 같은 프레임의 마지막 LF 1바이트만 제거 후 EOF는 lastEvent=progress, stage=saving, CHAT_STREAM_INCOMPLETE, 정리 DELETE 1회. 각각 POST 1회. 실제 API·서비스 DB 접근 없음. 프런트 파싱만 검증했으며 실제 단절이나 저장을 재현한 것은 아니다.
+- **Decisions / assumptions verified** — 처리 예외 AI_TIMEOUT은 TURN 요약과 대조한다. 서버는 generating 이후 설정값(기본 20초)을 1초 주기로 검사하는 SERVER_DEADLINE과 설정값+5초의 EMITTER_TIMEOUT을 구분한다. 실제 설정 미확인. SSE 504/AI_TIMEOUT만으로 구별 불가. 프런트 65초는 CLIENT_DEADLINE, 중지 버튼은 USER_STOP, 기타 취소는 CLIENT_ABORT다. DISCONNECTED는 서버 종료 감지, INCOMPLETE는 EOF, INTERRUPTED는 읽기 예외로 단절 주체는 불명이다. DELETE만으로 사용자 중지를 판정하지 않는다.
+- **Open issues / blockers** — SAVE_OK는 커밋 반환, SAVE_FAILED는 저장 예외다. 이후 COMPLETED_FAILED/SKIPPED는 송신·종료 예외/이미 종료를 뜻한다. 서버 요약 COMPLETED만으로 전달을 판정할 수 없다. 프런트 outcome=COMPLETED와 기존 조회 성공·해당 턴 유무를 별도로 확인해야 한다. 누락은 미저장 증거가 아니다.
+- **Next single feature** — P0 실건 익명 자료 연결 및 중복 전송 방지를 위한 저장 확인 우선. 원인 확인 후 P1 처리 지연이면 실패 단계별 소요 분석, 서버 제한이면 두 콜백과 처리 경합 확인, 65초면 헤더·첫 프레임 지연 분리, 단절이면 마지막 프레임과 프록시 종료 시점 대조. P2 사용자 중지라면 중지 후 기록 재조회 안내 점검. 가설별 제안만 기록했다.
+- **First files to inspect next session** — 아래 요청별 진단 기록, ChatDiagnostics.java, ConversationStreams.java, ChatTurnControl.java, ConversationService.java, chatStream.js, ChatPage.js.
+
+## 2026-12-15 요청별 채팅 전송 진단
+
+- **Current phase / status** — SSE 전송 관측 보강 완료. 과거 장애의 실제 원인과 저장 여부는 미확인.
+- **Completed in this session** — R05-B와 지연 실험을 대조했다. 브라우저에서 요청 종료 시 콘솔 Info `CHAT_STREAM` 한 건을 출력한다. 서버 INFO `CHAT_STREAM`에서 같은 `requestId`를 찾고 `TURN` 행의 서버 생성 `trace`로 기존 `CHAT_DIAGNOSTIC`의 실패 단계와 시간을 확인한다. 요청 UUID는 인증 근거나 고유성 보장이 없으므로 발생 시각도 대조한다. 본문·예외 메시지·토큰·URL·계정/방 ID는 추가 로그에서 제외했다.
+- **Files changed** — 서버 ChatDiagnostics, ConversationStreams, ConversationService, ChatTurnControl, ChatDiagnosticsTest. 프런트 chatStream, ChatPage 및 각각의 테스트. chatApi 안내, 인증, 시간 제한, 재시도, 추천 로직 유지. Eclipse 기존 5개 파일 해시 일치 확인 후 `target/send-diag-6cba095e2d1849e98399582ba62e3204` 백업 및 선택 복사, SHA-256 재대조 통과. 실행 JVM 미재시작.
+- **Tests run and results** — `python -B scripts/check_chat_streams.py` 최초 작업본 575 통과·84 실패(루프백 권한 거부), 허용 후 작업본 `e0215c44cc494ec88bf7f117b61e3b1c`·Eclipse `54ac19d3e38e4015aa5472cd0b80e340` 각각 Java 17, JUnit 659 통과, 격리 H2 HTTP/SSE 34요청 89검증 통과. 합성 서버 제한과 단절이 SERVER_DEADLINE, DISCONNECTED로 분리됨. 저장 전 취소·저장 예외·커밋 후 송신 예외와 비밀값 제외 검사 통과. 프런트 `CI=true npm.cmd test -- --watchAll=false --runInBand` 최초 130 통과·1 실패(jsdom에서 abort 사유 미지원), 중지 버튼을 WeakSet으로 구분 후 13 suites 131 통과. `node target/chat-delay-1215/probe.cjs after` 6건 통과, 각 POST 1회. 실제 OpenAI·TMDB·서비스 DB 접근 0회.
+- **Decisions / assumptions verified** — 재발 시 아래 순서로 대조한다.
+  1. 브라우저 개발자 도구에서 로그 보존과 Info를 켜고 `CHAT_STREAM`만 필터링한다. 실패 시각, UUID, httpStatus, elapsedMs, headersMs, firstEventMs, lastEvent, stage, outcome만 확보한다. headersMs가 null이면 헤더 미확인, firstEventMs가 null이면 데이터가 있는 완전한 첫 프레임 미확인이다. 서버 ACCEPTED·STARTED_SENT 시간과 비교한다. 서버 시간은 start 진입 후부터이며 양쪽 시계의 시작점이 다르다.
+  2. CLIENT_DEADLINE은 프런트 65초, USER_STOP은 중지 버튼, CLIENT_ABORT는 화면 이탈 등이다. CHAT_STREAM_INCOMPLETE는 완료 전 EOF, CHAT_STREAM_INTERRUPTED는 읽기 예외다. DELETE_RECEIVED는 정리 요청에도 남는다. 서버 SERVER_DEADLINE은 주기적 제한 검사, EMITTER_TIMEOUT은 서블릿 타임아웃, AI_TIMEOUT은 처리 경로에서 발생한 예외다. SSE 504 코드 하나로 원인을 확정하지 않는다. 여러 이벤트가 경합하면 시각과 단계도 본다.
+  3. SAVE_STARTED → SAVE_OK(트랜잭션 반환) 또는 SAVE_FAILED(예외)를 확인한다. SAVE_OK 뒤 COMPLETED_FAILED는 송신/종료 예외, COMPLETED_SKIPPED는 이미 종료된 스트림이다. COMPLETED_SENT는 서버 API 반환만 의미한다. 브라우저 COMPLETED와 현재 대화 기록 확인 GET 결과(해당 턴 유무)까지 대조한다. 로그 누락이나 빈 조회만으로 미저장을 단정하거나 재전송하지 않는다.
+- **Open issues / blockers** — 브라우저 콘솔은 영구 수집되지 않는다. 인증 차단·준비 실패 등 ACCEPTED 이전의 요청에는 서버 스트림 로그가 없을 수 있다. 실제 프록시 버퍼링·네트워크·실행 설정, 서블릿 타임아웃 콜백 실발생은 미검증. Eclipse F5 후 백엔드 중지·재실행, 프런트 최신 번들 반영 필요.
+- **Next single feature** — 재발 시 익명 진단 대조로 실패 구간과 저장 여부 판정. 증거 부족 시 해당 경계만 합성 재현하고 개선안 적용은 별도 요청으로 분리한다.
+- **First files to inspect next session** — AGENTS.md, 이 기록, ChatDiagnostics.java, ConversationStreams.java, ChatTurnControl.java, ConversationService.java, chatStream.js, ChatPage.js, chatApi.js.
+- **다음 진행 프롬프트** — “Recommend 전송 실패 재발 건 하나를 분석해줘. 최신 AI_PROGRESS와 같은 시각·requestId의 CHAT_STREAM, TURN trace에 해당하는 CHAT_DIAGNOSTIC, 기록 조회 결과를 대조해 최초 실패 구간과 저장·수신 여부를 확인해줘. 확인 사실과 추정을 구분하고 부족한 경계만 합성 재현해줘. 원문·인증정보·개인정보 수집, 실제 외부 API·서비스 DB 접근, 타임아웃·재시도·추천 변경은 하지 마.”
+
+## 2026-12-15 응답 지연과 전송 실패 진단
+
+- **Current phase / status** — 합성 실패 경계 확인. 실제 재시도 성공 사례의 원인·저장 여부는 미확인.
+- **Completed in this session** — R05-B의 `target/chat-r05b-20261213/after.json`과 현재 전송 경로를 대조했다. ChatPage → chatStream POST /api/chat/rooms/{roomId}/streams/{requestId} → ConversationController → ConversationStreams(started, generating) → ConversationService.replyPrepared(ChatDiagnostics.turn, saving, history.complete) → completed 순서다. 별도 JSON POST /messages는 이 화면의 전송 경로가 아니다.
+- **Files changed** — docs/AI_PROGRESS.md만 변경. 임시 실험은 target/chat-delay-1215에 보관. 제품·정책·Eclipse 소스 변경 및 실제 OpenAI·TMDB·서비스 DB 접근 없음.
+- **Tests run and results** — 작업본 `python -B scripts/check_chat_streams.py` 최초 573 통과·84 실패(루프백 권한 거부 발생), 허용 후 재실행 b4edeea0bee24874a117cde6ebe8097f JUnit 657 통과·합성 HTTP/SSE 34요청 89검증 통과. 프런트 `$env:CI='true'; npm.cmd test -- --watchAll=false --runInBand chatStream.test.js chatApi.test.js ChatPage.test.js` 3 suites 72 통과. `node target/chat-delay-1215/probe.cjs after` 가상 시계·가짜 Fetch 6건 통과. `python -B target/chat-delay-1215/unread.py` 격리 H2·루프백 추가 실험 통과.
+- **Decisions / assumptions verified** — 첫 이벤트 64,999ms에 즉시 완료하면 성공. 첫 이벤트 전 또는 started 후 전송 시작 기준 65초 만료(ECONNABORTED)와 SSE error(504 AI_TIMEOUT)는 chatApi에서 같은 대기 시간 초과 안내다. completed 전 EOF(CHAT_STREAM_INCOMPLETE)와 읽기 예외(CHAT_STREAM_INTERRUPTED)는 같은 중단·기록 확인 안내다. 모두 POST 1회. 서버 기본 20초(실행값 미확인), 합성 1초 제한과 저장 전 단절은 GET 4→4. 별도 실험은 SSE 본문 미소비 상태에서 GET 2건 확인 후 닫기·늦은 DELETE 404·GET 질문/답변 유지. React의 현재 대화 기록 확인은 GET /messages로 목록을 교체하고 초안을 유지한다. 빈 결과는 조회 시점 기준이며 자동 재전송하지 않는다.
+- **Open issues / blockers** — 저장된 franchise-upcoming-browser-20261215/live-backend.log의 별도 4.496초 COMPLETED 1건은 장애 증거가 아니다. 합성 서버 제한과 연결 종료 모두 CLASSIFY/CANCELLED로 기록됐다. 진단 trace는 SSE requestId와 다르고 completed 송신은 진단 범위 밖이다. 실제 실패 시각·경과 시간·HTTP 상태·마지막 SSE 종류/오류 코드·기록 GET 결과와 대응하는 서버 진단이 없다.
+- **Next single feature** — 후속 요청 시 본문·토큰 없이 전송과 서버 진단을 연결할 최소 관측 항목 설계. 타임아웃·재시도 조정 보류.
+- **First files to inspect next session** — ChatDiagnostics.java, ConversationStreams.java, ConversationService.java, chatStream.js, chatApi.js, ChatPage.js, docs/AI_CHAT_R05B_2026-12-13.md.
+
+## 2026-12-15 같은 카탈로그 ID 비교 재질문
+
+- **Current phase / status** — 같은 카탈로그 작품을 두 번 지정한 비교에서 다른 작품을 요청하도록 수정하고 작업본과 Eclipse 실행본을 검증했다.
+- **Completed in this session** — 저장된 GPT-6 Luna 첫 턴은 `ID 1과 ID 1`을 포함한 구절을 단일 `CLARIFY/TITLE_BOUNDARY`로 반환했다. `ClassifierPlan.parseProvider`가 현재 질문의 인용문을 검증했고, `ChatRouter`는 카탈로그 조회와 동일 작품 검사 전에 제목 범위를 물었다. 분류 지침에 같은 ID도 두 `DETAIL` 대상으로 유지하도록 명시했다. 기존 형태의 오분류가 와도, 재질문 근거에 같은 양의 정수 ID 두 개가 명시되고 현재 입력 전체가 지원하는 단일 비교 문형에 맞으면 서버가 기존 비교 경로로 보낸다. 카탈로그 조회 뒤 원래의 동일 작품 안내와 추천 조건 보존을 재사용한다.
+- **Files changed** — `OpenAiClient.java`, `ChatRouter.java`, `ChatRouterTest.java`, `GroundedConversationTest.java`, `docs/AI_PROGRESS.md`. `python -B target/chat-duplicate-comparison-20261215/sync.py java`로 Eclipse의 Java 4파일을 선택 동기화하고 SHA-256 일치를 확인했다. 실행본 진행 문서는 기존 내용 앞에 이 항목만 추가했다. 백업과 검증 해시는 실행본 `target/chat-duplicate-comparison-20261215`에 있다.
+- **Tests run and results** — `python -B scripts/check_chat_streams.py` 수정 전 JUnit 656개 통과·저장 응답 재현 1개 실패(`35a559f046ea429c82c2d576010fa096`). 수정 후 양쪽에서 Java 17 컴파일, JUnit 각 657개, 합성 HTTP/SSE 각 34요청·89검증 통과. 작업본 `e2395e1cdf6648419fb57ada995e0dad`, 실행본 `89b8ab500f48443599f310ac38a1664d`. `python -B scripts/check_chat_comparison.py --run-offline --product-check <각 제품 run 경로>`도 양쪽에서 40사례·60턴·Promptfoo 80검증 통과. Eclipse에는 작업본의 Promptfoo 디렉터리를 `--tool-root`로 지정했다. 비교 run은 작업본 `752e69c543e846ffa4a8772e96b3a2d1`, 실행본 `4a2a7b6b08a44b2798786e3cb62a3928`.
+- **Decisions / assumptions verified** — `target/chat-compound-live-20261215/verification-result.json`에 기록된 첫 두 질문과 제공자 응답의 해시를 확인했다. 첫 응답은 합성 H2 작품 ID를 넣어 기존 제공자 파서부터 이력 저장까지 재생했다. 동일 작품 안내에 작품 참조가 없고 영화·90분 이하·SF 조건이 저장 이력에 유지됐다. 다른 ID의 일반 비교와 순서, 실제 모호한 제목의 재질문, 중단된 복합 요청에서 기존 조건·초기화 상태가 유지되는 회귀도 통과했다. 인용 제목, 서로 다른 ID, 비교 외 요청이 섞인 문장, 불충분한 근거는 이 보정의 대상에서 제외했다.
+- **Open issues / blockers** — 실제 OpenAI·TMDB 호출 및 서비스 DB 접근 0회. 수정된 지침의 실제 GPT-6 Luna 출력과 지원 문형 밖 오분류의 빈도는 미확인이다. 사용자 관찰로는 응답이 오래 걸릴 때 전송 실패가 발생했고 몇 차례 재시도 후 전송에 성공했다. 전송 실패의 원인은 미확인이며 진단은 별도 작업이다. 실행 중인 백엔드 반영에는 Eclipse F5 후 백엔드 중지·재실행이 필요하다.
+- **Next single feature** — 별도 요청 시 전송 실패 진단.
+- **First files to inspect next session** — `AGENTS.md`, 이 문서의 전송 실패 복구 기록, `ChatDiagnostics.java`.
+
+## 2026-12-15 개봉 예정 카드 날짜 출처 표시
+
+- **Current phase / status:** 채팅의 ‘개봉 예정’ 구역에 날짜 출처 표시를 추가했다.
+- **Completed in this session:** 제목 아래에 `TMDB 컬렉션 날짜 · 국가 미지정`을 구역당 한 번 표시한다. 최초 응답과 방 재열기 이력에서 같은 컴포넌트를 사용한다.
+- **Files changed:** 프런트 `src/components/ChatRecommendation.js`, `src/components/ChatPage.css`, `src/components/ChatPage.test.js`와 작업본 `docs/AI_PROGRESS.md`.
+- **Tests run and results:** 프런트 `npm.cmd test -- --watchAll=false --runInBand --cacheDirectory=node_modules/.cache/jest` 13개 스위트·126개 테스트 통과. 같은 명령에 `--runTestsByPath src/components/ChatPage.test.js`를 추가한 실행도 31개 통과. UI 수정 전에는 출처 문구 누락으로 혼합·예정작 전용 테스트 2개가 실패했다.
+- **Decisions / assumptions verified:** 모의 응답과 방 이력에서 문구 위치·중복 방지, 예정작이 없는 답변에서의 미표시, 원래 날짜 문자열과 `datetime`, 작품 순서, TMDB 링크와 새 탭 속성, 날짜 변경 안내를 검증했다. 기존 카드 데이터로 표시하며 실제 제공자 호출은 0회였다.
+- **Open issues / blockers:** TMDB가 컬렉션 날짜를 선택하는 규칙은 미확인이다. 이번 세션의 화면 검증은 React 테스트에서 수행했다.
+- **Next single feature:** 별도 요청을 받은 뒤 정한다.
+- **First files to inspect next session:** `AGENTS.md`와 이 기록. 출처 표시와 관련된 요청이면 `ChatRecommendation.js`, `ChatPage.test.js`.
+
+## 2026-12-15 아바타 4·5 개봉 예정 카드 날짜 출처 조사
+
+- **Current phase / status:** 날짜 출처와 지역을 확인했다. 두 카드 날짜는 조회 시점의 TMDB 공개 표에서 각각 독일(DE) 극장 개봉일과 유일하게 일치했고, 미국(US) 극장 개봉일은 각각 이틀 뒤였다.
+- **Completed in this session:** 아바타 4(216527)는 카드와 독일 날짜가 `2029-12-19`, 미국 날짜가 `2029-12-21`이다. 아바타 5(393209)는 카드와 독일 날짜가 `2031-12-17`, 미국 날짜가 `2031-12-19`다. 공개 표에는 각각 7개국, 6개국의 극장 개봉일이 표시됐고 양쪽 모두 한국(KR) 행은 없었다. [아바타 4 독일](https://www.themoviedb.org/movie/216527-avatar-4/releases#DE) · [아바타 4 미국](https://www.themoviedb.org/movie/216527-avatar-4/releases#US) · [아바타 5 독일](https://www.themoviedb.org/movie/393209-avatar-5/releases#DE) · [아바타 5 미국](https://www.themoviedb.org/movie/393209-avatar-5/releases#US)
+- **Files changed:** `docs/AI_PROGRESS.md`만 갱신했다.
+- **Tests run and results:** `python -B scripts/check_chat_streams.py`에서 Java 17 컴파일, JUnit 650개, 합성 TMDB·임시 H2 HTTP/SSE 34요청·89검증 통과. 결과는 `target/chat-sse-20261211/runs/f62cd91db64746cea8cfb43bf64271c4/result.json`에 있다. 초기 샌드박스 실행은 루프백 연결 거부로 JUnit 84개가 실패했고, 루프백을 허용한 재실행에서 모두 통과했다. `TmdbHttpClientTest`의 검색·상세 쿼리와 누락/잘못된 날짜 제외, `TrendingConversationTest`의 혼합/예정작 전용 이력과 서울 기준 오늘 경계, `IsolatedStreamChatSmoke`의 `2199-01-02` SSE 및 이력 동일성을 확인했다. 프런트 `npm.cmd test -- --watchAll=false --runInBand --cacheDirectory=node_modules/.cache/jest --runTestsByPath src/components/ChatPage.test.js` 31개 통과. 합성 예정일 2개가 응답과 방 재열기 모두에서 같은 텍스트와 `datetime`으로 표시됐다. 사전 고지한 공개 개봉일 페이지 두 주소는 웹 도구에서 각 1회 접근 실패했고, 브라우저에서 각 1회 열어 표를 확인했다. 예상 비용 US$0. 인증 TMDB·OpenAI 호출과 서비스 DB 접근은 각각 0회였다.
+- **Decisions / assumptions verified:** `TmdbHttpClient`는 컬렉션 검색 `GET /3/search/collection?language=en-US&page=1&query=…`으로 ID와 이름을 얻고, 상세 `GET /3/collection/{id}?language=ko-KR`에서 `parts[].release_date`만 날짜로 읽어 `LocalDate`로 파싱한다. 두 요청 모두 `region`을 보내지 않는다. `language`는 현지화 요청이며 상세 날짜 필드에 국가·개봉 유형이 동반되지 않는다. `FranchiseDiscovery`의 서울 시간대는 오늘을 구해 정렬된 날짜를 개봉/예정으로 나누는 데만 쓰인다. 예정작의 원래 날짜는 `UpcomingWork.from`을 거쳐 `recommendation.upcoming[].releaseDate`가 된다. `ChatHistoryStore.complete`와 `ChatMessage`는 같은 날짜를 `recommendation_display`와 `franchise_context`에 저장한다. `ConversationDtos.Message.from`의 카드가 SSE 완료와 이력 조회에 공통으로 사용되며, 이력은 TMDB 재조회 없이 저장 당시 값을 복원한다. `ChatRecommendation.js`는 날짜 문자열을 검사하고 `<time>`에 그대로 표시한다. 따라서 두 날짜의 차이는 앱의 시간대 변환이 아니라 컬렉션의 국가 미표기 값과 공개 표의 미국 행을 비교한 결과다. [컬렉션 검색](https://developer.themoviedb.org/reference/search-collection) · [컬렉션 상세](https://developer.themoviedb.org/reference/collection-details) · [언어 설정](https://developer.themoviedb.org/docs/languages) · [지역 설정](https://developer.themoviedb.org/docs/region-support) · [작품별 개봉일](https://developer.themoviedb.org/reference/movie-release-dates)
+- **Open issues / blockers:** 두 카드 날짜는 조회한 표에서 독일 행에만 일치했고 표에서 가장 이른 날짜이기도 했다. 이전 실제 호출의 원본 JSON은 이번에 확보하지 않았고, 컬렉션 필드에는 국가 코드가 없어 TMDB가 독일 행을 직접 선택했는지 또는 항상 가장 이른 날짜를 쓰는지는 미확인이다. 사이트 작품 메인 페이지의 날짜 선택 규칙도 이번 조사 범위에서는 미확인이다.
+- **Next single feature:** 별도 요청 시 예정작 구역에 ‘TMDB 컬렉션 날짜 · 국가 미지정’을 표시해 새 응답과 저장 이력에서 날짜의 의미를 명확히 한다. 영향 범위는 `ChatRecommendation.js` 문구와 혼합/예정작 전용 복원 테스트이며 기존 날짜 값, API, DB, TMDB 호출 수는 그대로 사용할 수 있다.
+- **First files to inspect next session:** 이 기록, `ChatRecommendation.js`, `ChatPage.test.js`.
+
+## 2026-12-15 영화 시리즈 개봉작 카드 가로 넘침 수정
+
+- **Current phase / status:** 프런트엔드 채팅의 카드 가로 넘침 수정을 완료했다. Chrome 158에서 데스크톱과 모바일 너비를 검증했다.
+- **Completed in this session:** 추천 카드 목록의 Grid 열을 `minmax(0, 1fr)`로 지정했다. 기존 자동 열은 `white-space: nowrap`인 줄거리의 최소 콘텐츠 폭을 따라 커졌다. 수정 전 브라우저에서 열 정의만 임시 변경해 가로 넘침이 사라지는 것을 확인했다. 수정 후 접힌 줄거리는 포스터 옆에서 한 줄로 말줄임 처리되고, 펼친 줄거리는 카드 안에서 데스크톱 7줄, 모바일 16줄로 표시됐다.
+- **Files changed:** 프런트 `src/components/ChatPage.css`와 `src/components/ChatPage.test.js`, 이 문서. 기존 혼합 시리즈 테스트에 긴 줄거리와 포스터, 접기 상태 및 펼치기 확인을 추가했다.
+- **Tests run and results:** 프런트 `npm.cmd test -- --watchAll=false --runInBand --cacheDirectory=node_modules/.cache/jest` 13개 스위트·126개 테스트 통과. `npm.cmd run build` 수정 전후 모두 통과. 브라우저용 빌드는 `REACT_APP_API_BASE_URL=/`로 지정해 별도 디렉터리에 생성했다. 최초 샌드박스에서는 Chrome이 시작되지 않아 로컬 실행 권한으로 재검증했다.
+- **Decisions / assumptions verified:** 291자의 합성 한국어 줄거리, 합성 포스터, 개봉작 3편·예정작 2편을 포함한 모의 SSE와 저장 이력으로 확인했다. 대화 영역의 표시 폭/내용 폭은 데스크톱 1280×1000에서 `797/3,447px → 797/797px`, 모바일 390×844에서 `362/3,406px → 362/362px`였다. 수정 후 접기·펼치기·방 재열기·페이지 새로고침 모두 가로 넘침이 없었다. 개봉작 순번과 예정작 제목·날짜·TMDB 링크 주소 및 새 탭 속성·날짜 변경 안내가 처음 응답과 같았다. 측정값·스크린샷·로컬 재현 스크립트는 작업본 `target/franchise-layout-20261215`에 있다. 실제 제공자 호출 0회.
+- **Open issues / blockers:** 실제 아바타 응답 재요청, 외부 TMDB 페이지 열기, 실물 모바일 및 다른 브라우저 엔진 검증은 수행하지 않았다. 이전 기록의 아바타 4·5 카드 날짜(2029-12-19·2031-12-17)와 TMDB 미국 개봉일(2029-12-21·2031-12-19)이 이틀 차이 나는 이유와 카드 날짜의 지역은 미확인이다.
+- **Next single feature:** 별도 요청 시 아바타 4·5 카드 날짜와 TMDB 미국 개봉일의 차이를 검토한다.
+- **First files to inspect next session:** 이 문서의 직전 실행 환경 검증 기록, `FranchiseDiscovery.java`, `TmdbHttpClient.java`.
+
+## 2026-12-15 영화 시리즈 개봉 예정 카드 실행 환경 검증
+
+- **Current phase / status:** 격리 환경과 실제 OpenAI·TMDB·서비스 MySQL을 연결한 Eclipse 실행본에서 브라우저 검증을 완료했다. 실제 아바타 사례에서 카드 표시와 이력 복원은 통과했으며 날짜 표기 차이와 가로 넘침을 관찰했다.
+- **Completed in this session:** 실제 ‘Avatar 시리즈 개봉순으로 보여줘’에서 개봉작은 1. 아바타 (2009), 2. 아바타: 물의 길 (2022), 3. 아바타: 불과 재 (2025) 순서로 표시됐다. ‘개봉 예정’에는 번호 없이 [아바타 4](https://www.themoviedb.org/movie/216527) 2029-12-19, [아바타 5](https://www.themoviedb.org/movie/393209) 2031-12-17이 가까운 순서로 표시됐다. 두 링크 모두 새 탭에서 해당 TMDB 작품 페이지를 열었다. 날짜 변경 가능 안내가 표시됐고 다른 방에서 돌아온 뒤와 브라우저 새로고침 뒤에 제목·날짜·링크·순번·안내가 최초 응답과 일치했다.
+- **Files changed:** 진행 문서만 갱신했다. 제품 소스·테스트·Eclipse 실행본 파일은 수정하지 않았다. 로컬 검증 도구와 실행 로그는 작업본 `target/franchise-upcoming-browser-20261215`에 있다.
+- **Tests run and results:** 시작 시 기본 프런트 3000과 백엔드 8080은 연결되지 않았다. 새 React 빌드 통과. 격리 H2·모의 제공자에서 혼합·예정작 전용 카드 및 양쪽 방 재열기 통과. 개봉작이 1편인 방에서 ‘두 번째 작품 줄거리 알려줘’는 해당 번호가 없다고 안내했다. 별도 로컬 포트의 실제 Spring 준비는 HTTP 200, 실제 브라우저 채팅 SSE 진단은 COMPLETED, 방 이력 재조회 2회는 HTTP 200이었다. 테스트 계정 삭제 HTTP 200을 확인하고 검증 서버를 종료했다.
+- **Decisions / assumptions verified:** 승인한 공개 제목 질문 1건으로 GPT-6 Luna 분류 1회와 TMDB 컬렉션 검색·상세 각 1회를 실행했다. 입력 7,567·출력 41토큰이다. [OpenAI 표준 단가](https://developers.openai.com/api/docs/models/gpt-6-luna?site_locale=en) 기준 미캐시 추정 US$0.0007772이며 실청구는 미확인이다. 재시도·모델 웹 검색·방 재열기 시 추가 제공자 호출은 0회였다.
+- **Open issues / blockers:** 연결된 TMDB 웹 페이지는 아바타 4의 미국 개봉일을 2029-12-21, 아바타 5를 2031-12-19로 표시했다. 두 날짜 모두 카드보다 이틀 늦다. 카드 날짜의 지역과 차이 원인은 미확인이다. 긴 줄거리 미리보기가 포함된 개봉작 목록에서 가로 스크롤을 확인했다. 대화 영역은 표시 폭 797px, 내용 폭 3,614px이었다. 검증용 로컬 중계에서 SSE 완료 응답을 브라우저에 전달한 뒤 마지막 청크를 읽는 중 `IncompleteRead`가 관찰됐다. 직접 연결에서 같은 현상이 발생하는지는 확인하지 않았다. 실제 예정작 전용 시리즈, 실제 번호 지정 줄거리 후속 요청, 모바일 화면은 미검증이다.
+- **Next single feature:** 새 요청이 있으면 실제 아바타 응답에서 재현한 개봉작 카드의 가로 넘침부터 검토한다.
+- **First files to inspect next session:** 이 문서, 프런트 `src/components/ChatPage.css`와 `src/components/ChatRecommendation.js`, 날짜 차이를 검토할 때는 `FranchiseDiscovery.java`와 `TmdbHttpClient.java`.
+
+
+- **Current phase / status:** 2026-12-15 KST. 영화 시리즈 개봉순 답변의 개봉 예정 구역을 구현하고 작업본·Eclipse 실행본·React 회귀 검사를 완료했다.
+- **Completed in this session:** 기존 TMDB 컬렉션 조회에서 서울 기준 오늘까지 개봉한 작품은 최대 12편까지 기존 순번으로 표시한다. 미래 날짜가 확인된 작품은 가까운 순서로 번호 없이 제목·날짜·작품별 TMDB 링크를 표시한다. 날짜가 없거나 잘못된 작품은 제외한다. 예정작만 있는 답변과 TMDB 예정일 변경 가능 안내를 지원한다. 방을 다시 열면 응답 시점의 카드가 그대로 복원된다.
+- **Files changed:** 백엔드 제품 Java 7개(FranchiseDiscovery, FranchiseContext, RecommendationDisplay, ChatMessage, ChatResponse, ChatRouter, TmdbHttpClient), Java 회귀 테스트 2개와 HTTP/SSE 스모크 스크립트 1개, 프런트 ChatRecommendation.js·ChatPage.css·ChatPage.test.js, 이 기록.
+- **Tests run and results:** 양쪽 `python -B scripts/check_chat_streams.py`에서 Java 17 컴파일, JUnit 650개, 로컬 HTTP/SSE 34요청·89검증 통과. 혼합·예정작만 있는 응답의 SSE와 저장 이력 일치, 소유권 404, 오늘·날짜 누락·최대 12편·두 번째 작품 줄거리·기존 v1 JSON 복원을 검증했다. 작업본 run `1e8a22fe2e0b4a19831e92eb87f713ce`, 실행본 run `cd5f85acb1aa43e68dd5057c48a319cd`. 첫 작업본 실행은 샌드박스의 루프백 제한과 테스트 분류 입력 오류가 있었으며, 입력 수정 후 루프백 허용 환경에서 재실행을 통과했다. 프런트 `npm.cmd test -- --watchAll=false --runInBand` 126개와 `npm.cmd run build` 통과.
+- **Decisions / assumptions verified:** 기존 저장 JSON의 선택 필드로 예정작을 저장하며 DB 마이그레이션은 필요 없다. 후속 순번에는 개봉작만 사용한다. 기존 컬렉션 검색·상세 호출 한도를 유지한다. Eclipse 실행본에 소스·테스트 10개를 선택 동기화하고 `target/franchise-upcoming-20261215/backups`에 원본 10개를 백업했다. SHA-256으로 양쪽 10개와 백업 10개의 일치를 확인했고, 다른 Java 파일 및 pom.xml 393개의 해시가 일치했다. 실행본 근거는 `target/franchise-upcoming-20261215/verification-result.json`과 `target/chat-sse-20261211/runs/cd5f85acb1aa43e68dd5057c48a319cd/result.json`.
+- **Open issues / blockers:** 실제 TMDB·OpenAI·서비스 DB와 브라우저 화면 검증은 이번 검사 범위에 포함되지 않았다. Eclipse 실행본의 파일 동기화가 끝났으며, 실행 중인 백엔드에 반영하려면 Eclipse에서 F5로 새로 고침하고 백엔드를 중지·재실행해야 한다.
+- **Next single feature:** 새 요청에서 실행 환경의 브라우저로 개봉 예정 카드와 방 재열기 흐름을 한 번 검증한다.
+- **First files to inspect next session:** AGENTS.md, docs/AI_PROGRESS.md, FranchiseDiscovery.java, ChatRecommendation.js, ChatPage.test.js.
+
+- **Current phase / status:** 2026-12-15 KST. 영화 시리즈 탐색을 적용하고 실제 인증 채팅 API에서 시리즈 선택과 작품 순번 조회를 검증했다.
+- **Completed in this session:** [TMDB 컬렉션 검색](https://developer.themoviedb.org/reference/search-collection)으로 시리즈를 찾고 [컬렉션 상세](https://developer.themoviedb.org/reference/collection-details)에서 소속과 개봉일을 확인한 개봉작을 최대 12편까지 순서대로 카드에 표시한다. 여러 후보가 있으면 번호나 이름으로 먼저 선택하게 한다. 대화방 소유권 확인 뒤, 표시한 작품 순서를 이용해 해당 작품의 상세를 조회한다.
+- **Files changed:** 제품 Java 17개, Java 테스트 4개, 수동 관리용 SQL과 이 기록. Eclipse 실행본 23파일을 선택 동기화하고 기존 파일 20개를 `target/franchise-20261215/backups`에 보관했다. 프런트 ChatRecommendation과 ChatPage 테스트를 갱신했다.
+- **Tests run and results:** 작업본·Eclipse 각각 JUnit 647개·HTTP/SSE 26요청 66검증 통과. 작업본 `18f0a5256e7740c482f57a1a7edd6de9`, 실행본 `d84b68eba0f04701a3497919bc3ce7c4`. React Jest 124개 및 빌드 통과. 실제 SSE에서 해리 포터 8편, 스파이더맨 선택지 5개, 토비 맥과이어 버전 3편을 확인했다. 후속 “두 번째 작품 줄거리 알려줘”는 [스파이더맨 2](https://www.themoviedb.org/movie/558)를 반환했다. 네 턴의 응답과 이력 일치 및 합성 계정 정리를 확인했다. 결과는 작업본 `target/franchise-20261215/live-result.json`.
+- **Decisions / assumptions verified:** 선택지와 표시된 작품 순서는 서버 전용 `chat_messages.franchise_context`에 저장한다. 일반 카탈로그의 5개 참조 경계는 해당 답변을 확인할 때 적용한다. Eclipse 실행본을 재실행하여 8080 준비 및 신규 nullable 컬럼을 확인했고, 3000 채팅 문서와 개봉순 카드 번들을 HTTP로 검증했다.
+- **Open issues / blockers:** 범위는 TMDB 영화 컬렉션 및 개봉일 확인이 가능한 개봉작이다. 이야기 시간순, TV 시즌, 컬렉션을 넘나드는 세계관 연결은 이번 범위 밖이다. 화면 조작 없이 서버와 React DOM에서 확인했다.
+- **Next single feature:** 새 요청이 있으면 컬렉션 개봉순 결과에 개봉 예정작을 어떻게 표시할지 검토한다.
+- **First files to inspect next session:** FranchiseDiscovery.java, FranchiseContext.java, TmdbHttpClient.java, ChatRecommendation.js.
+
+- **Current phase / status:** 2026-12-15 KST. 승인된 카드형 채팅 답변을 적용하고 화면 조작 없이 서버에서 검증했다.
+- **Completed in this session:** 단일 일반·개인화·제작사·TMDB 외부 추천에 요약과 순서가 검증된 작품 데이터를 추가했다. 프런트에서 제목·연도·근거를 먼저 배치하고, 줄거리는 한 줄에서 시작해 작품별로 펼칠 수 있다. 실제 주소가 있는 포스터만 표시하고 로드 실패 시 제거한다. 카탈로그 상세 버튼과 TMDB 출처를 연결한다.
+- **Files changed:** 백엔드 제품 Java 8개, Java 회귀/서버 스모크 2개, 선택형 DDL과 이 문서. Eclipse 실행본 12파일을 선택 동기화하고 기존 파일 10개를 `target/chat-recommendation-cards-20261215/backups`에 보관했다. 프런트는 ChatRecommendation, ChatPage, ChatPage.css, ChatPage.test.js를 수정했다.
+- **Tests run and results:** 양쪽 `python -B scripts/check_chat_streams.py`에서 각각 JUnit 644개·HTTP/SSE 26요청 66검증 통과. 작업본 `36da75bdcbde4682b450d716bdd44e56`, 실행본 `96fb6ff9b3f844c997eef63b45ac1199`. 프런트 Jest 123개와 `npm.cmd run build` 통과. 실행본 8080을 재실행했고, 3000의 채팅 문서와 변경된 번들을 HTTP로 확인했다. 소니 실제 요청에서 〈몬스터 호텔: 뒤바뀐 세계〉의 제목·2022년·Sony Pictures 제작 근거·줄거리·TMDB 포스터가 내려왔고 저장 이력의 카드와 SSE 카드가 일치했다. 검증용 합성 계정 정리 완료. 증거는 `target/chat-recommendation-cards-20261215/live-result.json`.
+- **Decisions / assumptions verified:** 카드 데이터는 저장된 본문 및 추천 조건과 분리한 선택형 응답 필드다. 로컬 Hibernate가 nullable `chat_messages.recommendation_display` 컬럼을 추가했다. 스포일러 회피 요청에서 원문 줄거리가 카드에 들어가지 않고, 기록에 카드가 없거나 카탈로그 작품이 삭제되면 본문 표시로 복귀함을 검증했다.
+- **Open issues / blockers:** 이전 메시지, 복합 답변, 개인 반응을 함께 표시하는 답변은 기존 텍스트 흐름으로 읽는다. 카드 동작은 Jest DOM에서, 실제 데이터 전송은 서버에서 확인했다. 브라우저 픽셀 비교는 실행하지 않았다.
+- **Next single feature:** 새 요청이 있으면 시리즈·프랜차이즈 탐색을 검토한다.
+- **First files to inspect next session:** RecommendationDisplay.java, ExternalDiscoveryEnrichment.java, ChatRecommendation.js, ChatPage.test.js.
+
+- **Current phase / status:** 2026-12-15 KST. 범용 제작사명 추천을 구현했고, 소니·디즈니·마블을 실행본의 실제 채팅 SSE에서 검증했다.
+- **Completed in this session:** 질문에 명시된 제작사명을 [TMDB 회사 검색](https://developer.themoviedb.org/reference/search-company)으로 확인하고, 확인된 회사 ID로 영화 후보를 검색한 뒤 상세의 제작 크레딧을 재검증한다. 소니처럼 여러 회사가 검색되는 경우 Sony Pictures의 공개 ID 34와 이름을 함께 확인한다. 다른 제작사의 동명 후보를 확정할 수 없으면 공식 회사명을 요청한다. 디즈니·마블의 기존 제작사 경로를 유지했다.
+- **Files changed:** 제품 Java 8개(ProductionStudio, RecommendationConstraint, OpenAiClient, TurnBudget, ChatRouter, ExternalDiscoveryEnrichment, TmdbCatalogTool, TmdbHttpClient), 테스트 Java 4개(OpenAiClientTest, ExternalDiscoveryRouterTest, TmdbHttpClientTest, TmdbCatalogToolTest), 이 문서. Eclipse에 13파일을 선택 동기화하고 원본은 `target/named-studio-20261215/backups`, 보강 전 3파일은 `retry-backups`에 보관했다.
+- **Tests run and results:** 양쪽 `python -B scripts/check_chat_streams.py`에서 각각 JUnit 644개·HTTP/SSE 26요청과 60검증 통과. 최종 작업본 `b1a9dd896db04deaa7d1e98f6efe9788`, Eclipse `e56c882006354994b2d215b37b241ade`. 첫 실제 검사에서는 소니가 회사명 중복으로 확인 질문을 반환했고 디즈니·마블은 통과했다. 보강 후 실제 검사 3건 모두 통과. 소니는 [몬스터 호텔: 뒤바뀐 세계](https://www.themoviedb.org/movie/585083), 디즈니는 헥스: 마녀왕국·주토피아 2, 마블은 어벤져스: 둠스데이·스파이더맨: 브랜드 뉴 데이를 반환했다. 모든 답변에 제작사와 TMDB 출처가 있었고, SSE 응답과 저장 이력이 일치했다. 두 검사의 합성 계정을 정리했다. 증거는 작업본 `target/named-studio-20261215/live-result.json`과 `live-result-final.json`.
+- **Decisions / assumptions verified:** 해시 검증한 Eclipse 실행본을 기존 서버 설정으로 명령줄에서 다시 실행했고 8080에서 준비를 확인했다. 범용 제작사는 회사 검색·후보 탐색·상세 확인에 기존 TMDB 3회 한도를 써 한 턴에 한 작품까지 확인한다. 디즈니·마블은 상세 최대 두 작품을 계속 확인한다.
+- **Open issues / blockers:** 공개 회사명과 제한된 별칭으로 탐색한다. 확인한 실제 제작사는 세 곳이며, 프랜차이즈 소속·개봉 및 시청 가능 여부·후속 턴은 이번에 검증하지 않았다. 답변 배치는 제안만 정리했다.
+- **Next single feature:** 새 요청이 있으면 작품명·제작 근거를 먼저 보여주고 상세 줄거리를 펼쳐보는 응답 배치를 적용한다.
+- **First files to inspect next session:** ExternalDiscoveryEnrichment.java, TmdbMetadata.java, 프런트의 ChatPage와 ChatSourceText.
+
+- **Current phase / status:** 2026-12-15 KST. 제작사 추천 두 사례를 실제 채팅 UI에서 확인했다.
+- **Completed in this session:** Eclipse에서 프로젝트를 새로 고침하고 기존 Spring Boot 실행 구성으로 재실행했다. 로컬 `GET /api/health/ready`는 HTTP 200을 반환했다. React 개발 서버를 실행했고, 사용자가 로그인한 뒤 두 질문을 각각 새 대화에서 전송했다.
+- **Files changed:** 이 진행 문서. 실행본 진행 문서 원본은 `target/studio-recommendation-20261215/live-verification-backup/AI_PROGRESS.md`에 보관했다.
+- **Tests run and results:** 실제 앱 채팅 2건 통과. “디즈니에서 만든 애니메이션 추천해줘”는 [헥스: 마녀왕국](https://www.themoviedb.org/movie/1538497)과 [주토피아 2](https://www.themoviedb.org/movie/1084242)를 반환했다. 두 작품 모두 화면에 Walt Disney Animation Studios 크레딧·애니메이션 장르·TMDB 출처가 표시됐다. “마블에서 만든 영화 추천해줘”는 [어벤져스: 둠스데이](https://www.themoviedb.org/movie/1003596)와 [스파이더맨: 브랜드 뉴 데이](https://www.themoviedb.org/movie/969681)를 반환했다. 두 작품 모두 Marvel Studios 크레딧·TMDB 출처가 표시됐다.
+- **Decisions / assumptions verified:** 두 질문을 서로 다른 새 대화에서 실행했다. 제작사 조건 적용과 화면 표시를 확인했다. 개봉 여부·시청 가능 여부와 제공자 호출별 청구는 별도로 확인하지 않았다.
+- **Open issues / blockers:** 제작 크레딧 경로의 지원 제작사는 디즈니·마블 스튜디오다. 일반 제작사명 탐색과 프랜차이즈 소속 조회는 미구현이고, 추천 조건을 유지하는 후속 턴은 미검증이다.
+- **Next single feature:** 새 요청이 있으면 일반 제작사명 추천 경로를 확장한다.
+- **First files to inspect next session:** ProductionStudio.java, OpenAiClient.java, ChatRouter.java, ExternalDiscoveryEnrichment.java, TmdbHttpClient.java.
+
+- **Current phase / status:** 2026-12-15 KST. 사용자 테스트에서 나온 디즈니·마블 제작사 추천을 제작 크레딧 기반으로 보강했다.
+- **Completed in this session:** 일반 추천 분류에 제작사 조건을 추가했다. 사용자가 제보한 표현은 이전 분류가 제작사를 주제로 잘못 추출해도 서버가 보정한다. [TMDB 영화 탐색](https://developer.themoviedb.org/reference/discover-movie)과 [TV 탐색](https://developer.themoviedb.org/reference/discover-tv)으로 후보를 가져온 후 상세의 제작사 ID와 요청한 장르·연도·길이를 대조한다. 확인된 후보와 TMDB 출처를 표시하고, 조회 실패나 일치 후보가 없을 때도 제작사 조건을 유지한다.
+- **Files changed:** 제품 Java 9개(ProductionStudio, RecommendationConstraint, OpenAiClient, ChatRouter, RecommendationCriteria, ExternalDiscoveryEnrichment, TmdbCatalogTool, TmdbHttpClient, TmdbMetadata), 테스트 Java 4개(ExternalDiscoveryRouterTest, TmdbHttpClientTest, OpenAiClientTest, EvidenceResponsibilityContract), 이 문서. Eclipse에 14파일을 선택 동기화하고 13개의 기존 파일을 `target/studio-recommendation-20261215/backups`에 보관했다.
+- **Tests run and results:** 양쪽에서 `python -B scripts/check_chat_streams.py` 통과. 각각 JUnit 640개, HTTP/SSE 26요청·60검증, 실제 외부 호출 0회. 작업본 실행 `c87f4e483f80423dace374cb1cadb125`, Eclipse 실행 `2242dee0d20c45b694271bd05bec91f3`. 새 조건 타입에 맞춰 기존 오프라인 계약과 스키마 검사를 갱신했다. 샌드박스에서 막힌 로컬 연결은 루프백 연결 허용 후 재검증했다.
+- **Decisions / assumptions verified:** 지원 제작사는 디즈니 제작 레이블과 마블 스튜디오다. 제작사 조회는 기존 요청 한도 안에서 탐색 1회와 상세 최대 2회를 사용한다. 매체를 지정하지 않으면 영화부터 확인한다. 두 실제 질문을 모의 분류·자료로 재현해 제목만 일치하는 작품, 제작사는 일치하지만 장르가 다른 작품, TMDB 타임아웃을 검증했다.
+- **Open issues / blockers:** 실제 OpenAI·TMDB 응답과 사용자 화면은 확인하지 않았다. 실행 중인 백엔드 적용에는 Eclipse F5 후 백엔드 재실행이 필요하다.
+- **Next single feature:** 새 요청이 있으면 실제 앱에서 두 제작사 질문과 후속 조건 유지 동작을 확인한다.
+- **First files to inspect next session:** ChatRouter.java, ProductionStudio.java, ExternalDiscoveryEnrichment.java, ExternalDiscoveryRouterTest.java.
+
+- **Current phase / status:** 2026-12-15 KST. ‘찜 목록 보기 + 추천 조건 초기화’ 복합 요청의 분류 형식을 수정하고 초기화와 후속 추천을 실제 GPT‑6 Luna로 확인했다.
+- **Completed in this session:** 응답 표시 옵션을 분류 JSON의 요청 조합 안으로 옮겼다. 비교 및 두 작업의 복합 요청에서는 스키마가 `presentation: null`만 허용한다. 단일 요청은 기존 개수·말투·스포일러 옵션을 지원한다. 초기화 뒤 빈 조건 상태가 있으면 분류기에 매체 조건도 비어 있음을 알리고, 이전 턴의 매체를 다시 적용하지 않도록 했다.
+- **Files changed:** 제품 Java 2파일(ClassifierPlan, OpenAiClient), 기존 테스트 3파일, 진행 문서 1파일. Eclipse에 선택 동기화하고 6원본을 `target/chat-compound-presentation-20261215/backups`에 보관했다. 공개 API·DB 스키마 변경은 없다. 기존 분류 자료 형식을 계속 읽되 두 위치에 동시에 들어간 옵션은 거절한다.
+- **Tests run and results:** 수정 전 기존 634통과·새 3실패. 첫 수정 후 스키마 필드 수 기대값 1건을 갱신했다. 최종 양쪽 `python -B scripts/check_chat_streams.py`에서 JUnit 638개와 HTTP/SSE 60검증 통과. 작업본 `4c44f33a062449cb8268ae64bec45baa`, 실행본 `89023dcd6f1743fb885f63f1683362f5`. 오프라인 F06 양쪽 40사례·60턴·Promptfoo 80건 통과. 작업본 `c6c59e49eb1a434da41d5cf607d3af75`, 실행본 `93fb896a44384692a31d085452990f91`.
+- **Decisions / assumptions verified:** 동일 합성 찜+초기화 질문은 실제 모델에서 찜/추천을 반환하고 빈 조건을 저장했다. 첫 후속 질문은 초기화 전 ‘영화’를 재사용하려 해 서버가 미저장으로 거절했다. 보강 후 같은 실제 초기화 결과를 복원한 방에서 후속만 검증했고 `CONTINUE/ANY`, 빈 조건, 한 편 옵션으로 ID 2를 추천했다. 비공개 목록은 모델 이력과 공개 슬롯에서 제외됐다. 실제 호출 5회, 입력 28,717·출력 927토큰, [표준 공개 단가](https://developers.openai.com/api/docs/pricing?latest-pricing-expanded=true&site_locale=en) 미캐시 추정 $0.0033352. 실청구 UNKNOWN. 증거는 `target/chat-compound-presentation-20261215/verification-result.json`에 저장했다.
+- **Open issues / blockers:** 실제 검증은 해당 합성 사례에 한정한다. 다른 복합 유형에서 확인한 중복 ID 비교의 부정확한 재질문과 일반 설명의 이전 추천 언급은 별도다. 동기화 후 적용하려면 Eclipse에서 F5로 갱신한 뒤 백엔드를 재실행해야 한다.
+- **Next single feature:** 같은 카탈로그 ID로 비교를 요청했을 때 제목 범위 대신 다른 비교 대상을 요청하도록 분류를 보강한다.
+- **First files to inspect next session:** AGENTS.md, docs/AI_PROGRESS.md, OpenAiClient.java, ClassifierPlan.java, ChatRouter.java, target/chat-compound-live-20261215/verification-result.json.
+
 - **Current phase / status:** 2026-12-15 KST. GPT‑6 Luna의 다른 복합 요청 3유형을 실제 검증했다. 실행한 분류 7건이 모두 완료됐고 동작 검사는 5턴 통과, 2턴 실패, 의존 후속 1턴 미실행이었다.
 - **Completed in this session:** 같은 ID 두 번 비교는 중복 ID 대신 제목 범위를 물었고 해당 턴에 조건 상태가 저장되지 않았다. 서로 다른 ID 1·3 비교로 바로잡은 뒤 “그중”에서 90분 이하 SF 조건으로 ID 1(82분)을 추천했다. 찜+일반 설명 뒤 비공개 목록의 첫 작품을 물으면 제목이나 ID를 요청했고, 이후 90분 이하 SF 추천도 통과했다. 설명에 이전 추천을 불필요하게 언급한 문단이 포함됐다.
 - **Files changed:** 제품 변경 없이 AI_PROGRESS.md를 갱신했다. 검증기, 모의 실행, 실제 응답과 판정은 작업본 `target/chat-compound-live-20261215`에 보관했다. Eclipse에는 진행 기록 1파일을 동기화하며 실행 중인 JVM에 반영할 변경은 없다.

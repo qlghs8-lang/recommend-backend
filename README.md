@@ -1,5 +1,20 @@
 # Recommend Backend
 
+## 로컬 배포 데모 (2026-12-11)
+
+nginx·API·별도 MySQL을 같은 주소로 실행하는 Compose 경로를 추가했습니다. 기본 AI는 비활성이고, 빈 데모 DB에만 합성 계정/작품을 만듭니다. 기존 개발 설정과 DB는 별도로 유지합니다.
+
+```powershell
+python -B scripts/demo.py init --frontend ../recommend-front
+python -B scripts/demo.py check
+python -B scripts/demo.py up
+python -B scripts/demo.py verify
+python -B scripts/demo.py down
+```
+
+주소는 `http://127.0.0.1:8088`이며 init은 기존 비밀 파일을 덮어쓰지 않습니다. [계정·서버 키 설정·검사 범위·명령](docs/AI_DEMO_DEPLOY_2026-12-11.md)을 먼저 확인하세요. SSE는 진행 상태와 검증·저장된 완성 답변을 전송하며 중단 버튼을 제공합니다. `GET /api/health/ready`는 최소 상태만 반환합니다. 아래 날짜별 설명은 과거 기록이며 현재 동작은 [진행 기록](docs/AI_PROGRESS.md)을 따릅니다.
+
+
 영화·TV 콘텐츠 개인화 추천 API입니다. Java 17, Spring Boot 4.0.0, Spring Security/JWT, JPA, MySQL을 사용하며 휴대폰 인증 상태 저장에 Redis를 선택할 수 있습니다.
 
 ## 추가 작업 정리 (2026-11-16)

@@ -46,7 +46,7 @@ class TitleBoundaryPlanTest {
         var variant = schema.get("anyOf").get(5);
         assertEquals(List.of("route", "reason", "source"), variant.get("properties").propertyNames().stream().toList());
         assertEquals(List.of("TV_DURATION_UNIT", "TITLE_BOUNDARY", "QUALITATIVE_COMPARISON", "LATEST_DISCOVERY", "WORK_TARGET", "REQUEST_LIMIT", "REQUEST_GOAL"), variant.get("properties").get("reason").get("enum").valueStream().filter(n -> !n.isNull()).map(n -> n.asString()).toList());
-        assertTrue(variant.get("properties").get("reason").get("enum").valueStream().anyMatch(n -> n.isNull()));
+        assertFalse(variant.get("properties").get("reason").get("enum").valueStream().anyMatch(n -> n.isNull()));
         assertFalse(variant.get("additionalProperties").asBoolean()); assertEquals(3, variant.get("required").size());
     }
 
@@ -57,7 +57,7 @@ class TitleBoundaryPlanTest {
         assertTrue(options.valueStream().allMatch(n -> !n.asString().contains("\"")));
         assertTrue(options.valueStream().anyMatch(n -> n.asString().equals("의")));
         String wire = """
-                {"composition":{"requests":[{"route":"DETAIL","media":"ANY","title":"없는 작품 XYZ","contentId":null,"releaseYear":null,"referenceTurn":null,"referencePosition":null},{"route":"LIST_BOOKMARK","media":"ANY"}],"comparison":false,"splitAfter":"줄거리와"},"constraints":[]}
+                {"composition":{"requests":[{"route":"DETAIL","media":"ANY","mediaSource":null,"title":"없는 작품 XYZ","contentId":null,"releaseYear":null,"referenceTurn":null,"referencePosition":null},{"route":"LIST_BOOKMARK","media":"ANY"}],"comparison":false,"splitAfter":"줄거리와"},"constraints":[]}
                 """;
         var plan = ClassifierPlan.parseProvider(wire, List.of(new AiMessage(AiMessage.Role.USER, question)));
         assertEquals(question, plan.requests().get(0).question() + plan.requests().get(1).question());

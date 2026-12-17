@@ -95,6 +95,26 @@ class ChatRouterTest {
         verifyNoInteractions(reader, recommendations);
     }
 
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+            "ID 42와 ID 420 비교 | ID 42와 ID 420",
+            "‘ID 42와 ID 42’ 비교 | ID 42와 ID 42",
+            "ID 42와 ID 42 비교하고 내 찜 목록 보여줘 | ID 42와 ID 42",
+            "ID 42와 ID 42 중 연출이 더 뛰어난 작품은? | ID 42와 ID 42",
+            "ID 42와 ID 42 비교 | ID 42",
+            "ID 9223372036854775808와 ID 9223372036854775808 비교 | ID 9223372036854775808와 ID 9223372036854775808"
+    })
+    void titleBoundaryRecoveryRequiresTwoExplicitMatchingIdsInOneComparison(String question, String source) {
+        var clarify = new ChatIntent(ChatIntent.Route.CLARIFY, ChatIntent.Media.ANY, null, null, null);
+        var reason = new Clarification(Clarification.Reason.TITLE_BOUNDARY, source);
+        doReturn(new ChatPlan(List.of(clarify), false, List.of(), reason)).when(client).classify(anyList(), any());
+
+        var response = router.reply(7, List.of(new AiMessage(AiMessage.Role.USER, question)));
+
+        assertEquals(TitleBoundary.QUESTION, response.message());
+        verifyNoInteractions(reader, details, recommendations);
+    }
+
     @Test void publicCompoundRejectsUnboundOrCarriedRecommendationStateAndNeverInfersLegacyState() {
         String first="ID 42 상세",second=" 조건 모두 풀고 추천",question=first+second;
         var detail=new ChatIntent(ChatIntent.Route.DETAIL,ChatIntent.Media.ANY,null,42L,null,null,null,first);
@@ -333,6 +353,25 @@ class ChatRouterTest {
                 valid.replace("\"title\":", "\"sql\":"), valid + " {}",
                 valid.replace("\"route\":\"DETAIL\"", "\"route\":\"DETAIL\",\"route\":\"DETAIL\"")))
             assertEquals(502, assertThrows(ChatException.class, () -> ChatIntent.parse(bad)).status(), bad);
+    }
+
+    @ParameterizedTest
+    @CsvSource({"마블 시리즈 추천해줘, 마블 스튜디오", "디즈니 시리즈 추천해 주세요!, 디즈니"})
+    void bareBrandSeriesAsksForScopeWithoutCallingProvider(String question, String studio) {
+        var result = router.reply(7, List.of(new AiMessage(AiMessage.Role.USER, "아무거나 추천해줘"),
+                new AiMessage(AiMessage.Role.ASSISTANT, "이전 추천"),
+                new AiMessage(AiMessage.Role.USER, question)));
+        assertTrue(result.message().contains(studio + "에서 만든 TV 시리즈"));
+        assertTrue(result.message().contains("영화 연작"));
+        assertTrue(result.contentIds().isEmpty());
+        verifyNoInteractions(client, reader, recommendations);
+    }
+
+    @Test void explicitProductionAndGenreStillUseClassifier() {
+        when(client.classify(anyList(), any())).thenThrow(ChatException.timeout());
+        for (String question : List.of("마블에서 만든 시리즈 추천해줘", "SF 시리즈 추천해줘", "마블 시리즈 추천해줘 그리고 내 찜 목록"))
+            assertEquals("AI_TIMEOUT", assertThrows(ChatException.class, () -> router.reply(7,
+                    List.of(new AiMessage(AiMessage.Role.USER, question)))).code());
     }
 
     @Test void missingOrFailedIntentNeverFallsBackToRecommendation() {

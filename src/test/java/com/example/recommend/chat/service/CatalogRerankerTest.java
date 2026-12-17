@@ -24,6 +24,16 @@ class CatalogRerankerTest {
         assertEquals(rows.stream().map(r->r.work().id()).collect(java.util.stream.Collectors.toSet()),new HashSet<>(ids(result)));
         assertEquals(result,CatalogReranker.rerank(rows,history(List.of()),RecommendationCriteria.NONE));
     }
+    @Test void saturatedRecentHistoryDefersOnlyLastTurnAndReusesJustTheShortfall(){
+        var context=new ArrayList<>(history(List.of(4L,5L,6L)));
+        context.addAll(history(List.of(1L,2L,3L)).subList(1,3));
+        var full=ids(CatalogReranker.rerank(slate(),context,RecommendationCriteria.NONE));
+        assertEquals(List.of(4L,5L,6L),full.subList(0,3));
+        var scarce=ids(CatalogReranker.rerank(slate().subList(0,4),context,RecommendationCriteria.NONE));
+        assertEquals(List.of(4L,1L,2L,3L),scarce);
+        var excluded=new RecommendationCriteria(List.of(),Set.of(),Set.of(4L),false);
+        assertEquals(List.of(5L,6L,1L),ids(CatalogReranker.rerank(slate(),context,excluded)).subList(0,3));
+    }
     @Test void higherRelevanceAndPrivateTasteBandsAreNeverCrossedForNovelty(){
         for(boolean taste:List.of(false,true)){
             var rows=slate().stream().map(r->new CatalogReranker.Ranked(r.work(),taste?0:r.work().id()<=3?6:3,taste&&r.work().id()<=3?2:0)).toList();

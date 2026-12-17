@@ -1,5 +1,6 @@
 package com.example.recommend.chat.domain;
 
+import com.example.recommend.chat.service.ChatException;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -28,6 +29,10 @@ public class ChatMessage {
     private String recommendationProvenance;
     @Column(name="external_references",length=2000)
     private String externalReferences;
+    @Lob @Column(name = "recommendation_display", length = org.hibernate.Length.LONG32)
+    private String recommendationDisplay;
+    @Lob @Column(name = "franchise_context", length = org.hibernate.Length.LONG32)
+    private String franchiseContext;
     @Column(nullable = false)
     private Instant createdAt = Instant.now().truncatedTo(java.time.temporal.ChronoUnit.MICROS);
 
@@ -47,6 +52,16 @@ public class ChatMessage {
         this(room,text,ids,provenance,java.util.List.of());
     }
     public ChatMessage(ChatRoom room,String text,java.util.List<Long> ids,RecommendationProvenance provenance,java.util.List<ExternalWorkReference> external) {
+        this(room, text, ids, provenance, external, null);
+    }
+
+    public ChatMessage(ChatRoom room, String text, java.util.List<Long> ids, RecommendationProvenance provenance,
+            java.util.List<ExternalWorkReference> external, RecommendationDisplay display) {
+        this(room, text, ids, provenance, external, display, null);
+    }
+
+    public ChatMessage(ChatRoom room, String text, java.util.List<Long> ids, RecommendationProvenance provenance,
+            java.util.List<ExternalWorkReference> external, RecommendationDisplay display, FranchiseContext franchise) {
         this(room, text, ids);
         if (provenance != null) {
             if (!provenance.permitsPublicReferences(ids)) throw com.example.recommend.chat.service.ChatException.invalidResponse();
@@ -54,6 +69,29 @@ public class ChatMessage {
         }
         if(!external.isEmpty()&&(!ids.isEmpty()||provenance!=null&&!provenance.conditionOnly()))throw com.example.recommend.chat.service.ChatException.invalidResponse();
         externalReferences=ExternalWorkReference.encode(external);
+        if (franchise != null && (!ids.isEmpty() || !external.isEmpty() || (display != null) != franchise.choices().isEmpty()))
+            throw ChatException.invalidResponse();
+        if (display != null && !display.matches(ids, external, franchise)) throw ChatException.invalidResponse();
+        recommendationDisplay = RecommendationDisplay.encode(display);
+        franchiseContext = FranchiseContext.encode(franchise);
+    }
+
+    public FranchiseContext franchise() {
+        var context = FranchiseContext.decode(franchiseContext);
+        if (context != null && (role != Role.ASSISTANT || externalReferences != null || contentReferences != null))
+            throw ChatException.invalidResponse();
+        return context;
+    }
+
+    public RecommendationDisplay display() {
+        if (role != Role.ASSISTANT) return null;
+        var display = RecommendationDisplay.decode(recommendationDisplay);
+        if (display == null) return null;
+        try {
+            return display.matches(referencedIds(), externalWorks(), franchise()) ? display : null;
+        } catch (ChatException invalidReferences) {
+            return null;
+        }
     }
 
     public java.util.List<ExternalWorkReference> externalWorks(){

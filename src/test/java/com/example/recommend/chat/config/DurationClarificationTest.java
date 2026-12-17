@@ -89,7 +89,7 @@ class DurationClarificationTest {
         assertEquals(3, reasoned.get("required").size()); assertFalse(reasoned.get("additionalProperties").asBoolean());
         assertEquals("CLARIFY", reasoned.get("properties").get("route").get("enum").get(0).asString());
         var independent = schema.get("anyOf").get(2).get("properties").get("requests").get("items").get("anyOf");
-        assertEquals(5, independent.size());
+        assertEquals(8, independent.size());
         for (var branch : independent) assertFalse(branch.get("properties").has("reason"));
         var ordinary = ClassifierPlan.parseProvider(wire("{\"route\":\"CLARIFY\"}"), context());
         assertNull(ordinary.clarification());
