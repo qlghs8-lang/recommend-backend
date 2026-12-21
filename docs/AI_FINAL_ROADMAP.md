@@ -108,3 +108,24 @@ Phase 3 작업본의 격리 클래스 경로와 IsolatedStreamChatSmoke를 이�
 - 고정 평가 P4Follow 통과. Phase 1처럼 첫 DETAIL 계획만 주입(외부 0), 실제 조회 ID 2·3·4를 표시했다. 별도 표현 ‘세 번째와 첫 번째를 이 순서로 놓고 두 줄거리를 대조해서 보여 줘’는 실제 분류 1회(입력 9,193 출력 106), ID 4·2, 줄거리 3→1, 두 번째 줄거리 노출 0. 두 턴 모두 completed 메시지 쌍과 GET 일치. 기존 모의 12/12와 별도다.
 
 합계 OpenAI 7회(실행 환경 5, 격리 2), 입력 68,568 출력 1,680, 유료 검색 0. 추가 승인 소진. 실제 로그인부터 재조회까지 핵심 경로와 사전 명시된 고정 목록 후속 평가 통과, 치명 결함 0건으로 Phase 4 종료. 추가 탐색의 명확화는 고정 목록 이후의 비교와 구분해 모델 품질 한계로 남긴다. Phase 5 미착수.
+<a id="phase-5"></a>
+
+## Final Phase 5 · 2026-12-17 정리와 포트폴리오
+
+[README 실행법과 구성도](../README.md) · [브라우저 배포 안내](AI_DEMO_DEPLOY_2026-12-11.md)
+
+### 자동 시연 재현
+
+Windows의 빈 target/p5clean에 main/test Java, 테스트 리소스, metadata-search-v1.json, check_chat_streams.py, isolated_evidence_build.py와 contract 모듈 및 빌드 계획, Java Smoke 하네스와 ChatStreamRegressionTests만 복사했다. 기존 클래스, 운영 설정, DB를 가져오지 않았다. 같은 PC의 JDK 17과 Maven 캐시를 사용했다.
+
+1. python -B target/p5clean/scripts/check_chat_streams.py 실행. 첫 시도 715/800, 루프백 연결 Permission denied 관측. 로컬 통신 허용 후 새 빌드 284411cb51804b12b6adb46668ee5528에서 144개 제품 소스 컴파일, 800/800, HTTP/SSE 39요청 98검증 PASS, 외부 0회.
+2. [시연 코드](../scripts/java/IsolatedStreamChatSmoke.java)의 replay에서 완료 키를 다시 보내면 409 CHAT_CHANGED, 저장된 메시지는 두 개다. completed와 GET 비교, 타인 접근 차단, 취소와 실패 후 재시도를 같은 실행에서 확인한다. 모의 분류 12건의 판정 기준은 Phase 1 표를 따른다.
+3. 화면 설명 순서는 Phase 4 본 실행의 동명 조회 → 2·1 비교 → 영화 세 편 추천이다. 매번 새로고침해 표시 순서와 메시지 수 2·4·6을 확인한다. 실행 DB와 승인된 모델이 필요한 과거 실측이다. 기본 Compose의 합성 데이터와 AI 비활성 상태에서는 같은 제목과 결과를 기대할 수 없다.
+
+### 공개 범위와 종료 판정
+
+- JWT로 식별한 본인의 방만 접근한다. 모델에는 허용된 후보 및 필요한 대화 문맥이 전달될 수 있다. 서버 키, 인증 헤더, 원문 대화, 로컬 설정과 target 결과는 발표 자료에서 제외한다.
+- 분류와 생성의 합산 출력 한도, TMDB 턴당 3회와 웹 검색 1회 상한을 둔다. Phase 4 전체 실측은 7호출, 입력 68,568·출력 1,680토큰이다. 실제 청구액, 전체 사용자 정확도, 재시작 후 중복 방지는 검증 범위 밖이다.
+- 완료 기준의 새 환경은 빈 작업 디렉터리에서 새로 컴파일한 서버와 H2 자동 시연으로 평가했다. 새 OS에서 의존성 설치부터의 검증은 하지 않았다. 당시 Docker Desktop 엔진이 꺼져 있어 Compose 재실행은 미검증이었다. 2026-12-21 별도 Compose 실행에서는 기동과 HTTP 19건 검증이 통과했다. Phase 4 실제 브라우저 결과와 분리해 기록한다.
+
+README와 최종 로드맵의 상대 링크 대상 존재, 프런트 저장소 주소와 로컬 origin 일치를 확인했다. 공개 문서의 API 키·Bearer·JWT·개인키 패턴 검출 0건. 외부 저장소 공개 접근은 미확인이다. 격리 시연 기준으로 Phase 5 종료, 5/5 완료.

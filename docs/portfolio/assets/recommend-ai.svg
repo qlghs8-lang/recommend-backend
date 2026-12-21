@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+<title>Recommend AI 챗봇 아키텍처</title>
+<rect width="1600" height="900" fill="#f6f8fc"/>
+<text x="64" y="60" font-family="Malgun Gothic, sans-serif" font-size="19" font-weight="700" fill="#2459ce">RECOMMEND   /   SYSTEM ARCHITECTURE</text>
+<text x="60" y="126" font-family="Malgun Gothic, sans-serif" font-size="51" font-weight="700" fill="#122845">AI 영화·TV 추천 챗봇</text>
+<text x="62" y="171" font-family="Malgun Gothic, sans-serif" font-size="24" font-weight="400" fill="#49617a">사용자의 질문을 실제 카탈로그와 연결하고, 작품 ID와 추천 근거를 검증한 뒤 답변을 전달합니다.</text>
+<rect x="388" y="214" width="1152" height="410" rx="26" fill="#e8effe" stroke="#cfddf8" stroke-width="2"/>
+<text x="420" y="266" font-family="Malgun Gothic, sans-serif" font-size="28" font-weight="700" fill="#122845">Spring Boot</text>
+<text x="624" y="265" font-family="Malgun Gothic, sans-serif" font-size="20" font-weight="400" fill="#49617a">ConversationController   /   ConversationService</text>
+<rect x="60" y="316" width="258" height="236" rx="18" fill="#122845" stroke="#122845" stroke-width="2"/>
+<text x="86" y="359" font-family="Malgun Gothic, sans-serif" font-size="18" font-weight="700" fill="#a4c8ff">CLIENT</text>
+<text x="86" y="410" font-family="Malgun Gothic, sans-serif" font-size="32" font-weight="700" fill="#ffffff">React</text>
+<text x="86" y="450" font-family="Malgun Gothic, sans-serif" font-size="22" font-weight="400" fill="#ffffff">ChatPage</text>
+<text x="86" y="511" font-family="Malgun Gothic, sans-serif" font-size="20" font-weight="400" fill="#ffffff">질문 전송 · 대화 조회</text>
+<rect x="420" y="316" width="326" height="236" rx="18" fill="#ffffff" stroke="#d5dff1" stroke-width="2"/>
+<text x="443" y="355" font-family="Malgun Gothic, sans-serif" font-size="19" font-weight="700" fill="#2459ce">01</text>
+<text x="443" y="398" font-family="Malgun Gothic, sans-serif" font-size="28" font-weight="700" fill="#122845">인증과 문맥 조회</text>
+<text x="443" y="434" font-family="Malgun Gothic, sans-serif" font-size="20" font-weight="700" fill="#2459ce">Spring Security · JWT</text>
+<text x="443" y="485" font-family="Malgun Gothic, sans-serif" font-size="21" font-weight="400" fill="#49617a">대화방 소유권 확인</text>
+<text x="443" y="519" font-family="Malgun Gothic, sans-serif" font-size="21" font-weight="400" fill="#49617a">이전 대화 불러오기</text>
+<rect x="800" y="316" width="326" height="236" rx="18" fill="#ffffff" stroke="#d5dff1" stroke-width="2"/>
+<text x="823" y="355" font-family="Malgun Gothic, sans-serif" font-size="19" font-weight="700" fill="#2459ce">02</text>
+<text x="823" y="398" font-family="Malgun Gothic, sans-serif" font-size="28" font-weight="700" fill="#122845">의도 분류와 검색</text>
+<text x="823" y="434" font-family="Malgun Gothic, sans-serif" font-size="20" font-weight="700" fill="#2459ce">ChatRouter</text>
+<text x="823" y="485" font-family="Malgun Gothic, sans-serif" font-size="21" font-weight="400" fill="#49617a">상세 조회 · 작품 비교</text>
+<text x="823" y="519" font-family="Malgun Gothic, sans-serif" font-size="21" font-weight="400" fill="#49617a">추천 후보 검색과 재정렬</text>
+<rect x="1180" y="316" width="326" height="236" rx="18" fill="#ffffff" stroke="#d5dff1" stroke-width="2"/>
+<text x="1203" y="355" font-family="Malgun Gothic, sans-serif" font-size="19" font-weight="700" fill="#2459ce">03</text>
+<text x="1203" y="398" font-family="Malgun Gothic, sans-serif" font-size="28" font-weight="700" fill="#122845">응답 검증과 저장</text>
+<text x="1203" y="434" font-family="Malgun Gothic, sans-serif" font-size="20" font-weight="700" fill="#2459ce">ChatHistoryStore</text>
+<text x="1203" y="485" font-family="Malgun Gothic, sans-serif" font-size="21" font-weight="400" fill="#49617a">작품 ID · 근거 검증</text>
+<text x="1203" y="519" font-family="Malgun Gothic, sans-serif" font-size="21" font-weight="400" fill="#49617a">질문과 답변을 함께 저장</text>
+<path d="M318 434 H416 m-11 -9 l11 9 -11 9" fill="none" stroke="#2459ce" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M746 434 H796 m-11 -9 l11 9 -11 9" fill="none" stroke="#2459ce" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1126 434 H1176 m-11 -9 l11 9 -11 9" fill="none" stroke="#2459ce" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1343 552 V587 H190 V554 m-9 11 9 -11 9 11" fill="none" stroke="#2459ce" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="509" y="565" width="590" height="44" rx="18" fill="#e8effe" stroke="#e8effe" stroke-width="2"/>
+<text x="541" y="595" font-family="Malgun Gothic, sans-serif" font-size="21" font-weight="700" fill="#2459ce">SSE   /   진행 상태 전송 → 저장 후 completed 이벤트</text>
+<rect x="60" y="711" width="720" height="143" rx="18" fill="#ffffff" stroke="#cfdfdf" stroke-width="2"/>
+<text x="90" y="767" font-family="Malgun Gothic, sans-serif" font-size="30" font-weight="700" fill="#007568">MySQL</text>
+<text x="322" y="765" font-family="Malgun Gothic, sans-serif" font-size="22" font-weight="700" fill="#122845">SQL 기반 검색 · 개인화</text>
+<text x="90" y="818" font-family="Malgun Gothic, sans-serif" font-size="22" font-weight="400" fill="#49617a">작품 카탈로그, 사용자 반응, 대화방과 메시지</text>
+<rect x="820" y="711" width="720" height="143" rx="18" fill="#ffffff" stroke="#cfdfdf" stroke-width="2"/>
+<text x="850" y="767" font-family="Malgun Gothic, sans-serif" font-size="30" font-weight="700" fill="#007568">OpenAI API</text>
+<text x="1082" y="765" font-family="Malgun Gothic, sans-serif" font-size="22" font-weight="700" fill="#122845">구조화 분류 · 추천 생성</text>
+<text x="850" y="818" font-family="Malgun Gothic, sans-serif" font-size="22" font-weight="400" fill="#49617a">필요 시 서버의 읽기 전용 도구로 후보별 반응 확인</text>
+<path d="M583 628 v78 m-8 -10 8 10 8 -10 M575 638 l8 -10 8 10" fill="none" stroke="#007568" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="603" y="675" font-family="Malgun Gothic, sans-serif" font-size="19" font-weight="700" fill="#007568">조회 · 저장</text>
+<path d="M1180 628 v78 m-8 -10 8 10 8 -10 M1172 638 l8 -10 8 10" fill="none" stroke="#007568" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1200" y="675" font-family="Malgun Gothic, sans-serif" font-size="19" font-weight="700" fill="#007568">모델 호출 · 결과 반환</text>
+</svg>

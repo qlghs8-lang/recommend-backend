@@ -45,6 +45,7 @@ build/
 # Local IDE state, temporary artifacts and verification logs
 /.metadata/
 /tmp/
+/%SystemDrive%/
 /pre-push-tests.log
 __pycache__/
 *.pyc
@@ -53,3 +54,10 @@ __pycache__/
 /.ai-evidence/
 /scripts/evaluation/promptfoo/node_modules/
 /deploy/.demo-secrets/
+
+# Local AI instructions and portfolio working notes
+/AGENTS.md
+/docs/portfolio/recommend-ai-portfolio.md
+
+# Generated local portfolio exports
+/output/

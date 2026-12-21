@@ -4,7 +4,7 @@
 
 **Java 17 · Spring Boot 4.0.0 · Spring Security / JWT · JPA · MySQL · Redis(선택)**
 
-[React 프론트엔드](https://github.com/qlghs8-lang/recommend-frontend) · [AI 설정](docs/AI_SETUP.md) · [최종 평가](docs/AI_FINAL_ROADMAP.md) · [진행 기록](docs/AI_PROGRESS.md)
+[React 프론트엔드](https://github.com/qlghs8-lang/recommend-frontend) · [AI 설정](docs/AI_SETUP.md) · [포트폴리오 소개](docs/portfolio/recommend-ai.md) · [문서 안내](docs/README.md)
 
 ## 빠른 시작
 
@@ -56,22 +56,9 @@ AI 채팅을 사용하려면 서버에 `AI_ENABLED=true`와 `OPENAI_API_KEY`를 
 
 “괴물”처럼 제목이 같은 작품을 보여 준 뒤 “2번과 1번의 줄거리를 비교해 줘”라고 물으면 직전 화면의 순서와 작품 ID를 대조합니다. [최종 로드맵](docs/AI_FINAL_ROADMAP.md)은 모의 평가와 실제 모델 결과를 구분합니다.
 
-```mermaid
-flowchart LR
-  UI[React ChatPage] -->|방과 질문| API[Spring Security / JWT]
-  API --> OWN[대화방 소유권 확인]
-  OWN --> R[ChatRouter]
-  R <-->|필요할 때 구조화 분류| L[OpenAI]
-  R --> V[계획과 직전 표시 순번 검증]
-  V --> D[상세 및 비교]
-  V --> S[SQL 후보 검색과 재정렬]
-  S <-->|추천 생성| L
-  D --> C[근거와 ID 확인]
-  S --> C
-  C --> P[메시지 쌍 저장]
-  P -->|SSE completed| UI
-  UI -->|GET 재조회| API
-```
+![React, Spring Boot, MySQL, OpenAI API를 연결한 추천 채팅 구성도](docs/portfolio/assets/recommend-ai.png)
+
+[구성도와 설계 설명](docs/portfolio/recommend-ai.md)
 
 서버는 SQL로 후보를 찾고 사용자 반응을 반영해 순위를 조정합니다. 모델은 허용된 읽기 전용 도구를 통해 후보의 좋아요·싫어요·찜 상태를 확인할 수 있습니다. 필요한 대화 문맥과 후보 정보가 모델에 전달될 수 있습니다. 서버는 응답의 작품 ID와 근거를 검증하고 질문과 답변을 함께 저장합니다.
 
@@ -125,3 +112,12 @@ python -B -c "import os,sys,pathlib; sys.path.insert(0,'scripts'); import check_
 
 [의존성 목록](scripts/isolated_evidence_build_plan.json)의 JAR과 SHA-256이 일치해야 합니다. 캐시가 비어 있으면 먼저 .\mvnw.cmd -DskipTests test-compile 로 의존성을 준비하고 누락된 항목은 목록과 대조하세요. 자동 시연은 매번 새 클래스와 H2 DB를 만들고 모의 모델로 실제 HTTP 요청을 보냅니다. 출력된 Results 폴더의 result.json에서 Java 800건, HTTP 39요청과 98개 검증, 외부 호출 0을 확인하세요. 브라우저 시연은 위 Compose 절차를 따릅니다.
 
+### 2026-12-17 검증 기록
+
+| 환경 | 확인한 결과 |
+|---|---|
+| 모의 모델과 새 H2 DB | Java 800/800 통과, HTTP/SSE 39개 요청에서 98개 검증 통과, 외부 호출 0회 |
+| 실제 모델과 브라우저 | 동명 작품 조회 → 2번과 1번 비교 → 영화 세 편 추천까지 3개 요청 성공. 매번 새로고침 후 메시지 2개, 4개, 6개의 내용과 순서가 일치 |
+| 추가 탐색 | 합성 동명 제목을 입력했을 때 모델이 추가 설명을 요청해 예상한 후보 목록을 열지 못함 |
+
+[최종 평가](docs/AI_FINAL_ROADMAP.md)는 모의 모델 회귀와 실제 모델 시연을 구분합니다. 실제 모델 평가는 소수의 시나리오에 한정되며 전체 정확도와 실제 청구액은 측정하지 않았습니다. 2026-12-21 별도 Compose 데모에서 이미지 빌드와 HTTP 19건 검증이 통과했습니다. [QA 요약](docs/AI_FINAL_QA.md)과 [진행 요약](docs/AI_PROGRESS.md)을 참고하세요.
