@@ -61,3 +61,7 @@ __pycache__/
 
 # Generated local portfolio exports
 /output/
+
+# Local AI planning and progress
+/docs/AI_PROGRESS.md
+/docs/AI_ROADMAP.md

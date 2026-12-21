@@ -61,7 +61,7 @@
 
 | 범위 | 포함 방식 | 기록상 예약 |
 | --- | --- | ---: |
-| 과거 평가 누적 | [compact 실제 실행 기록](AI_SEMANTIC_BOUNDARY_LIVE_RUN_2026-11-29.md)의 최종 누적을 한 번만 사용. 앞선 이력과5개 canonical paid 계열을 다시 더하지 않음 | $2.165221650 |
+| 과거 평가 누적 | compact 실제 실행 기록의 최종 누적을 한 번만 사용. 앞선 이력과5개 canonical paid 계열을 다시 더하지 않음 | $2.165221650 |
 | 웹 pilot | `target/ott-live-20261130/run-v1` | $0.10 |
 | 웹 recheck | `target/ott-recheck-20261201/run-v1`; 누적$0.30을 pilot$0.10과 다시 합산하지 않음 | $0.20 |
 | closeout wave1/2 | `target/quality-closeout-20261201/wave-{1,2}/run-v1`, 각$0.20. [기존 요약](AI_QUALITY_CLOSEOUT_2026-12-01.md)의 전체웹$0.70을 위3행과 다시 합산하지 않음 | $0.40 |

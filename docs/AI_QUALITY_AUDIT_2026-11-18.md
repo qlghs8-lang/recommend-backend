@@ -154,7 +154,7 @@ P0=개인정보 노출·권한 우회 등 즉시 차단, P1=핵심 기능·신�
 
 ## 7. 재현과 산출물
 
-- [전체 합성 질문·실제 답변·오류 진단](AI_QUALITY_AUDIT_TRANSCRIPTS_2026-11-18.md)
+- 전체 합성 질문·실제 답변·오류 진단
 - 새 평가 도구: `src/test/java/com/example/recommend/chat/config/ExploratoryConversationLiveTest.java`. 기본 빌드에서는 건너뛰며 명시적 유료 opt-in 때만 실행한다.
 - 원본 JSON: `target/chat-quality/live-20261118063026233866500.json`, `exploratory-20261118063435391669300.json`, `exploratory-20261118064022642126400.json`, `exploratory-20261118064406002048300.json`.
 - 요약·무결성: `target/chat-quality/audit-summary-2026-11-18.json`, `audit-manifest-2026-11-18.json`. 첫 40턴 당시 평가 소스는 `target/ExploratoryConversationLiveTest.run1.java`에 보존했다. 원본 결과는 수정하지 않았다.

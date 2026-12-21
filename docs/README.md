@@ -15,9 +15,7 @@
 ## 설계와 평가
 
 - [AI 아키텍처](AI_ARCHITECTURE.md)
-- [추천 품질](AI_RECOMMENDATION_QUALITY.md)
 - [최종 로드맵과 평가 기준](AI_FINAL_ROADMAP.md)
-- [진행 요약](AI_PROGRESS.md)
 - [QA 요약](AI_FINAL_QA.md)
 
 날짜와 단계가 붙은 문서는 테스트 및 설계에서 참조하는 개발 이력입니다. `evaluation/`, `reviews/`, `sql/`에는 평가 자료와 데이터 변경에 사용하는 파일이 있습니다.

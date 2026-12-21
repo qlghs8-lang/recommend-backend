@@ -50,7 +50,7 @@ Java 17과 MySQL이 필요합니다. IDE 또는 실행 프로세스에 다음 �
 
 기존 DB에는 `users.token_version`, `recommend_logs.exposed_at` 및 노출 시각 인덱스가 필요합니다. [토큰 폐기 정책](docs/token-revocation.md), [추천 통계 계약](docs/recommendation-tracking.md), [로컬 DB 변경 기록](docs/database-migration-20261111.md)을 참고하세요. 새 토큰 형식 적용 후에는 재로그인이 필요합니다.
 
-AI 채팅을 사용하려면 서버에 `AI_ENABLED=true`와 `OPENAI_API_KEY`를 설정하세요. 키는 프론트엔드와 Git에 넣지 마세요. [AI 설정 문서](docs/AI_SETUP.md)에서 모델, 타임아웃, 요청 한도를 확인할 수 있습니다.
+AI 채팅을 사용하려면 서버에 `AI_ENABLED=true`, `OPENAI_API_KEY`, `AI_MODEL`을 설정하세요. 키는 프론트엔드와 Git에 넣지 마세요. [AI 설정 문서](docs/AI_SETUP.md)에서 모델, 타임아웃, 요청 한도를 확인할 수 있습니다.
 
 ## AI 채팅
 
@@ -120,4 +120,4 @@ python -B -c "import os,sys,pathlib; sys.path.insert(0,'scripts'); import check_
 | 실제 모델과 브라우저 | 동명 작품 조회 → 2번과 1번 비교 → 영화 세 편 추천까지 3개 요청 성공. 매번 새로고침 후 메시지 2개, 4개, 6개의 내용과 순서가 일치 |
 | 추가 탐색 | 합성 동명 제목을 입력했을 때 모델이 추가 설명을 요청해 예상한 후보 목록을 열지 못함 |
 
-[최종 평가](docs/AI_FINAL_ROADMAP.md)는 모의 모델 회귀와 실제 모델 시연을 구분합니다. 실제 모델 평가는 소수의 시나리오에 한정되며 전체 정확도와 실제 청구액은 측정하지 않았습니다. 2026-12-21 별도 Compose 데모에서 이미지 빌드와 HTTP 19건 검증이 통과했습니다.
+[설계·검증 요약](docs/AI_FINAL_ROADMAP.md)과 [최종 QA](docs/AI_FINAL_QA.md)에서 모의 회귀, 실제 모델 시연, Compose 데모의 결과와 한계를 확인할 수 있습니다.

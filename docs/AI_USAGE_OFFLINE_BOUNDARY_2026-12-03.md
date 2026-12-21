@@ -31,6 +31,6 @@ python -B -m unittest discover -s scripts -p test_external_usage_offline_boundar
 python -B target/external-usage-boundary-offline-20261203/run_offline.py
 ```
 
-초기18검사 중5실패는 이벤트/계약 양쪽 `stage` 이름 충돌로 새 행이 저장되지 않는 결함이었다. `contractStage` 분리 후20검사와 전체90으로 재검증했다. 이전 테스트 파일/진단기/frozen을 수정하지 않는다. source/Eclipse 각각의 최종 결과·선택4파일 동기화·백업/해시·기존 증거 보존은 [AI_PROGRESS](AI_PROGRESS.md)와 새 target 폴더의 baseline/regression/sync-receipt/final-verification으로 구분한다. 과거 분석/진단 target 기록은 덮어쓰지 않는다.
+초기18검사 중5실패는 이벤트/계약 양쪽 `stage` 이름 충돌로 새 행이 저장되지 않는 결함이었다. `contractStage` 분리 후20검사와 전체90으로 재검증했다. 이전 테스트 파일/진단기/frozen을 수정하지 않는다. source/Eclipse 각각의 최종 결과·선택4파일 동기화·백업/해시·기존 증거 보존은 AI_PROGRESS와 새 target 폴더의 baseline/regression/sync-receipt/final-verification으로 구분한다. 과거 분석/진단 target 기록은 덮어쓰지 않는다.
 
 실제 A1 첫 원인/status는 여전히 UNKNOWN이며 한도544와 incomplete/max_output_tokens를 동일시하지 않는다. 과거 확인 누적$0.95·미정산 예약$0.87·실제 청구UNKNOWN/humanReview=PENDING을 유지한다. 청구 재질문/조회·실제 OpenAI/TMDB/원문/서비스DB/비밀 조회·새 실제 claim/예약0. 전체 Java/Maven/실제 제공자 검사는 이번 범위 밖이다. 사용자 계정/키/청구 확인/백엔드 재시작은 필요 없고, 동기화 후 Eclipse F5만 필요하다.

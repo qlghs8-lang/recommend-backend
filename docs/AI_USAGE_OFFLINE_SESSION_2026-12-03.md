@@ -41,6 +41,6 @@ python -B target/external-usage-session-work-20261203/run_offline.py
 python -B target/external-usage-session-work-20261203/run_java.py
 ```
 
-Java helper는 로컬의 기존 dependency classpath와 launcher jar만 사용해 새 test/launcher를 격리 컴파일한다. Maven 전체 빌드나 dependency download는 하지 않는다. work 폴더의 baseline/regression/java-result/sync-receipt/final-verification이 source/Eclipse 결과·선택 동기화5파일·원본 백업·기존 소스/bytecode/실제107파일 exact 보존을 기록한다. 개별 합성 실행의 offline-acceptance/java-observed-storage와 원장은 새 OFFLINE 폴더에만 저장한다. 최신 결과는 [AI_PROGRESS](AI_PROGRESS.md)를 따른다.
+Java helper는 로컬의 기존 dependency classpath와 launcher jar만 사용해 새 test/launcher를 격리 컴파일한다. Maven 전체 빌드나 dependency download는 하지 않는다. work 폴더의 baseline/regression/java-result/sync-receipt/final-verification이 source/Eclipse 결과·선택 동기화5파일·원본 백업·기존 소스/bytecode/실제107파일 exact 보존을 기록한다. 개별 합성 실행의 offline-acceptance/java-observed-storage와 원장은 새 OFFLINE 폴더에만 저장한다. 최신 결과는 AI_PROGRESS를 따른다.
 
 실제 A1 첫 원인/status·전체 실제11턴·원문 지지는 UNKNOWN/미검증이다. 실제 Session/유료 원장 연결·새 실행 계획/승인·실제 claim/예약·청구 재질문/조회0. 과거 확인$0.95·미정산$0.87·실제 청구UNKNOWN/humanReview=PENDING을 유지한다. Eclipse 실행 JVM과 사용자 backend는 변경/재시작하지 않으며 동기화 후 F5만 필요하다.

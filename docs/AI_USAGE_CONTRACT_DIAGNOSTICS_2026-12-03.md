@@ -1,6 +1,6 @@
 # 사용량 계약 순수 오프라인 진단기
 
-2026-12-03 KST. `OFFLINE_ONLY_DISABLED_BY_DEFAULT`. [분석·안전 계약](AI_USAGE_CONTRACT_OFFLINE_ANALYSIS_2026-12-03.md)의 다음 구현이다. 실제 Session/전송/유료 원장에는 연결하지 않는다. 기존 frozen 파일·준비/승인·registry-v1/v2/v3·실제 실행 증거는 수정하거나 재봉인하지 않는다.
+2026-12-03 KST. `OFFLINE_ONLY_DISABLED_BY_DEFAULT`. 분석·안전 계약의 다음 구현이다. 실제 Session/전송/유료 원장에는 연결하지 않는다. 기존 frozen 파일·준비/승인·registry-v1/v2/v3·실제 실행 증거는 수정하거나 재봉인하지 않는다.
 
 ## 호출 계약
 
@@ -36,6 +36,6 @@ Observation은 단일 호출 슬롯으로 성공 뒤나 거부 뒤 재사용/동
 
 실행 명령은 `python -B -m unittest discover -s scripts -p test_external_usage_contract_diagnostics.py -v`와 별도 target의 `run_offline.py`다. 후자는 socket/winreg/subprocess/os.system audit 차단하에 신규14 + 기존 transport19 + 분류진단18 + V3계약8 + V5 오프라인 실패수명11 = **70**개를 검사한다. 원본21경로·다중 실패 우선순위·missing/null/falsy/truthy·비문자/bool/과대 토큰·malformed output·32/33/1000경계·포화2·16/544/800 비교·PASS 불변·예외 동일성·projection 실패·단일 슬롯 수명·임의 긴 문자열/키/예외 canary 비노출을 포함한다.
 
-검사·동기화·보존 결과는 `target/external-usage-contract-diagnostics-20261203/{baseline.json,regression.json,regression.log,sync-receipt.json,final-verification.json}`에 보존한다. 기존 analysis/budget-proof/final-verification은 덮어쓰지 않는다. 양쪽 최종 실행 결과와 선택 동기화 여부는 최신 [AI_PROGRESS](AI_PROGRESS.md)를 따른다. 전체 제품 Java/Maven/실제 제공자·서비스DB 검사는 이번에 실행하지 않는다.
+검사·동기화·보존 결과는 `target/external-usage-contract-diagnostics-20261203/{baseline.json,regression.json,regression.log,sync-receipt.json,final-verification.json}`에 보존한다. 기존 analysis/budget-proof/final-verification은 덮어쓰지 않는다. 양쪽 최종 실행 결과와 선택 동기화 여부는 최신 AI_PROGRESS를 따른다. 전체 제품 Java/Maven/실제 제공자·서비스DB 검사는 이번에 실행하지 않는다.
 
 실제 A1 첫 원인/status·incomplete/max_output_tokens는 여전히 UNKNOWN이다. 과거 확인 누적$0.95·미정산 예약$0.87·실제 청구UNKNOWN·humanReview=PENDING을 유지한다. 청구 재질문/조회·외부 API/TMDB/원문/서비스DB/사용자 비밀 접근·새 실제 claim/예약0이다. 모델/출력 한도/예산/재시도 정책·응답은 변경하지 않는다.
