@@ -54,7 +54,7 @@ AI 채팅을 사용하려면 서버에 `AI_ENABLED=true`와 `OPENAI_API_KEY`를 
 
 ## AI 채팅
 
-“괴물”처럼 제목이 같은 작품을 보여 준 뒤 “2번과 1번의 줄거리를 비교해 줘”라고 물으면 직전 화면의 순서와 작품 ID를 대조합니다. [최종 로드맵](docs/AI_FINAL_ROADMAP.md)은 모의 평가와 실제 모델 결과를 구분합니다.
+“괴물”처럼 제목이 같은 작품을 보여 준 뒤 “2번과 1번의 줄거리를 비교해 줘”라고 물으면 직전 화면의 순서와 작품 ID를 대조합니다.
 
 ![React, Spring Boot, MySQL, OpenAI API를 연결한 추천 채팅 구성도](docs/portfolio/assets/recommend-ai.png)
 
