@@ -125,12 +125,3 @@ python -B -c "import os,sys,pathlib; sys.path.insert(0,'scripts'); import check_
 
 [의존성 목록](scripts/isolated_evidence_build_plan.json)의 JAR과 SHA-256이 일치해야 합니다. 캐시가 비어 있으면 먼저 .\mvnw.cmd -DskipTests test-compile 로 의존성을 준비하고 누락된 항목은 목록과 대조하세요. 자동 시연은 매번 새 클래스와 H2 DB를 만들고 모의 모델로 실제 HTTP 요청을 보냅니다. 출력된 Results 폴더의 result.json에서 Java 800건, HTTP 39요청과 98개 검증, 외부 호출 0을 확인하세요. 브라우저 시연은 위 Compose 절차를 따릅니다.
 
-### 2026-12-17 검증 기록
-
-| 환경 | 확인한 결과 |
-|---|---|
-| 모의 모델과 새 H2 DB | Java 800/800 통과, HTTP/SSE 39개 요청에서 98개 검증 통과, 외부 호출 0회 |
-| 실제 모델과 브라우저 | 동명 작품 조회 → 2번과 1번 비교 → 영화 세 편 추천까지 3개 요청 성공. 매번 새로고침 후 메시지 2개, 4개, 6개의 내용과 순서가 일치 |
-| 추가 탐색 | 합성 동명 제목을 입력했을 때 모델이 추가 설명을 요청해 예상한 후보 목록을 열지 못함 |
-
-[최종 로드맵 5단계](docs/AI_FINAL_ROADMAP.md)를 완료했습니다. 실제 모델 평가는 소수의 시나리오에 한정되며 전체 정확도와 실제 청구액은 측정하지 않았습니다. 자동 시연은 기존 JDK와 Maven 캐시를 사용했습니다. 새 PC에서의 설치와 최종 검증 당시 Docker Compose 재실행은 확인하지 못했습니다.
