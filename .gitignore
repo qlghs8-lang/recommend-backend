@@ -65,3 +65,15 @@ __pycache__/
 # Local AI planning and progress
 /docs/AI_PROGRESS.md
 /docs/AI_ROADMAP.md
+
+# Local AI experiment history
+/docs/AI_*_2026-??-??.md
+!/docs/AI_DEMO_DEPLOY_2026-12-11.md
+!/docs/AI_DATA_LANDSCAPE_2026-11-25.md
+/docs/AI_CONSTRAINTS.md
+/docs/AI_EVALUATION.md
+/docs/AI_RATIONALE.md
+/docs/AI_RECOMMENDATION_QUALITY.md
+/docs/next-chat-handoff.md
+/docs/project-review-and-ai-plan.md
+/docs/TMDB_METADATA_FOR_AI_CHAT.md
